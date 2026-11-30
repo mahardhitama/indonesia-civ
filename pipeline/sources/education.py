@@ -20,8 +20,9 @@ class Education(ManualCsvSource):
         license="BPS open data (attribution)",
         description="School participation rate age 16–18 (APS), literacy rate age 15+ (AMH) and share of people "
         "age 5+ who used the internet in the last 3 months, per kabupaten/kota, from Susenas tables published by the "
-        "BPS provincial offices (WebAPI province domains), transcribed to committed CSVs with "
-        "tools/extract/bps_province_tables.py. Percent in the CSV, fractions in the interim.",
+        "BPS provincial offices: Statistik Kesejahteraan Rakyat Provinsi 2025 and Statistik Pendidikan Provinsi "
+        "(tools/extract/bps_publications.py), else the WebAPI province domains (tools/extract/bps_province_tables.py). "
+        "Percent in the CSV, fractions in the interim.",
         used_for=["Education lenses (literacy, school participation, internet)"],
     )
     files = [f"{k}.csv" for k in KEYS]

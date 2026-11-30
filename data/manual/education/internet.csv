@@ -1,515 +1,515 @@
-code,year,value
-1101,,
-1102,,
-1103,,
-1104,,
-1105,,
-1106,,
-1107,,
-1108,,
-1109,,
-1110,,
-1111,,
-1112,,
-1113,,
-1114,,
-1115,,
-1116,,
-1117,,
-1118,,
-1171,,
-1172,,
-1173,,
-1174,,
-1175,,
-1201,,
-1202,,
-1203,,
-1204,,
-1205,,
-1206,,
-1207,,
-1208,,
-1209,,
-1210,,
-1211,,
-1212,,
-1213,,
-1214,,
-1215,,
-1216,,
-1217,,
-1218,,
-1219,,
-1220,,
-1221,,
-1222,,
-1223,,
-1224,,
-1225,,
-1271,,
-1272,,
-1273,,
-1274,,
-1275,,
-1276,,
-1277,,
-1278,,
-1301,2025,54.01
-1302,2025,74.56
-1303,2025,79.58
-1304,2025,74.32
-1305,2025,79.1
-1306,2025,74.52
-1307,2025,77.59
-1308,2025,77.16
-1309,2025,76.72
-1310,2025,85
-1311,2025,93.34
-1312,2025,74.68
-1371,2025,88.3
-1372,2025,92.68
-1373,2025,82.43
-1374,2025,91.69
-1375,2025,89.48
-1376,2025,88.15
-1377,2025,84.07
-1401,,
-1402,,
-1403,,
-1404,,
-1405,,
-1406,,
-1407,,
-1408,,
-1409,,
-1410,,
-1471,,
-1473,,
-1501,,
-1502,,
-1503,,
-1504,,
-1505,,
-1506,,
-1507,,
-1508,,
-1509,,
-1571,,
-1572,,
-1601,2024,79.44
-1602,2024,65.64
-1603,2024,68.81
-1604,2024,67.69
-1605,2024,63.38
-1606,2024,71.97
-1607,2024,66.57
-1608,2024,63.64
-1609,2024,65.58
-1610,2024,67.47
-1611,2024,56.1
-1612,2024,55.99
-1613,2024,60.74
-1671,2024,83.73
-1672,2024,80.66
-1673,2024,65.04
-1674,2024,71.6
-1701,,
-1702,,
-1703,,
-1704,,
-1705,,
-1706,,
-1707,,
-1708,,
-1709,,
-1771,,
-1801,,
-1802,,
-1803,,
-1804,,
-1805,,
-1806,,
-1807,,
-1808,,
-1809,,
-1810,,
-1811,,
-1812,,
-1813,,
-1871,,
-1872,,
-1901,,
-1902,,
-1903,,
-1904,,
-1905,,
-1906,,
-1971,,
-2101,,
-2102,,
-2103,,
-2104,,
-2105,,
-2171,,
-2172,,
-3101,2023,70.85
-3171,2023,87.79
-3172,2023,87.63
-3173,2023,86.81
-3174,2023,85.43
-3175,2023,84.69
-3201,,
-3202,,
-3203,,
-3204,,
-3205,,
-3206,,
-3207,,
-3208,,
-3209,,
-3210,,
-3211,,
-3212,,
-3213,,
-3214,,
-3215,,
-3216,,
-3217,,
-3218,,
-3271,,
-3272,,
-3273,,
-3274,,
-3275,,
-3276,,
-3277,,
-3278,,
-3279,,
-3301,2025,75.09
-3302,2025,74.85
-3303,2025,79.46
-3304,2025,73.92
-3305,2025,82.64
-3306,2025,77.13
-3307,2025,76.88
-3308,2025,76.25
-3309,2025,75.81
-3310,2025,74.55
-3311,2025,81.69
-3312,2025,73.12
-3313,2025,75.09
-3314,2025,73.77
-3315,2025,74.64
-3316,2025,74.3
-3317,2025,73.72
-3318,2025,75.1
-3319,2025,83.7
-3320,2025,72.48
-3321,2025,76.02
-3322,2025,79.68
-3323,2025,72.71
-3324,2025,79.94
-3325,2025,70.01
-3326,2025,75.65
-3327,2025,76.03
-3328,2025,77.48
-3329,2025,75.89
-3371,2025,85.58
-3372,2025,87.76
-3373,2025,87.87
-3374,2025,89.21
-3375,2025,83.59
-3376,2025,80.68
-3401,2025,81.63
-3402,2025,82.19
-3403,2025,79.62
-3404,2025,87.36
-3471,2025,92.75
-3501,,
-3502,,
-3503,,
-3504,,
-3505,,
-3506,,
-3507,,
-3508,,
-3509,,
-3510,,
-3511,,
-3512,,
-3513,,
-3514,,
-3515,,
-3516,,
-3517,,
-3518,,
-3519,,
-3520,,
-3521,,
-3522,,
-3523,,
-3524,,
-3525,,
-3526,,
-3527,,
-3528,,
-3529,,
-3571,,
-3572,,
-3573,,
-3574,,
-3575,,
-3576,,
-3577,,
-3578,,
-3579,,
-3601,2023,52.69
-3602,2023,51.15
-3603,2023,72.46
-3604,2023,64.15
-3671,2023,85.36
-3672,2023,83.67
-3673,2023,67.41
-3674,2023,85.18
-5101,,
-5102,,
-5103,,
-5104,,
-5105,,
-5106,,
-5107,,
-5108,,
-5171,,
-5201,,
-5202,,
-5203,,
-5204,,
-5205,,
-5206,,
-5207,,
-5208,,
-5271,,
-5272,,
-5301,,
-5302,,
-5303,,
-5304,,
-5305,,
-5306,,
-5307,,
-5308,,
-5309,,
-5310,,
-5311,,
-5312,,
-5313,,
-5314,,
-5315,,
-5316,,
-5317,,
-5318,,
-5319,,
-5320,,
-5321,,
-5371,,
-6101,,
-6102,,
-6103,,
-6104,,
-6105,,
-6106,,
-6107,,
-6108,,
-6109,,
-6110,,
-6111,,
-6112,,
-6171,,
-6172,,
-6201,,
-6202,,
-6203,,
-6204,,
-6205,,
-6206,,
-6207,,
-6208,,
-6209,,
-6210,,
-6211,,
-6212,,
-6213,,
-6271,,
-6301,,
-6302,,
-6303,,
-6304,,
-6305,,
-6306,,
-6307,,
-6308,,
-6309,,
-6310,,
-6311,,
-6371,,
-6372,,
-6401,,
-6402,,
-6403,,
-6404,,
-6405,,
-6409,,
-6411,,
-6471,,
-6472,,
-6474,,
-6501,,
-6502,,
-6503,,
-6504,,
-6571,,
-7101,2024,59.07
-7102,2024,69.92
-7103,2024,51.47
-7104,2024,51.64
-7105,2024,70.04
-7106,2024,69.1
-7107,2024,54.62
-7108,2024,50.54
-7109,2024,61.77
-7110,2024,58.83
-7111,2024,63.24
-7171,2024,83.23
-7172,2024,74.46
-7173,2024,80.94
-7174,2024,69.64
-7201,,
-7202,,
-7203,,
-7204,,
-7205,,
-7206,,
-7207,,
-7208,,
-7209,,
-7210,,
-7211,,
-7212,,
-7271,,
-7301,,
-7302,,
-7303,,
-7304,,
-7305,,
-7306,,
-7307,,
-7308,,
-7309,,
-7310,,
-7311,,
-7312,,
-7313,,
-7314,,
-7315,,
-7316,,
-7317,,
-7318,,
-7322,,
-7325,,
-7326,,
-7371,,
-7372,,
-7373,,
-7401,2024,59.69
-7402,2024,54.18
-7403,2024,68.72
-7404,2024,72.68
-7405,2024,67.74
-7406,2024,69.01
-7407,2024,60.53
-7408,2024,84.77
-7409,2024,70.95
-7410,2024,69.81
-7411,2024,66.4
-7412,2024,60.29
-7413,2024,56.71
-7414,2024,53.02
-7415,2024,58.62
-7471,2024,88.67
-7472,2024,76.34
-7501,,
-7502,,
-7503,,
-7504,,
-7505,,
-7571,,
-7601,2023,58.64
-7602,2023,54.13
-7603,2023,52.42
-7604,2023,69.1
-7605,2023,69.83
-7606,2023,55.57
-8101,,
-8102,,
-8103,,
-8104,,
-8105,,
-8106,,
-8107,,
-8108,,
-8109,,
-8171,,
-8172,,
-8201,,
-8202,,
-8203,,
-8204,,
-8205,,
-8206,,
-8207,,
-8208,,
-8271,,
-8272,,
-9101,,
-9102,,
-9103,,
-9104,,
-9105,,
-9111,,
-9112,,
-9201,,
-9202,,
-9203,,
-9204,,
-9205,,
-9271,,
-9403,,
-9408,,
-9409,,
-9419,,
-9420,,
-9426,,
-9427,,
-9428,,
-9471,,
-9501,,
-9502,,
-9503,,
-9504,,
-9601,,
-9602,,
-9603,,
-9604,,
-9605,,
-9606,,
-9607,,
-9608,,
-9701,,
-9702,,
-9703,,
-9704,,
-9705,,
-9706,,
-9707,,
-9708,,
+code,year,value,source
+1101,2025,71.63,Statistik Kesejahteraan Rakyat Provinsi Aceh 2025 (BPS publication ee27519384ea5321ed571e12)
+1102,2025,73.81,Statistik Kesejahteraan Rakyat Provinsi Aceh 2025 (BPS publication ee27519384ea5321ed571e12)
+1103,2025,63.23,Statistik Kesejahteraan Rakyat Provinsi Aceh 2025 (BPS publication ee27519384ea5321ed571e12)
+1104,2025,67.37,Statistik Kesejahteraan Rakyat Provinsi Aceh 2025 (BPS publication ee27519384ea5321ed571e12)
+1105,2025,58.43,Statistik Kesejahteraan Rakyat Provinsi Aceh 2025 (BPS publication ee27519384ea5321ed571e12)
+1106,2025,76.25,Statistik Kesejahteraan Rakyat Provinsi Aceh 2025 (BPS publication ee27519384ea5321ed571e12)
+1107,2025,72.99,Statistik Kesejahteraan Rakyat Provinsi Aceh 2025 (BPS publication ee27519384ea5321ed571e12)
+1108,2025,72.80,Statistik Kesejahteraan Rakyat Provinsi Aceh 2025 (BPS publication ee27519384ea5321ed571e12)
+1109,2025,59.68,Statistik Kesejahteraan Rakyat Provinsi Aceh 2025 (BPS publication ee27519384ea5321ed571e12)
+1110,2025,71.01,Statistik Kesejahteraan Rakyat Provinsi Aceh 2025 (BPS publication ee27519384ea5321ed571e12)
+1111,2025,62.95,Statistik Kesejahteraan Rakyat Provinsi Aceh 2025 (BPS publication ee27519384ea5321ed571e12)
+1112,2025,68.64,Statistik Kesejahteraan Rakyat Provinsi Aceh 2025 (BPS publication ee27519384ea5321ed571e12)
+1113,2025,68.80,Statistik Kesejahteraan Rakyat Provinsi Aceh 2025 (BPS publication ee27519384ea5321ed571e12)
+1114,2025,72.17,Statistik Kesejahteraan Rakyat Provinsi Aceh 2025 (BPS publication ee27519384ea5321ed571e12)
+1115,2025,74.47,Statistik Kesejahteraan Rakyat Provinsi Aceh 2025 (BPS publication ee27519384ea5321ed571e12)
+1116,2025,73.11,Statistik Kesejahteraan Rakyat Provinsi Aceh 2025 (BPS publication ee27519384ea5321ed571e12)
+1117,2025,74.02,Statistik Kesejahteraan Rakyat Provinsi Aceh 2025 (BPS publication ee27519384ea5321ed571e12)
+1118,2025,58.03,Statistik Kesejahteraan Rakyat Provinsi Aceh 2025 (BPS publication ee27519384ea5321ed571e12)
+1171,2025,91.82,Statistik Kesejahteraan Rakyat Provinsi Aceh 2025 (BPS publication ee27519384ea5321ed571e12)
+1172,2025,82.79,Statistik Kesejahteraan Rakyat Provinsi Aceh 2025 (BPS publication ee27519384ea5321ed571e12)
+1173,2025,82.82,Statistik Kesejahteraan Rakyat Provinsi Aceh 2025 (BPS publication ee27519384ea5321ed571e12)
+1174,2025,80.64,Statistik Kesejahteraan Rakyat Provinsi Aceh 2025 (BPS publication ee27519384ea5321ed571e12)
+1175,2025,85.23,Statistik Kesejahteraan Rakyat Provinsi Aceh 2025 (BPS publication ee27519384ea5321ed571e12)
+1201,2025,57.97,Statistik Kesejahteraan Rakyat Provinsi Sumatera Utara 2025 (BPS publication f44b2395296e7f61424f2260)
+1202,2025,61.75,Statistik Kesejahteraan Rakyat Provinsi Sumatera Utara 2025 (BPS publication f44b2395296e7f61424f2260)
+1203,2025,76.70,Statistik Kesejahteraan Rakyat Provinsi Sumatera Utara 2025 (BPS publication f44b2395296e7f61424f2260)
+1204,2025,83.25,Statistik Kesejahteraan Rakyat Provinsi Sumatera Utara 2025 (BPS publication f44b2395296e7f61424f2260)
+1205,2025,87.28,Statistik Kesejahteraan Rakyat Provinsi Sumatera Utara 2025 (BPS publication f44b2395296e7f61424f2260)
+1206,2025,80.42,Statistik Kesejahteraan Rakyat Provinsi Sumatera Utara 2025 (BPS publication f44b2395296e7f61424f2260)
+1207,2025,76.67,Statistik Kesejahteraan Rakyat Provinsi Sumatera Utara 2025 (BPS publication f44b2395296e7f61424f2260)
+1208,2025,76.92,Statistik Kesejahteraan Rakyat Provinsi Sumatera Utara 2025 (BPS publication f44b2395296e7f61424f2260)
+1209,2025,81.85,Statistik Kesejahteraan Rakyat Provinsi Sumatera Utara 2025 (BPS publication f44b2395296e7f61424f2260)
+1210,2025,85.52,Statistik Kesejahteraan Rakyat Provinsi Sumatera Utara 2025 (BPS publication f44b2395296e7f61424f2260)
+1211,2025,85.30,Statistik Kesejahteraan Rakyat Provinsi Sumatera Utara 2025 (BPS publication f44b2395296e7f61424f2260)
+1212,2025,78.88,Statistik Kesejahteraan Rakyat Provinsi Sumatera Utara 2025 (BPS publication f44b2395296e7f61424f2260)
+1213,2025,73.49,Statistik Kesejahteraan Rakyat Provinsi Sumatera Utara 2025 (BPS publication f44b2395296e7f61424f2260)
+1214,2025,53.38,Statistik Kesejahteraan Rakyat Provinsi Sumatera Utara 2025 (BPS publication f44b2395296e7f61424f2260)
+1215,2025,82.78,Statistik Kesejahteraan Rakyat Provinsi Sumatera Utara 2025 (BPS publication f44b2395296e7f61424f2260)
+1216,2025,85.35,Statistik Kesejahteraan Rakyat Provinsi Sumatera Utara 2025 (BPS publication f44b2395296e7f61424f2260)
+1217,2025,83.39,Statistik Kesejahteraan Rakyat Provinsi Sumatera Utara 2025 (BPS publication f44b2395296e7f61424f2260)
+1218,2025,70.22,Statistik Kesejahteraan Rakyat Provinsi Sumatera Utara 2025 (BPS publication f44b2395296e7f61424f2260)
+1219,2025,78.13,Statistik Kesejahteraan Rakyat Provinsi Sumatera Utara 2025 (BPS publication f44b2395296e7f61424f2260)
+1220,2025,74.03,Statistik Kesejahteraan Rakyat Provinsi Sumatera Utara 2025 (BPS publication f44b2395296e7f61424f2260)
+1221,2025,84.02,Statistik Kesejahteraan Rakyat Provinsi Sumatera Utara 2025 (BPS publication f44b2395296e7f61424f2260)
+1222,2025,83.98,Statistik Kesejahteraan Rakyat Provinsi Sumatera Utara 2025 (BPS publication f44b2395296e7f61424f2260)
+1223,2025,81.60,Statistik Kesejahteraan Rakyat Provinsi Sumatera Utara 2025 (BPS publication f44b2395296e7f61424f2260)
+1224,2025,72.13,Statistik Kesejahteraan Rakyat Provinsi Sumatera Utara 2025 (BPS publication f44b2395296e7f61424f2260)
+1225,2025,61.67,Statistik Kesejahteraan Rakyat Provinsi Sumatera Utara 2025 (BPS publication f44b2395296e7f61424f2260)
+1271,2025,93.01,Statistik Kesejahteraan Rakyat Provinsi Sumatera Utara 2025 (BPS publication f44b2395296e7f61424f2260)
+1272,2025,80.43,Statistik Kesejahteraan Rakyat Provinsi Sumatera Utara 2025 (BPS publication f44b2395296e7f61424f2260)
+1273,2025,90.86,Statistik Kesejahteraan Rakyat Provinsi Sumatera Utara 2025 (BPS publication f44b2395296e7f61424f2260)
+1274,2025,84.10,Statistik Kesejahteraan Rakyat Provinsi Sumatera Utara 2025 (BPS publication f44b2395296e7f61424f2260)
+1275,2025,87.90,Statistik Kesejahteraan Rakyat Provinsi Sumatera Utara 2025 (BPS publication f44b2395296e7f61424f2260)
+1276,2025,83.47,Statistik Kesejahteraan Rakyat Provinsi Sumatera Utara 2025 (BPS publication f44b2395296e7f61424f2260)
+1277,2025,89.53,Statistik Kesejahteraan Rakyat Provinsi Sumatera Utara 2025 (BPS publication f44b2395296e7f61424f2260)
+1278,2025,75.19,Statistik Kesejahteraan Rakyat Provinsi Sumatera Utara 2025 (BPS publication f44b2395296e7f61424f2260)
+1301,2025,54.01,Statistik Kesejahteraan Rakyat Provinsi Sumatera Barat 2025 (BPS publication d7ca728126b40060bed75a2c)
+1302,2025,74.56,Statistik Kesejahteraan Rakyat Provinsi Sumatera Barat 2025 (BPS publication d7ca728126b40060bed75a2c)
+1303,2025,79.58,Statistik Kesejahteraan Rakyat Provinsi Sumatera Barat 2025 (BPS publication d7ca728126b40060bed75a2c)
+1304,2025,74.32,Statistik Kesejahteraan Rakyat Provinsi Sumatera Barat 2025 (BPS publication d7ca728126b40060bed75a2c)
+1305,2025,79.10,Statistik Kesejahteraan Rakyat Provinsi Sumatera Barat 2025 (BPS publication d7ca728126b40060bed75a2c)
+1306,2025,74.52,Statistik Kesejahteraan Rakyat Provinsi Sumatera Barat 2025 (BPS publication d7ca728126b40060bed75a2c)
+1307,2025,77.59,Statistik Kesejahteraan Rakyat Provinsi Sumatera Barat 2025 (BPS publication d7ca728126b40060bed75a2c)
+1308,2025,77.16,Statistik Kesejahteraan Rakyat Provinsi Sumatera Barat 2025 (BPS publication d7ca728126b40060bed75a2c)
+1309,2025,76.72,Statistik Kesejahteraan Rakyat Provinsi Sumatera Barat 2025 (BPS publication d7ca728126b40060bed75a2c)
+1310,2025,85.00,Statistik Kesejahteraan Rakyat Provinsi Sumatera Barat 2025 (BPS publication d7ca728126b40060bed75a2c)
+1311,2025,93.34,Statistik Kesejahteraan Rakyat Provinsi Sumatera Barat 2025 (BPS publication d7ca728126b40060bed75a2c)
+1312,2025,74.68,Statistik Kesejahteraan Rakyat Provinsi Sumatera Barat 2025 (BPS publication d7ca728126b40060bed75a2c)
+1371,2025,88.30,Statistik Kesejahteraan Rakyat Provinsi Sumatera Barat 2025 (BPS publication d7ca728126b40060bed75a2c)
+1372,2025,92.68,Statistik Kesejahteraan Rakyat Provinsi Sumatera Barat 2025 (BPS publication d7ca728126b40060bed75a2c)
+1373,2025,82.43,Statistik Kesejahteraan Rakyat Provinsi Sumatera Barat 2025 (BPS publication d7ca728126b40060bed75a2c)
+1374,2025,91.69,Statistik Kesejahteraan Rakyat Provinsi Sumatera Barat 2025 (BPS publication d7ca728126b40060bed75a2c)
+1375,2025,89.48,Statistik Kesejahteraan Rakyat Provinsi Sumatera Barat 2025 (BPS publication d7ca728126b40060bed75a2c)
+1376,2025,88.15,Statistik Kesejahteraan Rakyat Provinsi Sumatera Barat 2025 (BPS publication d7ca728126b40060bed75a2c)
+1377,2025,84.07,Statistik Kesejahteraan Rakyat Provinsi Sumatera Barat 2025 (BPS publication d7ca728126b40060bed75a2c)
+1401,2025,73.68,Statistik Kesejahteraan Rakyat Provinsi Riau 2025 (BPS publication f96000afe5e468ab9a6ca1d9)
+1402,2025,80.69,Statistik Kesejahteraan Rakyat Provinsi Riau 2025 (BPS publication f96000afe5e468ab9a6ca1d9)
+1403,2025,63.60,Statistik Kesejahteraan Rakyat Provinsi Riau 2025 (BPS publication f96000afe5e468ab9a6ca1d9)
+1404,2025,84.68,Statistik Kesejahteraan Rakyat Provinsi Riau 2025 (BPS publication f96000afe5e468ab9a6ca1d9)
+1405,2025,85.34,Statistik Kesejahteraan Rakyat Provinsi Riau 2025 (BPS publication f96000afe5e468ab9a6ca1d9)
+1406,2025,78.38,Statistik Kesejahteraan Rakyat Provinsi Riau 2025 (BPS publication f96000afe5e468ab9a6ca1d9)
+1407,2025,75.75,Statistik Kesejahteraan Rakyat Provinsi Riau 2025 (BPS publication f96000afe5e468ab9a6ca1d9)
+1408,2025,82.95,Statistik Kesejahteraan Rakyat Provinsi Riau 2025 (BPS publication f96000afe5e468ab9a6ca1d9)
+1409,2025,84.01,Statistik Kesejahteraan Rakyat Provinsi Riau 2025 (BPS publication f96000afe5e468ab9a6ca1d9)
+1410,2025,77.05,Statistik Kesejahteraan Rakyat Provinsi Riau 2025 (BPS publication f96000afe5e468ab9a6ca1d9)
+1471,2025,91.68,Statistik Kesejahteraan Rakyat Provinsi Riau 2025 (BPS publication f96000afe5e468ab9a6ca1d9)
+1473,2025,86.06,Statistik Kesejahteraan Rakyat Provinsi Riau 2025 (BPS publication f96000afe5e468ab9a6ca1d9)
+1501,2025,76.78,Statistik Kesejahteraan Rakyat Provinsi Jambi 2025 (BPS publication bb597b4b280b0f2af2b7db49)
+1502,2025,75.23,Statistik Kesejahteraan Rakyat Provinsi Jambi 2025 (BPS publication bb597b4b280b0f2af2b7db49)
+1503,2025,72.21,Statistik Kesejahteraan Rakyat Provinsi Jambi 2025 (BPS publication bb597b4b280b0f2af2b7db49)
+1504,2025,71.20,Statistik Kesejahteraan Rakyat Provinsi Jambi 2025 (BPS publication bb597b4b280b0f2af2b7db49)
+1505,2025,77.12,Statistik Kesejahteraan Rakyat Provinsi Jambi 2025 (BPS publication bb597b4b280b0f2af2b7db49)
+1506,2025,66.87,Statistik Kesejahteraan Rakyat Provinsi Jambi 2025 (BPS publication bb597b4b280b0f2af2b7db49)
+1507,2025,73.97,Statistik Kesejahteraan Rakyat Provinsi Jambi 2025 (BPS publication bb597b4b280b0f2af2b7db49)
+1508,2025,73.34,Statistik Kesejahteraan Rakyat Provinsi Jambi 2025 (BPS publication bb597b4b280b0f2af2b7db49)
+1509,2025,74.28,Statistik Kesejahteraan Rakyat Provinsi Jambi 2025 (BPS publication bb597b4b280b0f2af2b7db49)
+1571,2025,88.12,Statistik Kesejahteraan Rakyat Provinsi Jambi 2025 (BPS publication bb597b4b280b0f2af2b7db49)
+1572,2025,76.09,Statistik Kesejahteraan Rakyat Provinsi Jambi 2025 (BPS publication bb597b4b280b0f2af2b7db49)
+1601,2025,87.41,Statistik Kesejahteraan Rakyat Provinsi Sumatera Selatan 2025 (BPS publication 2df4fb9df870d75976a810f9)
+1602,2025,71.91,Statistik Kesejahteraan Rakyat Provinsi Sumatera Selatan 2025 (BPS publication 2df4fb9df870d75976a810f9)
+1603,2025,75.87,Statistik Kesejahteraan Rakyat Provinsi Sumatera Selatan 2025 (BPS publication 2df4fb9df870d75976a810f9)
+1604,2025,76.58,Statistik Kesejahteraan Rakyat Provinsi Sumatera Selatan 2025 (BPS publication 2df4fb9df870d75976a810f9)
+1605,2025,72.69,Statistik Kesejahteraan Rakyat Provinsi Sumatera Selatan 2025 (BPS publication 2df4fb9df870d75976a810f9)
+1606,2025,73.05,Statistik Kesejahteraan Rakyat Provinsi Sumatera Selatan 2025 (BPS publication 2df4fb9df870d75976a810f9)
+1607,2025,64.31,Statistik Kesejahteraan Rakyat Provinsi Sumatera Selatan 2025 (BPS publication 2df4fb9df870d75976a810f9)
+1608,2025,73.98,Statistik Kesejahteraan Rakyat Provinsi Sumatera Selatan 2025 (BPS publication 2df4fb9df870d75976a810f9)
+1609,2025,72.38,Statistik Kesejahteraan Rakyat Provinsi Sumatera Selatan 2025 (BPS publication 2df4fb9df870d75976a810f9)
+1610,2025,72.28,Statistik Kesejahteraan Rakyat Provinsi Sumatera Selatan 2025 (BPS publication 2df4fb9df870d75976a810f9)
+1611,2025,68.84,Statistik Kesejahteraan Rakyat Provinsi Sumatera Selatan 2025 (BPS publication 2df4fb9df870d75976a810f9)
+1612,2025,65.87,Statistik Kesejahteraan Rakyat Provinsi Sumatera Selatan 2025 (BPS publication 2df4fb9df870d75976a810f9)
+1613,2025,66.46,Statistik Kesejahteraan Rakyat Provinsi Sumatera Selatan 2025 (BPS publication 2df4fb9df870d75976a810f9)
+1671,2025,85.63,Statistik Kesejahteraan Rakyat Provinsi Sumatera Selatan 2025 (BPS publication 2df4fb9df870d75976a810f9)
+1672,2025,86.08,Statistik Kesejahteraan Rakyat Provinsi Sumatera Selatan 2025 (BPS publication 2df4fb9df870d75976a810f9)
+1673,2025,78.29,Statistik Kesejahteraan Rakyat Provinsi Sumatera Selatan 2025 (BPS publication 2df4fb9df870d75976a810f9)
+1674,2025,83.64,Statistik Kesejahteraan Rakyat Provinsi Sumatera Selatan 2025 (BPS publication 2df4fb9df870d75976a810f9)
+1701,2025,79.20,Statistik Kesejahteraan Rakyat Provinsi Bengkulu 2025 (BPS publication 764846179a43540c943f2b20)
+1702,2025,75.07,Statistik Kesejahteraan Rakyat Provinsi Bengkulu 2025 (BPS publication 764846179a43540c943f2b20)
+1703,2025,71.31,Statistik Kesejahteraan Rakyat Provinsi Bengkulu 2025 (BPS publication 764846179a43540c943f2b20)
+1704,2025,77.00,Statistik Kesejahteraan Rakyat Provinsi Bengkulu 2025 (BPS publication 764846179a43540c943f2b20)
+1705,2025,73.91,Statistik Kesejahteraan Rakyat Provinsi Bengkulu 2025 (BPS publication 764846179a43540c943f2b20)
+1706,2025,76.61,Statistik Kesejahteraan Rakyat Provinsi Bengkulu 2025 (BPS publication 764846179a43540c943f2b20)
+1707,2025,72.96,Statistik Kesejahteraan Rakyat Provinsi Bengkulu 2025 (BPS publication 764846179a43540c943f2b20)
+1708,2025,77.83,Statistik Kesejahteraan Rakyat Provinsi Bengkulu 2025 (BPS publication 764846179a43540c943f2b20)
+1709,2025,72.08,Statistik Kesejahteraan Rakyat Provinsi Bengkulu 2025 (BPS publication 764846179a43540c943f2b20)
+1771,2025,90.29,Statistik Kesejahteraan Rakyat Provinsi Bengkulu 2025 (BPS publication 764846179a43540c943f2b20)
+1801,2025,84.28,Statistik Kesejahteraan Rakyat Provinsi Lampung 2025 (BPS publication cada534f43ad0b5d781a8313)
+1802,2025,75.40,Statistik Kesejahteraan Rakyat Provinsi Lampung 2025 (BPS publication cada534f43ad0b5d781a8313)
+1803,2025,84.04,Statistik Kesejahteraan Rakyat Provinsi Lampung 2025 (BPS publication cada534f43ad0b5d781a8313)
+1804,2025,75.01,Statistik Kesejahteraan Rakyat Provinsi Lampung 2025 (BPS publication cada534f43ad0b5d781a8313)
+1805,2025,77.44,Statistik Kesejahteraan Rakyat Provinsi Lampung 2025 (BPS publication cada534f43ad0b5d781a8313)
+1806,2025,68.94,Statistik Kesejahteraan Rakyat Provinsi Lampung 2025 (BPS publication cada534f43ad0b5d781a8313)
+1807,2025,78.34,Statistik Kesejahteraan Rakyat Provinsi Lampung 2025 (BPS publication cada534f43ad0b5d781a8313)
+1808,2025,81.20,Statistik Kesejahteraan Rakyat Provinsi Lampung 2025 (BPS publication cada534f43ad0b5d781a8313)
+1809,2025,81.07,Statistik Kesejahteraan Rakyat Provinsi Lampung 2025 (BPS publication cada534f43ad0b5d781a8313)
+1810,2025,80.95,Statistik Kesejahteraan Rakyat Provinsi Lampung 2025 (BPS publication cada534f43ad0b5d781a8313)
+1811,2025,82.65,Statistik Kesejahteraan Rakyat Provinsi Lampung 2025 (BPS publication cada534f43ad0b5d781a8313)
+1812,2025,77.14,Statistik Kesejahteraan Rakyat Provinsi Lampung 2025 (BPS publication cada534f43ad0b5d781a8313)
+1813,2025,67.65,Statistik Kesejahteraan Rakyat Provinsi Lampung 2025 (BPS publication cada534f43ad0b5d781a8313)
+1871,2025,86.98,Statistik Kesejahteraan Rakyat Provinsi Lampung 2025 (BPS publication cada534f43ad0b5d781a8313)
+1872,2025,87.51,Statistik Kesejahteraan Rakyat Provinsi Lampung 2025 (BPS publication cada534f43ad0b5d781a8313)
+1901,2025,83.69,Statistik Kesejahteraan Rakyat Provinsi Kepulauan Bangka Belitung 2025 (BPS publication 136c5dfa9c815e29afe5dd06)
+1902,2025,79.41,Statistik Kesejahteraan Rakyat Provinsi Kepulauan Bangka Belitung 2025 (BPS publication 136c5dfa9c815e29afe5dd06)
+1903,2025,79.92,Statistik Kesejahteraan Rakyat Provinsi Kepulauan Bangka Belitung 2025 (BPS publication 136c5dfa9c815e29afe5dd06)
+1904,2025,80.27,Statistik Kesejahteraan Rakyat Provinsi Kepulauan Bangka Belitung 2025 (BPS publication 136c5dfa9c815e29afe5dd06)
+1905,2025,78.97,Statistik Kesejahteraan Rakyat Provinsi Kepulauan Bangka Belitung 2025 (BPS publication 136c5dfa9c815e29afe5dd06)
+1906,2025,77.72,Statistik Kesejahteraan Rakyat Provinsi Kepulauan Bangka Belitung 2025 (BPS publication 136c5dfa9c815e29afe5dd06)
+1971,2025,87.42,Statistik Kesejahteraan Rakyat Provinsi Kepulauan Bangka Belitung 2025 (BPS publication 136c5dfa9c815e29afe5dd06)
+2101,2025,85.81,Statistik Kesejahteraan Rakyat Provinsi Kepulauan Riau 2025 (BPS publication d90eada7ac6ee2151c8ee669)
+2102,2025,86.73,Statistik Kesejahteraan Rakyat Provinsi Kepulauan Riau 2025 (BPS publication d90eada7ac6ee2151c8ee669)
+2103,2025,80.64,Statistik Kesejahteraan Rakyat Provinsi Kepulauan Riau 2025 (BPS publication d90eada7ac6ee2151c8ee669)
+2104,2025,72.53,Statistik Kesejahteraan Rakyat Provinsi Kepulauan Riau 2025 (BPS publication d90eada7ac6ee2151c8ee669)
+2105,2025,79.07,Statistik Kesejahteraan Rakyat Provinsi Kepulauan Riau 2025 (BPS publication d90eada7ac6ee2151c8ee669)
+2171,2025,94.51,Statistik Kesejahteraan Rakyat Provinsi Kepulauan Riau 2025 (BPS publication d90eada7ac6ee2151c8ee669)
+2172,2025,90.14,Statistik Kesejahteraan Rakyat Provinsi Kepulauan Riau 2025 (BPS publication d90eada7ac6ee2151c8ee669)
+3101,2025,77.56,Statistik Kesejahteraan Rakyat Provinsi DKI Jakarta 2025 (BPS publication b69ee5bb8b3e9be6896ddf7c)
+3171,2025,92.14,Statistik Kesejahteraan Rakyat Provinsi DKI Jakarta 2025 (BPS publication b69ee5bb8b3e9be6896ddf7c)
+3172,2025,91.03,Statistik Kesejahteraan Rakyat Provinsi DKI Jakarta 2025 (BPS publication b69ee5bb8b3e9be6896ddf7c)
+3173,2025,88.22,Statistik Kesejahteraan Rakyat Provinsi DKI Jakarta 2025 (BPS publication b69ee5bb8b3e9be6896ddf7c)
+3174,2025,89.44,Statistik Kesejahteraan Rakyat Provinsi DKI Jakarta 2025 (BPS publication b69ee5bb8b3e9be6896ddf7c)
+3175,2025,89.12,Statistik Kesejahteraan Rakyat Provinsi DKI Jakarta 2025 (BPS publication b69ee5bb8b3e9be6896ddf7c)
+3201,2025,81.36,Statistik Kesejahteraan Rakyat Provinsi Jawa Barat 2025 (BPS publication 5c47dbf83e4123e9a47090fe)
+3202,2025,72.76,Statistik Kesejahteraan Rakyat Provinsi Jawa Barat 2025 (BPS publication 5c47dbf83e4123e9a47090fe)
+3203,2025,77.04,Statistik Kesejahteraan Rakyat Provinsi Jawa Barat 2025 (BPS publication 5c47dbf83e4123e9a47090fe)
+3204,2025,80.26,Statistik Kesejahteraan Rakyat Provinsi Jawa Barat 2025 (BPS publication 5c47dbf83e4123e9a47090fe)
+3205,2025,72.38,Statistik Kesejahteraan Rakyat Provinsi Jawa Barat 2025 (BPS publication 5c47dbf83e4123e9a47090fe)
+3206,2025,67.33,Statistik Kesejahteraan Rakyat Provinsi Jawa Barat 2025 (BPS publication 5c47dbf83e4123e9a47090fe)
+3207,2025,82.67,Statistik Kesejahteraan Rakyat Provinsi Jawa Barat 2025 (BPS publication 5c47dbf83e4123e9a47090fe)
+3208,2025,73.12,Statistik Kesejahteraan Rakyat Provinsi Jawa Barat 2025 (BPS publication 5c47dbf83e4123e9a47090fe)
+3209,2025,77.83,Statistik Kesejahteraan Rakyat Provinsi Jawa Barat 2025 (BPS publication 5c47dbf83e4123e9a47090fe)
+3210,2025,74.10,Statistik Kesejahteraan Rakyat Provinsi Jawa Barat 2025 (BPS publication 5c47dbf83e4123e9a47090fe)
+3211,2025,77.71,Statistik Kesejahteraan Rakyat Provinsi Jawa Barat 2025 (BPS publication 5c47dbf83e4123e9a47090fe)
+3212,2025,88.86,Statistik Kesejahteraan Rakyat Provinsi Jawa Barat 2025 (BPS publication 5c47dbf83e4123e9a47090fe)
+3213,2025,79.42,Statistik Kesejahteraan Rakyat Provinsi Jawa Barat 2025 (BPS publication 5c47dbf83e4123e9a47090fe)
+3214,2025,79.89,Statistik Kesejahteraan Rakyat Provinsi Jawa Barat 2025 (BPS publication 5c47dbf83e4123e9a47090fe)
+3215,2025,73.35,Statistik Kesejahteraan Rakyat Provinsi Jawa Barat 2025 (BPS publication 5c47dbf83e4123e9a47090fe)
+3216,2025,86.05,Statistik Kesejahteraan Rakyat Provinsi Jawa Barat 2025 (BPS publication 5c47dbf83e4123e9a47090fe)
+3217,2025,76.84,Statistik Kesejahteraan Rakyat Provinsi Jawa Barat 2025 (BPS publication 5c47dbf83e4123e9a47090fe)
+3218,2025,69.85,Statistik Kesejahteraan Rakyat Provinsi Jawa Barat 2025 (BPS publication 5c47dbf83e4123e9a47090fe)
+3271,2025,90.98,Statistik Kesejahteraan Rakyat Provinsi Jawa Barat 2025 (BPS publication 5c47dbf83e4123e9a47090fe)
+3272,2025,86.40,Statistik Kesejahteraan Rakyat Provinsi Jawa Barat 2025 (BPS publication 5c47dbf83e4123e9a47090fe)
+3273,2025,89.17,Statistik Kesejahteraan Rakyat Provinsi Jawa Barat 2025 (BPS publication 5c47dbf83e4123e9a47090fe)
+3274,2025,85.45,Statistik Kesejahteraan Rakyat Provinsi Jawa Barat 2025 (BPS publication 5c47dbf83e4123e9a47090fe)
+3275,2025,92.60,Statistik Kesejahteraan Rakyat Provinsi Jawa Barat 2025 (BPS publication 5c47dbf83e4123e9a47090fe)
+3276,2025,93.24,Statistik Kesejahteraan Rakyat Provinsi Jawa Barat 2025 (BPS publication 5c47dbf83e4123e9a47090fe)
+3277,2025,91.18,Statistik Kesejahteraan Rakyat Provinsi Jawa Barat 2025 (BPS publication 5c47dbf83e4123e9a47090fe)
+3278,2025,81.21,Statistik Kesejahteraan Rakyat Provinsi Jawa Barat 2025 (BPS publication 5c47dbf83e4123e9a47090fe)
+3279,2025,77.43,Statistik Kesejahteraan Rakyat Provinsi Jawa Barat 2025 (BPS publication 5c47dbf83e4123e9a47090fe)
+3301,2025,75.09,Statistik Kesejahteraan Rakyat Provinsi Jawa Tengah 2025 (BPS publication fbcd1c8147a9e96a92c54d63)
+3302,2025,74.85,Statistik Kesejahteraan Rakyat Provinsi Jawa Tengah 2025 (BPS publication fbcd1c8147a9e96a92c54d63)
+3303,2025,79.46,Statistik Kesejahteraan Rakyat Provinsi Jawa Tengah 2025 (BPS publication fbcd1c8147a9e96a92c54d63)
+3304,2025,73.92,Statistik Kesejahteraan Rakyat Provinsi Jawa Tengah 2025 (BPS publication fbcd1c8147a9e96a92c54d63)
+3305,2025,82.64,Statistik Kesejahteraan Rakyat Provinsi Jawa Tengah 2025 (BPS publication fbcd1c8147a9e96a92c54d63)
+3306,2025,77.13,Statistik Kesejahteraan Rakyat Provinsi Jawa Tengah 2025 (BPS publication fbcd1c8147a9e96a92c54d63)
+3307,2025,76.88,Statistik Kesejahteraan Rakyat Provinsi Jawa Tengah 2025 (BPS publication fbcd1c8147a9e96a92c54d63)
+3308,2025,76.25,Statistik Kesejahteraan Rakyat Provinsi Jawa Tengah 2025 (BPS publication fbcd1c8147a9e96a92c54d63)
+3309,2025,75.81,Statistik Kesejahteraan Rakyat Provinsi Jawa Tengah 2025 (BPS publication fbcd1c8147a9e96a92c54d63)
+3310,2025,74.55,Statistik Kesejahteraan Rakyat Provinsi Jawa Tengah 2025 (BPS publication fbcd1c8147a9e96a92c54d63)
+3311,2025,81.69,Statistik Kesejahteraan Rakyat Provinsi Jawa Tengah 2025 (BPS publication fbcd1c8147a9e96a92c54d63)
+3312,2025,73.12,Statistik Kesejahteraan Rakyat Provinsi Jawa Tengah 2025 (BPS publication fbcd1c8147a9e96a92c54d63)
+3313,2025,75.09,Statistik Kesejahteraan Rakyat Provinsi Jawa Tengah 2025 (BPS publication fbcd1c8147a9e96a92c54d63)
+3314,2025,73.77,Statistik Kesejahteraan Rakyat Provinsi Jawa Tengah 2025 (BPS publication fbcd1c8147a9e96a92c54d63)
+3315,2025,74.64,Statistik Kesejahteraan Rakyat Provinsi Jawa Tengah 2025 (BPS publication fbcd1c8147a9e96a92c54d63)
+3316,2025,74.30,Statistik Kesejahteraan Rakyat Provinsi Jawa Tengah 2025 (BPS publication fbcd1c8147a9e96a92c54d63)
+3317,2025,73.72,Statistik Kesejahteraan Rakyat Provinsi Jawa Tengah 2025 (BPS publication fbcd1c8147a9e96a92c54d63)
+3318,2025,75.10,Statistik Kesejahteraan Rakyat Provinsi Jawa Tengah 2025 (BPS publication fbcd1c8147a9e96a92c54d63)
+3319,2025,83.70,Statistik Kesejahteraan Rakyat Provinsi Jawa Tengah 2025 (BPS publication fbcd1c8147a9e96a92c54d63)
+3320,2025,72.48,Statistik Kesejahteraan Rakyat Provinsi Jawa Tengah 2025 (BPS publication fbcd1c8147a9e96a92c54d63)
+3321,2025,76.02,Statistik Kesejahteraan Rakyat Provinsi Jawa Tengah 2025 (BPS publication fbcd1c8147a9e96a92c54d63)
+3322,2025,79.68,Statistik Kesejahteraan Rakyat Provinsi Jawa Tengah 2025 (BPS publication fbcd1c8147a9e96a92c54d63)
+3323,2025,72.71,Statistik Kesejahteraan Rakyat Provinsi Jawa Tengah 2025 (BPS publication fbcd1c8147a9e96a92c54d63)
+3324,2025,79.94,Statistik Kesejahteraan Rakyat Provinsi Jawa Tengah 2025 (BPS publication fbcd1c8147a9e96a92c54d63)
+3325,2025,70.01,Statistik Kesejahteraan Rakyat Provinsi Jawa Tengah 2025 (BPS publication fbcd1c8147a9e96a92c54d63)
+3326,2025,75.65,Statistik Kesejahteraan Rakyat Provinsi Jawa Tengah 2025 (BPS publication fbcd1c8147a9e96a92c54d63)
+3327,2025,76.03,Statistik Kesejahteraan Rakyat Provinsi Jawa Tengah 2025 (BPS publication fbcd1c8147a9e96a92c54d63)
+3328,2025,77.48,Statistik Kesejahteraan Rakyat Provinsi Jawa Tengah 2025 (BPS publication fbcd1c8147a9e96a92c54d63)
+3329,2025,75.89,Statistik Kesejahteraan Rakyat Provinsi Jawa Tengah 2025 (BPS publication fbcd1c8147a9e96a92c54d63)
+3371,2025,85.58,Statistik Kesejahteraan Rakyat Provinsi Jawa Tengah 2025 (BPS publication fbcd1c8147a9e96a92c54d63)
+3372,2025,87.76,Statistik Kesejahteraan Rakyat Provinsi Jawa Tengah 2025 (BPS publication fbcd1c8147a9e96a92c54d63)
+3373,2025,87.87,Statistik Kesejahteraan Rakyat Provinsi Jawa Tengah 2025 (BPS publication fbcd1c8147a9e96a92c54d63)
+3374,2025,89.21,Statistik Kesejahteraan Rakyat Provinsi Jawa Tengah 2025 (BPS publication fbcd1c8147a9e96a92c54d63)
+3375,2025,83.59,Statistik Kesejahteraan Rakyat Provinsi Jawa Tengah 2025 (BPS publication fbcd1c8147a9e96a92c54d63)
+3376,2025,80.68,Statistik Kesejahteraan Rakyat Provinsi Jawa Tengah 2025 (BPS publication fbcd1c8147a9e96a92c54d63)
+3401,2025,81.63,BPS WebAPI domain 3400 var 565
+3402,2025,82.19,BPS WebAPI domain 3400 var 565
+3403,2025,79.62,BPS WebAPI domain 3400 var 565
+3404,2025,87.36,BPS WebAPI domain 3400 var 565
+3471,2025,92.75,BPS WebAPI domain 3400 var 565
+3501,2025,67.62,Statistik Kesejahteraan Rakyat Provinsi Jawa Timur 2025 (BPS publication 979b11edef4465a6b4161bfc)
+3502,2025,74.22,Statistik Kesejahteraan Rakyat Provinsi Jawa Timur 2025 (BPS publication 979b11edef4465a6b4161bfc)
+3503,2025,71.93,Statistik Kesejahteraan Rakyat Provinsi Jawa Timur 2025 (BPS publication 979b11edef4465a6b4161bfc)
+3504,2025,74.72,Statistik Kesejahteraan Rakyat Provinsi Jawa Timur 2025 (BPS publication 979b11edef4465a6b4161bfc)
+3505,2025,87.33,Statistik Kesejahteraan Rakyat Provinsi Jawa Timur 2025 (BPS publication 979b11edef4465a6b4161bfc)
+3506,2025,72.73,Statistik Kesejahteraan Rakyat Provinsi Jawa Timur 2025 (BPS publication 979b11edef4465a6b4161bfc)
+3507,2025,76.04,Statistik Kesejahteraan Rakyat Provinsi Jawa Timur 2025 (BPS publication 979b11edef4465a6b4161bfc)
+3508,2025,65.90,Statistik Kesejahteraan Rakyat Provinsi Jawa Timur 2025 (BPS publication 979b11edef4465a6b4161bfc)
+3509,2025,67.34,Statistik Kesejahteraan Rakyat Provinsi Jawa Timur 2025 (BPS publication 979b11edef4465a6b4161bfc)
+3510,2025,76.06,Statistik Kesejahteraan Rakyat Provinsi Jawa Timur 2025 (BPS publication 979b11edef4465a6b4161bfc)
+3511,2025,58.84,Statistik Kesejahteraan Rakyat Provinsi Jawa Timur 2025 (BPS publication 979b11edef4465a6b4161bfc)
+3512,2025,64.75,Statistik Kesejahteraan Rakyat Provinsi Jawa Timur 2025 (BPS publication 979b11edef4465a6b4161bfc)
+3513,2025,65.73,Statistik Kesejahteraan Rakyat Provinsi Jawa Timur 2025 (BPS publication 979b11edef4465a6b4161bfc)
+3514,2025,69.14,Statistik Kesejahteraan Rakyat Provinsi Jawa Timur 2025 (BPS publication 979b11edef4465a6b4161bfc)
+3515,2025,85.76,Statistik Kesejahteraan Rakyat Provinsi Jawa Timur 2025 (BPS publication 979b11edef4465a6b4161bfc)
+3516,2025,74.92,Statistik Kesejahteraan Rakyat Provinsi Jawa Timur 2025 (BPS publication 979b11edef4465a6b4161bfc)
+3517,2025,75.82,Statistik Kesejahteraan Rakyat Provinsi Jawa Timur 2025 (BPS publication 979b11edef4465a6b4161bfc)
+3518,2025,68.27,Statistik Kesejahteraan Rakyat Provinsi Jawa Timur 2025 (BPS publication 979b11edef4465a6b4161bfc)
+3519,2025,72.31,Statistik Kesejahteraan Rakyat Provinsi Jawa Timur 2025 (BPS publication 979b11edef4465a6b4161bfc)
+3520,2025,70.54,Statistik Kesejahteraan Rakyat Provinsi Jawa Timur 2025 (BPS publication 979b11edef4465a6b4161bfc)
+3521,2025,70.10,Statistik Kesejahteraan Rakyat Provinsi Jawa Timur 2025 (BPS publication 979b11edef4465a6b4161bfc)
+3522,2025,66.13,Statistik Kesejahteraan Rakyat Provinsi Jawa Timur 2025 (BPS publication 979b11edef4465a6b4161bfc)
+3523,2025,66.85,Statistik Kesejahteraan Rakyat Provinsi Jawa Timur 2025 (BPS publication 979b11edef4465a6b4161bfc)
+3524,2025,73.65,Statistik Kesejahteraan Rakyat Provinsi Jawa Timur 2025 (BPS publication 979b11edef4465a6b4161bfc)
+3525,2025,82.91,Statistik Kesejahteraan Rakyat Provinsi Jawa Timur 2025 (BPS publication 979b11edef4465a6b4161bfc)
+3526,2025,62.78,Statistik Kesejahteraan Rakyat Provinsi Jawa Timur 2025 (BPS publication 979b11edef4465a6b4161bfc)
+3527,2025,65.43,Statistik Kesejahteraan Rakyat Provinsi Jawa Timur 2025 (BPS publication 979b11edef4465a6b4161bfc)
+3528,2025,67.83,Statistik Kesejahteraan Rakyat Provinsi Jawa Timur 2025 (BPS publication 979b11edef4465a6b4161bfc)
+3529,2025,62.01,Statistik Kesejahteraan Rakyat Provinsi Jawa Timur 2025 (BPS publication 979b11edef4465a6b4161bfc)
+3571,2025,90.45,Statistik Kesejahteraan Rakyat Provinsi Jawa Timur 2025 (BPS publication 979b11edef4465a6b4161bfc)
+3572,2025,86.47,Statistik Kesejahteraan Rakyat Provinsi Jawa Timur 2025 (BPS publication 979b11edef4465a6b4161bfc)
+3573,2025,88.70,Statistik Kesejahteraan Rakyat Provinsi Jawa Timur 2025 (BPS publication 979b11edef4465a6b4161bfc)
+3574,2025,79.01,Statistik Kesejahteraan Rakyat Provinsi Jawa Timur 2025 (BPS publication 979b11edef4465a6b4161bfc)
+3575,2025,84.23,Statistik Kesejahteraan Rakyat Provinsi Jawa Timur 2025 (BPS publication 979b11edef4465a6b4161bfc)
+3576,2025,86.63,Statistik Kesejahteraan Rakyat Provinsi Jawa Timur 2025 (BPS publication 979b11edef4465a6b4161bfc)
+3577,2025,85.65,Statistik Kesejahteraan Rakyat Provinsi Jawa Timur 2025 (BPS publication 979b11edef4465a6b4161bfc)
+3578,2025,89.16,Statistik Kesejahteraan Rakyat Provinsi Jawa Timur 2025 (BPS publication 979b11edef4465a6b4161bfc)
+3579,2025,85.28,Statistik Kesejahteraan Rakyat Provinsi Jawa Timur 2025 (BPS publication 979b11edef4465a6b4161bfc)
+3601,2025,67.71,Statistik Kesejahteraan Rakyat Provinsi Banten 2025 (BPS publication 1560918510b3846ceb967f3b)
+3602,2025,66.27,Statistik Kesejahteraan Rakyat Provinsi Banten 2025 (BPS publication 1560918510b3846ceb967f3b)
+3603,2025,82.10,Statistik Kesejahteraan Rakyat Provinsi Banten 2025 (BPS publication 1560918510b3846ceb967f3b)
+3604,2025,73.53,Statistik Kesejahteraan Rakyat Provinsi Banten 2025 (BPS publication 1560918510b3846ceb967f3b)
+3671,2025,91.26,Statistik Kesejahteraan Rakyat Provinsi Banten 2025 (BPS publication 1560918510b3846ceb967f3b)
+3672,2025,86.44,Statistik Kesejahteraan Rakyat Provinsi Banten 2025 (BPS publication 1560918510b3846ceb967f3b)
+3673,2025,79.51,Statistik Kesejahteraan Rakyat Provinsi Banten 2025 (BPS publication 1560918510b3846ceb967f3b)
+3674,2025,88.62,Statistik Kesejahteraan Rakyat Provinsi Banten 2025 (BPS publication 1560918510b3846ceb967f3b)
+5101,2025,77.80,Statistik Kesejahteraan Rakyat Provinsi Bali 2025 (BPS publication 641931b0d5795134ac3d2c9f)
+5102,2025,76.86,Statistik Kesejahteraan Rakyat Provinsi Bali 2025 (BPS publication 641931b0d5795134ac3d2c9f)
+5103,2025,87.48,Statistik Kesejahteraan Rakyat Provinsi Bali 2025 (BPS publication 641931b0d5795134ac3d2c9f)
+5104,2025,77.17,Statistik Kesejahteraan Rakyat Provinsi Bali 2025 (BPS publication 641931b0d5795134ac3d2c9f)
+5105,2025,69.34,Statistik Kesejahteraan Rakyat Provinsi Bali 2025 (BPS publication 641931b0d5795134ac3d2c9f)
+5106,2025,73.50,Statistik Kesejahteraan Rakyat Provinsi Bali 2025 (BPS publication 641931b0d5795134ac3d2c9f)
+5107,2025,67.79,Statistik Kesejahteraan Rakyat Provinsi Bali 2025 (BPS publication 641931b0d5795134ac3d2c9f)
+5108,2025,76.57,Statistik Kesejahteraan Rakyat Provinsi Bali 2025 (BPS publication 641931b0d5795134ac3d2c9f)
+5171,2025,92.24,Statistik Kesejahteraan Rakyat Provinsi Bali 2025 (BPS publication 641931b0d5795134ac3d2c9f)
+5201,2025,69.34,Statistik Kesejahteraan Rakyat Provinsi Nusa Tenggara Barat 2025 (BPS publication aa95c61adfe63d489a451647)
+5202,2025,69.44,Statistik Kesejahteraan Rakyat Provinsi Nusa Tenggara Barat 2025 (BPS publication aa95c61adfe63d489a451647)
+5203,2025,69.78,Statistik Kesejahteraan Rakyat Provinsi Nusa Tenggara Barat 2025 (BPS publication aa95c61adfe63d489a451647)
+5204,2025,80.27,Statistik Kesejahteraan Rakyat Provinsi Nusa Tenggara Barat 2025 (BPS publication aa95c61adfe63d489a451647)
+5205,2025,66.21,Statistik Kesejahteraan Rakyat Provinsi Nusa Tenggara Barat 2025 (BPS publication aa95c61adfe63d489a451647)
+5206,2025,80.67,Statistik Kesejahteraan Rakyat Provinsi Nusa Tenggara Barat 2025 (BPS publication aa95c61adfe63d489a451647)
+5207,2025,81.89,Statistik Kesejahteraan Rakyat Provinsi Nusa Tenggara Barat 2025 (BPS publication aa95c61adfe63d489a451647)
+5208,2025,60.48,Statistik Kesejahteraan Rakyat Provinsi Nusa Tenggara Barat 2025 (BPS publication aa95c61adfe63d489a451647)
+5271,2025,85.24,Statistik Kesejahteraan Rakyat Provinsi Nusa Tenggara Barat 2025 (BPS publication aa95c61adfe63d489a451647)
+5272,2025,86.43,Statistik Kesejahteraan Rakyat Provinsi Nusa Tenggara Barat 2025 (BPS publication aa95c61adfe63d489a451647)
+5301,2025,47.57,Statistik Kesejahteraan Rakyat Provinsi Nusa Tenggara Timur 2025 (BPS publication 3ed5b06a07a2e70a5493694a)
+5302,2025,69.16,Statistik Kesejahteraan Rakyat Provinsi Nusa Tenggara Timur 2025 (BPS publication 3ed5b06a07a2e70a5493694a)
+5303,2025,54.22,Statistik Kesejahteraan Rakyat Provinsi Nusa Tenggara Timur 2025 (BPS publication 3ed5b06a07a2e70a5493694a)
+5304,2025,48.32,Statistik Kesejahteraan Rakyat Provinsi Nusa Tenggara Timur 2025 (BPS publication 3ed5b06a07a2e70a5493694a)
+5305,2025,63.68,Statistik Kesejahteraan Rakyat Provinsi Nusa Tenggara Timur 2025 (BPS publication 3ed5b06a07a2e70a5493694a)
+5306,2025,59.48,Statistik Kesejahteraan Rakyat Provinsi Nusa Tenggara Timur 2025 (BPS publication 3ed5b06a07a2e70a5493694a)
+5307,2025,60.89,Statistik Kesejahteraan Rakyat Provinsi Nusa Tenggara Timur 2025 (BPS publication 3ed5b06a07a2e70a5493694a)
+5308,2025,68.70,Statistik Kesejahteraan Rakyat Provinsi Nusa Tenggara Timur 2025 (BPS publication 3ed5b06a07a2e70a5493694a)
+5309,2025,66.09,Statistik Kesejahteraan Rakyat Provinsi Nusa Tenggara Timur 2025 (BPS publication 3ed5b06a07a2e70a5493694a)
+5310,2025,67.81,Statistik Kesejahteraan Rakyat Provinsi Nusa Tenggara Timur 2025 (BPS publication 3ed5b06a07a2e70a5493694a)
+5311,2025,67.65,Statistik Kesejahteraan Rakyat Provinsi Nusa Tenggara Timur 2025 (BPS publication 3ed5b06a07a2e70a5493694a)
+5312,2025,55.39,Statistik Kesejahteraan Rakyat Provinsi Nusa Tenggara Timur 2025 (BPS publication 3ed5b06a07a2e70a5493694a)
+5313,2025,72.45,Statistik Kesejahteraan Rakyat Provinsi Nusa Tenggara Timur 2025 (BPS publication 3ed5b06a07a2e70a5493694a)
+5314,2025,61.83,Statistik Kesejahteraan Rakyat Provinsi Nusa Tenggara Timur 2025 (BPS publication 3ed5b06a07a2e70a5493694a)
+5315,2025,75.63,Statistik Kesejahteraan Rakyat Provinsi Nusa Tenggara Timur 2025 (BPS publication 3ed5b06a07a2e70a5493694a)
+5316,2025,46.52,Statistik Kesejahteraan Rakyat Provinsi Nusa Tenggara Timur 2025 (BPS publication 3ed5b06a07a2e70a5493694a)
+5317,2025,49.93,Statistik Kesejahteraan Rakyat Provinsi Nusa Tenggara Timur 2025 (BPS publication 3ed5b06a07a2e70a5493694a)
+5318,2025,55.15,Statistik Kesejahteraan Rakyat Provinsi Nusa Tenggara Timur 2025 (BPS publication 3ed5b06a07a2e70a5493694a)
+5319,2025,61.52,Statistik Kesejahteraan Rakyat Provinsi Nusa Tenggara Timur 2025 (BPS publication 3ed5b06a07a2e70a5493694a)
+5320,2025,56.82,Statistik Kesejahteraan Rakyat Provinsi Nusa Tenggara Timur 2025 (BPS publication 3ed5b06a07a2e70a5493694a)
+5321,2025,48.51,Statistik Kesejahteraan Rakyat Provinsi Nusa Tenggara Timur 2025 (BPS publication 3ed5b06a07a2e70a5493694a)
+5371,2025,88.26,Statistik Kesejahteraan Rakyat Provinsi Nusa Tenggara Timur 2025 (BPS publication 3ed5b06a07a2e70a5493694a)
+6101,2025,79.31,Statistik Kesejahteraan Rakyat Provinsi Kalimantan Barat 2025 (BPS publication da261994e49480561fcbfb1f)
+6102,2025,75.28,Statistik Kesejahteraan Rakyat Provinsi Kalimantan Barat 2025 (BPS publication da261994e49480561fcbfb1f)
+6103,2025,65.57,Statistik Kesejahteraan Rakyat Provinsi Kalimantan Barat 2025 (BPS publication da261994e49480561fcbfb1f)
+6104,2025,82.40,Statistik Kesejahteraan Rakyat Provinsi Kalimantan Barat 2025 (BPS publication da261994e49480561fcbfb1f)
+6105,2025,71.93,Statistik Kesejahteraan Rakyat Provinsi Kalimantan Barat 2025 (BPS publication da261994e49480561fcbfb1f)
+6106,2025,72.41,Statistik Kesejahteraan Rakyat Provinsi Kalimantan Barat 2025 (BPS publication da261994e49480561fcbfb1f)
+6107,2025,70.28,Statistik Kesejahteraan Rakyat Provinsi Kalimantan Barat 2025 (BPS publication da261994e49480561fcbfb1f)
+6108,2025,70.97,Statistik Kesejahteraan Rakyat Provinsi Kalimantan Barat 2025 (BPS publication da261994e49480561fcbfb1f)
+6109,2025,65.43,Statistik Kesejahteraan Rakyat Provinsi Kalimantan Barat 2025 (BPS publication da261994e49480561fcbfb1f)
+6110,2025,73.47,Statistik Kesejahteraan Rakyat Provinsi Kalimantan Barat 2025 (BPS publication da261994e49480561fcbfb1f)
+6111,2025,72.56,Statistik Kesejahteraan Rakyat Provinsi Kalimantan Barat 2025 (BPS publication da261994e49480561fcbfb1f)
+6112,2025,76.46,Statistik Kesejahteraan Rakyat Provinsi Kalimantan Barat 2025 (BPS publication da261994e49480561fcbfb1f)
+6171,2025,89.46,Statistik Kesejahteraan Rakyat Provinsi Kalimantan Barat 2025 (BPS publication da261994e49480561fcbfb1f)
+6172,2025,82.94,Statistik Kesejahteraan Rakyat Provinsi Kalimantan Barat 2025 (BPS publication da261994e49480561fcbfb1f)
+6201,2025,88.63,Statistik Kesejahteraan Rakyat Provinsi Kalimantan Tengah 2025 (BPS publication 5fd21f9ff0ce3c9f936d7fb4)
+6202,2025,78.56,Statistik Kesejahteraan Rakyat Provinsi Kalimantan Tengah 2025 (BPS publication 5fd21f9ff0ce3c9f936d7fb4)
+6203,2025,74.30,Statistik Kesejahteraan Rakyat Provinsi Kalimantan Tengah 2025 (BPS publication 5fd21f9ff0ce3c9f936d7fb4)
+6204,2025,76.22,Statistik Kesejahteraan Rakyat Provinsi Kalimantan Tengah 2025 (BPS publication 5fd21f9ff0ce3c9f936d7fb4)
+6205,2025,84.69,Statistik Kesejahteraan Rakyat Provinsi Kalimantan Tengah 2025 (BPS publication 5fd21f9ff0ce3c9f936d7fb4)
+6206,2025,80.68,Statistik Kesejahteraan Rakyat Provinsi Kalimantan Tengah 2025 (BPS publication 5fd21f9ff0ce3c9f936d7fb4)
+6207,2025,82.13,Statistik Kesejahteraan Rakyat Provinsi Kalimantan Tengah 2025 (BPS publication 5fd21f9ff0ce3c9f936d7fb4)
+6208,2025,79.84,Statistik Kesejahteraan Rakyat Provinsi Kalimantan Tengah 2025 (BPS publication 5fd21f9ff0ce3c9f936d7fb4)
+6209,2025,74.64,Statistik Kesejahteraan Rakyat Provinsi Kalimantan Tengah 2025 (BPS publication 5fd21f9ff0ce3c9f936d7fb4)
+6210,2025,79.51,Statistik Kesejahteraan Rakyat Provinsi Kalimantan Tengah 2025 (BPS publication 5fd21f9ff0ce3c9f936d7fb4)
+6211,2025,75.97,Statistik Kesejahteraan Rakyat Provinsi Kalimantan Tengah 2025 (BPS publication 5fd21f9ff0ce3c9f936d7fb4)
+6212,2025,80.64,Statistik Kesejahteraan Rakyat Provinsi Kalimantan Tengah 2025 (BPS publication 5fd21f9ff0ce3c9f936d7fb4)
+6213,2025,77.89,Statistik Kesejahteraan Rakyat Provinsi Kalimantan Tengah 2025 (BPS publication 5fd21f9ff0ce3c9f936d7fb4)
+6271,2025,89.96,Statistik Kesejahteraan Rakyat Provinsi Kalimantan Tengah 2025 (BPS publication 5fd21f9ff0ce3c9f936d7fb4)
+6301,2025,83.05,Statistik Kesejahteraan Rakyat Provinsi Kalimantan Selatan 2025 (BPS publication 26d401fdac292ca0c7b7f32f)
+6302,2025,76.44,Statistik Kesejahteraan Rakyat Provinsi Kalimantan Selatan 2025 (BPS publication 26d401fdac292ca0c7b7f32f)
+6303,2025,78.86,Statistik Kesejahteraan Rakyat Provinsi Kalimantan Selatan 2025 (BPS publication 26d401fdac292ca0c7b7f32f)
+6304,2025,74.86,Statistik Kesejahteraan Rakyat Provinsi Kalimantan Selatan 2025 (BPS publication 26d401fdac292ca0c7b7f32f)
+6305,2025,75.78,Statistik Kesejahteraan Rakyat Provinsi Kalimantan Selatan 2025 (BPS publication 26d401fdac292ca0c7b7f32f)
+6306,2025,74.02,Statistik Kesejahteraan Rakyat Provinsi Kalimantan Selatan 2025 (BPS publication 26d401fdac292ca0c7b7f32f)
+6307,2025,72.33,Statistik Kesejahteraan Rakyat Provinsi Kalimantan Selatan 2025 (BPS publication 26d401fdac292ca0c7b7f32f)
+6308,2025,71.53,Statistik Kesejahteraan Rakyat Provinsi Kalimantan Selatan 2025 (BPS publication 26d401fdac292ca0c7b7f32f)
+6309,2025,78.53,Statistik Kesejahteraan Rakyat Provinsi Kalimantan Selatan 2025 (BPS publication 26d401fdac292ca0c7b7f32f)
+6310,2025,87.54,Statistik Kesejahteraan Rakyat Provinsi Kalimantan Selatan 2025 (BPS publication 26d401fdac292ca0c7b7f32f)
+6311,2025,75.82,Statistik Kesejahteraan Rakyat Provinsi Kalimantan Selatan 2025 (BPS publication 26d401fdac292ca0c7b7f32f)
+6371,2025,80.37,Statistik Kesejahteraan Rakyat Provinsi Kalimantan Selatan 2025 (BPS publication 26d401fdac292ca0c7b7f32f)
+6372,2025,87.48,Statistik Kesejahteraan Rakyat Provinsi Kalimantan Selatan 2025 (BPS publication 26d401fdac292ca0c7b7f32f)
+6401,2025,80.46,Statistik Kesejahteraan Rakyat Provinsi Kalimantan Timur 2025 (BPS publication ca11f193857ad431467cb9a1)
+6402,2025,79.10,Statistik Kesejahteraan Rakyat Provinsi Kalimantan Timur 2025 (BPS publication ca11f193857ad431467cb9a1)
+6403,2025,81.81,Statistik Kesejahteraan Rakyat Provinsi Kalimantan Timur 2025 (BPS publication ca11f193857ad431467cb9a1)
+6404,2025,83.40,Statistik Kesejahteraan Rakyat Provinsi Kalimantan Timur 2025 (BPS publication ca11f193857ad431467cb9a1)
+6405,2025,85.82,Statistik Kesejahteraan Rakyat Provinsi Kalimantan Timur 2025 (BPS publication ca11f193857ad431467cb9a1)
+6409,2025,86.41,Statistik Kesejahteraan Rakyat Provinsi Kalimantan Timur 2025 (BPS publication ca11f193857ad431467cb9a1)
+6411,2025,74.76,Statistik Kesejahteraan Rakyat Provinsi Kalimantan Timur 2025 (BPS publication ca11f193857ad431467cb9a1)
+6471,2025,90.50,Statistik Kesejahteraan Rakyat Provinsi Kalimantan Timur 2025 (BPS publication ca11f193857ad431467cb9a1)
+6472,2025,88.41,Statistik Kesejahteraan Rakyat Provinsi Kalimantan Timur 2025 (BPS publication ca11f193857ad431467cb9a1)
+6474,2025,95.21,Statistik Kesejahteraan Rakyat Provinsi Kalimantan Timur 2025 (BPS publication ca11f193857ad431467cb9a1)
+6501,2025,77.59,Statistik Kesejahteraan Rakyat Provinsi Kalimantan Utara 2025 (BPS publication 8fc3f55397dc5f05169ab648)
+6502,2025,77.86,Statistik Kesejahteraan Rakyat Provinsi Kalimantan Utara 2025 (BPS publication 8fc3f55397dc5f05169ab648)
+6503,2025,88.70,Statistik Kesejahteraan Rakyat Provinsi Kalimantan Utara 2025 (BPS publication 8fc3f55397dc5f05169ab648)
+6504,2025,78.60,Statistik Kesejahteraan Rakyat Provinsi Kalimantan Utara 2025 (BPS publication 8fc3f55397dc5f05169ab648)
+6571,2025,86.28,Statistik Kesejahteraan Rakyat Provinsi Kalimantan Utara 2025 (BPS publication 8fc3f55397dc5f05169ab648)
+7101,2025,66.56,Statistik Kesejahteraan Rakyat Provinsi Sulawesi Utara 2025 (BPS publication 294afe42c5652a505bee73d7)
+7102,2025,78.04,Statistik Kesejahteraan Rakyat Provinsi Sulawesi Utara 2025 (BPS publication 294afe42c5652a505bee73d7)
+7103,2025,60.31,Statistik Kesejahteraan Rakyat Provinsi Sulawesi Utara 2025 (BPS publication 294afe42c5652a505bee73d7)
+7104,2025,60.21,Statistik Kesejahteraan Rakyat Provinsi Sulawesi Utara 2025 (BPS publication 294afe42c5652a505bee73d7)
+7105,2025,73.63,Statistik Kesejahteraan Rakyat Provinsi Sulawesi Utara 2025 (BPS publication 294afe42c5652a505bee73d7)
+7106,2025,77.51,Statistik Kesejahteraan Rakyat Provinsi Sulawesi Utara 2025 (BPS publication 294afe42c5652a505bee73d7)
+7107,2025,58.63,Statistik Kesejahteraan Rakyat Provinsi Sulawesi Utara 2025 (BPS publication 294afe42c5652a505bee73d7)
+7108,2025,63.70,Statistik Kesejahteraan Rakyat Provinsi Sulawesi Utara 2025 (BPS publication 294afe42c5652a505bee73d7)
+7109,2025,73.56,Statistik Kesejahteraan Rakyat Provinsi Sulawesi Utara 2025 (BPS publication 294afe42c5652a505bee73d7)
+7110,2025,70.13,Statistik Kesejahteraan Rakyat Provinsi Sulawesi Utara 2025 (BPS publication 294afe42c5652a505bee73d7)
+7111,2025,67.10,Statistik Kesejahteraan Rakyat Provinsi Sulawesi Utara 2025 (BPS publication 294afe42c5652a505bee73d7)
+7171,2025,81.90,Statistik Kesejahteraan Rakyat Provinsi Sulawesi Utara 2025 (BPS publication 294afe42c5652a505bee73d7)
+7172,2025,83.02,Statistik Kesejahteraan Rakyat Provinsi Sulawesi Utara 2025 (BPS publication 294afe42c5652a505bee73d7)
+7173,2025,80.00,Statistik Kesejahteraan Rakyat Provinsi Sulawesi Utara 2025 (BPS publication 294afe42c5652a505bee73d7)
+7174,2025,73.53,Statistik Kesejahteraan Rakyat Provinsi Sulawesi Utara 2025 (BPS publication 294afe42c5652a505bee73d7)
+7201,2025,62.45,Statistik Kesejahteraan Rakyat Provinsi Sulawesi Tengah 2025 (BPS publication d28a586ac27eaa40dfb62c0c)
+7202,2025,70.87,Statistik Kesejahteraan Rakyat Provinsi Sulawesi Tengah 2025 (BPS publication d28a586ac27eaa40dfb62c0c)
+7203,2025,70.46,Statistik Kesejahteraan Rakyat Provinsi Sulawesi Tengah 2025 (BPS publication d28a586ac27eaa40dfb62c0c)
+7204,2025,75.15,Statistik Kesejahteraan Rakyat Provinsi Sulawesi Tengah 2025 (BPS publication d28a586ac27eaa40dfb62c0c)
+7205,2025,60.00,Statistik Kesejahteraan Rakyat Provinsi Sulawesi Tengah 2025 (BPS publication d28a586ac27eaa40dfb62c0c)
+7206,2025,77.92,Statistik Kesejahteraan Rakyat Provinsi Sulawesi Tengah 2025 (BPS publication d28a586ac27eaa40dfb62c0c)
+7207,2025,71.82,Statistik Kesejahteraan Rakyat Provinsi Sulawesi Tengah 2025 (BPS publication d28a586ac27eaa40dfb62c0c)
+7208,2025,68.00,Statistik Kesejahteraan Rakyat Provinsi Sulawesi Tengah 2025 (BPS publication d28a586ac27eaa40dfb62c0c)
+7209,2025,66.21,Statistik Kesejahteraan Rakyat Provinsi Sulawesi Tengah 2025 (BPS publication d28a586ac27eaa40dfb62c0c)
+7210,2025,64.78,Statistik Kesejahteraan Rakyat Provinsi Sulawesi Tengah 2025 (BPS publication d28a586ac27eaa40dfb62c0c)
+7211,2025,60.25,Statistik Kesejahteraan Rakyat Provinsi Sulawesi Tengah 2025 (BPS publication d28a586ac27eaa40dfb62c0c)
+7212,2025,69.33,Statistik Kesejahteraan Rakyat Provinsi Sulawesi Tengah 2025 (BPS publication d28a586ac27eaa40dfb62c0c)
+7271,2025,82.70,Statistik Kesejahteraan Rakyat Provinsi Sulawesi Tengah 2025 (BPS publication d28a586ac27eaa40dfb62c0c)
+7301,2025,69.03,Statistik Kesejahteraan Rakyat Provinsi Sulawesi Selatan 2025 (BPS publication 9afd969c3bd915081b0fffbd)
+7302,2025,69.56,Statistik Kesejahteraan Rakyat Provinsi Sulawesi Selatan 2025 (BPS publication 9afd969c3bd915081b0fffbd)
+7303,2025,76.06,Statistik Kesejahteraan Rakyat Provinsi Sulawesi Selatan 2025 (BPS publication 9afd969c3bd915081b0fffbd)
+7304,2025,70.60,Statistik Kesejahteraan Rakyat Provinsi Sulawesi Selatan 2025 (BPS publication 9afd969c3bd915081b0fffbd)
+7305,2025,70.41,Statistik Kesejahteraan Rakyat Provinsi Sulawesi Selatan 2025 (BPS publication 9afd969c3bd915081b0fffbd)
+7306,2025,77.13,Statistik Kesejahteraan Rakyat Provinsi Sulawesi Selatan 2025 (BPS publication 9afd969c3bd915081b0fffbd)
+7307,2025,68.05,Statistik Kesejahteraan Rakyat Provinsi Sulawesi Selatan 2025 (BPS publication 9afd969c3bd915081b0fffbd)
+7308,2025,81.29,Statistik Kesejahteraan Rakyat Provinsi Sulawesi Selatan 2025 (BPS publication 9afd969c3bd915081b0fffbd)
+7309,2025,76.34,Statistik Kesejahteraan Rakyat Provinsi Sulawesi Selatan 2025 (BPS publication 9afd969c3bd915081b0fffbd)
+7310,2025,76.74,Statistik Kesejahteraan Rakyat Provinsi Sulawesi Selatan 2025 (BPS publication 9afd969c3bd915081b0fffbd)
+7311,2025,68.02,Statistik Kesejahteraan Rakyat Provinsi Sulawesi Selatan 2025 (BPS publication 9afd969c3bd915081b0fffbd)
+7312,2025,73.89,Statistik Kesejahteraan Rakyat Provinsi Sulawesi Selatan 2025 (BPS publication 9afd969c3bd915081b0fffbd)
+7313,2025,77.34,Statistik Kesejahteraan Rakyat Provinsi Sulawesi Selatan 2025 (BPS publication 9afd969c3bd915081b0fffbd)
+7314,2025,76.53,Statistik Kesejahteraan Rakyat Provinsi Sulawesi Selatan 2025 (BPS publication 9afd969c3bd915081b0fffbd)
+7315,2025,86.35,Statistik Kesejahteraan Rakyat Provinsi Sulawesi Selatan 2025 (BPS publication 9afd969c3bd915081b0fffbd)
+7316,2025,82.22,Statistik Kesejahteraan Rakyat Provinsi Sulawesi Selatan 2025 (BPS publication 9afd969c3bd915081b0fffbd)
+7317,2025,72.31,Statistik Kesejahteraan Rakyat Provinsi Sulawesi Selatan 2025 (BPS publication 9afd969c3bd915081b0fffbd)
+7318,2025,65.99,Statistik Kesejahteraan Rakyat Provinsi Sulawesi Selatan 2025 (BPS publication 9afd969c3bd915081b0fffbd)
+7322,2025,74.20,Statistik Kesejahteraan Rakyat Provinsi Sulawesi Selatan 2025 (BPS publication 9afd969c3bd915081b0fffbd)
+7325,2025,81.79,Statistik Kesejahteraan Rakyat Provinsi Sulawesi Selatan 2025 (BPS publication 9afd969c3bd915081b0fffbd)
+7326,2025,65.38,Statistik Kesejahteraan Rakyat Provinsi Sulawesi Selatan 2025 (BPS publication 9afd969c3bd915081b0fffbd)
+7371,2025,87.44,Statistik Kesejahteraan Rakyat Provinsi Sulawesi Selatan 2025 (BPS publication 9afd969c3bd915081b0fffbd)
+7372,2025,88.79,Statistik Kesejahteraan Rakyat Provinsi Sulawesi Selatan 2025 (BPS publication 9afd969c3bd915081b0fffbd)
+7373,2025,87.65,Statistik Kesejahteraan Rakyat Provinsi Sulawesi Selatan 2025 (BPS publication 9afd969c3bd915081b0fffbd)
+7401,2025,62.45,Statistik Kesejahteraan Rakyat Provinsi Sulawesi Tenggara 2025 (BPS publication 41b34acd5f18fb463a0f6582)
+7402,2025,65.69,Statistik Kesejahteraan Rakyat Provinsi Sulawesi Tenggara 2025 (BPS publication 41b34acd5f18fb463a0f6582)
+7403,2025,77.81,Statistik Kesejahteraan Rakyat Provinsi Sulawesi Tenggara 2025 (BPS publication 41b34acd5f18fb463a0f6582)
+7404,2025,84.16,Statistik Kesejahteraan Rakyat Provinsi Sulawesi Tenggara 2025 (BPS publication 41b34acd5f18fb463a0f6582)
+7405,2025,72.80,Statistik Kesejahteraan Rakyat Provinsi Sulawesi Tenggara 2025 (BPS publication 41b34acd5f18fb463a0f6582)
+7406,2025,76.70,Statistik Kesejahteraan Rakyat Provinsi Sulawesi Tenggara 2025 (BPS publication 41b34acd5f18fb463a0f6582)
+7407,2025,66.88,Statistik Kesejahteraan Rakyat Provinsi Sulawesi Tenggara 2025 (BPS publication 41b34acd5f18fb463a0f6582)
+7408,2025,89.01,Statistik Kesejahteraan Rakyat Provinsi Sulawesi Tenggara 2025 (BPS publication 41b34acd5f18fb463a0f6582)
+7409,2025,69.60,Statistik Kesejahteraan Rakyat Provinsi Sulawesi Tenggara 2025 (BPS publication 41b34acd5f18fb463a0f6582)
+7410,2025,82.00,Statistik Kesejahteraan Rakyat Provinsi Sulawesi Tenggara 2025 (BPS publication 41b34acd5f18fb463a0f6582)
+7411,2025,79.04,Statistik Kesejahteraan Rakyat Provinsi Sulawesi Tenggara 2025 (BPS publication 41b34acd5f18fb463a0f6582)
+7412,2025,67.60,Statistik Kesejahteraan Rakyat Provinsi Sulawesi Tenggara 2025 (BPS publication 41b34acd5f18fb463a0f6582)
+7413,2025,62.13,Statistik Kesejahteraan Rakyat Provinsi Sulawesi Tenggara 2025 (BPS publication 41b34acd5f18fb463a0f6582)
+7414,2025,63.81,Statistik Kesejahteraan Rakyat Provinsi Sulawesi Tenggara 2025 (BPS publication 41b34acd5f18fb463a0f6582)
+7415,2025,56.96,Statistik Kesejahteraan Rakyat Provinsi Sulawesi Tenggara 2025 (BPS publication 41b34acd5f18fb463a0f6582)
+7471,2025,88.85,Statistik Kesejahteraan Rakyat Provinsi Sulawesi Tenggara 2025 (BPS publication 41b34acd5f18fb463a0f6582)
+7472,2025,82.28,Statistik Kesejahteraan Rakyat Provinsi Sulawesi Tenggara 2025 (BPS publication 41b34acd5f18fb463a0f6582)
+7501,2025,67.04,Statistik Kesejahteraan Rakyat Provinsi Gorontalo 2025 (BPS publication 5daf13ed9fbb61d83a56391f)
+7502,2025,66.69,Statistik Kesejahteraan Rakyat Provinsi Gorontalo 2025 (BPS publication 5daf13ed9fbb61d83a56391f)
+7503,2025,67.88,Statistik Kesejahteraan Rakyat Provinsi Gorontalo 2025 (BPS publication 5daf13ed9fbb61d83a56391f)
+7504,2025,67.87,Statistik Kesejahteraan Rakyat Provinsi Gorontalo 2025 (BPS publication 5daf13ed9fbb61d83a56391f)
+7505,2025,69.06,Statistik Kesejahteraan Rakyat Provinsi Gorontalo 2025 (BPS publication 5daf13ed9fbb61d83a56391f)
+7571,2025,80.09,Statistik Kesejahteraan Rakyat Provinsi Gorontalo 2025 (BPS publication 5daf13ed9fbb61d83a56391f)
+7601,2025,70.76,Statistik Kesejahteraan Rakyat Provinsi Sulawesi Barat 2025 (BPS publication c5783f0baf963134f91be3e6)
+7602,2025,70.67,Statistik Kesejahteraan Rakyat Provinsi Sulawesi Barat 2025 (BPS publication c5783f0baf963134f91be3e6)
+7603,2025,66.49,Statistik Kesejahteraan Rakyat Provinsi Sulawesi Barat 2025 (BPS publication c5783f0baf963134f91be3e6)
+7604,2025,78.22,Statistik Kesejahteraan Rakyat Provinsi Sulawesi Barat 2025 (BPS publication c5783f0baf963134f91be3e6)
+7605,2025,79.64,Statistik Kesejahteraan Rakyat Provinsi Sulawesi Barat 2025 (BPS publication c5783f0baf963134f91be3e6)
+7606,2025,76.53,Statistik Kesejahteraan Rakyat Provinsi Sulawesi Barat 2025 (BPS publication c5783f0baf963134f91be3e6)
+8101,2025,46.50,Statistik Kesejahteraan Rakyat Provinsi Maluku 2025 (BPS publication d67f460bf988ea22db01f0f4)
+8102,2025,53.34,Statistik Kesejahteraan Rakyat Provinsi Maluku 2025 (BPS publication d67f460bf988ea22db01f0f4)
+8103,2025,75.63,Statistik Kesejahteraan Rakyat Provinsi Maluku 2025 (BPS publication d67f460bf988ea22db01f0f4)
+8104,2025,72.14,Statistik Kesejahteraan Rakyat Provinsi Maluku 2025 (BPS publication d67f460bf988ea22db01f0f4)
+8105,2025,55.91,Statistik Kesejahteraan Rakyat Provinsi Maluku 2025 (BPS publication d67f460bf988ea22db01f0f4)
+8106,2025,51.63,Statistik Kesejahteraan Rakyat Provinsi Maluku 2025 (BPS publication d67f460bf988ea22db01f0f4)
+8107,2025,53.15,Statistik Kesejahteraan Rakyat Provinsi Maluku 2025 (BPS publication d67f460bf988ea22db01f0f4)
+8108,2025,54.12,Statistik Kesejahteraan Rakyat Provinsi Maluku 2025 (BPS publication d67f460bf988ea22db01f0f4)
+8109,2025,63.26,Statistik Kesejahteraan Rakyat Provinsi Maluku 2025 (BPS publication d67f460bf988ea22db01f0f4)
+8171,2025,88.01,Statistik Kesejahteraan Rakyat Provinsi Maluku 2025 (BPS publication d67f460bf988ea22db01f0f4)
+8172,2025,70.29,Statistik Kesejahteraan Rakyat Provinsi Maluku 2025 (BPS publication d67f460bf988ea22db01f0f4)
+8201,2025,52.08,Statistik Kesejahteraan Rakyat Provinsi Maluku Utara 2025 (BPS publication caaeb505b60a66fe34bf1db4)
+8202,2025,64.50,Statistik Kesejahteraan Rakyat Provinsi Maluku Utara 2025 (BPS publication caaeb505b60a66fe34bf1db4)
+8203,2025,53.02,Statistik Kesejahteraan Rakyat Provinsi Maluku Utara 2025 (BPS publication caaeb505b60a66fe34bf1db4)
+8204,2025,59.22,Statistik Kesejahteraan Rakyat Provinsi Maluku Utara 2025 (BPS publication caaeb505b60a66fe34bf1db4)
+8205,2025,56.03,Statistik Kesejahteraan Rakyat Provinsi Maluku Utara 2025 (BPS publication caaeb505b60a66fe34bf1db4)
+8206,2025,66.82,Statistik Kesejahteraan Rakyat Provinsi Maluku Utara 2025 (BPS publication caaeb505b60a66fe34bf1db4)
+8207,2025,54.88,Statistik Kesejahteraan Rakyat Provinsi Maluku Utara 2025 (BPS publication caaeb505b60a66fe34bf1db4)
+8208,2025,59.50,Statistik Kesejahteraan Rakyat Provinsi Maluku Utara 2025 (BPS publication caaeb505b60a66fe34bf1db4)
+8271,2025,87.83,Statistik Kesejahteraan Rakyat Provinsi Maluku Utara 2025 (BPS publication caaeb505b60a66fe34bf1db4)
+8272,2025,74.99,Statistik Kesejahteraan Rakyat Provinsi Maluku Utara 2025 (BPS publication caaeb505b60a66fe34bf1db4)
+9101,2025,72.04,Statistik Kesejahteraan Rakyat Provinsi Papua Barat 2025 (BPS publication d3f375bd45b1553aed7c23d4)
+9102,2025,67.61,Statistik Kesejahteraan Rakyat Provinsi Papua Barat 2025 (BPS publication d3f375bd45b1553aed7c23d4)
+9103,2025,70.30,Statistik Kesejahteraan Rakyat Provinsi Papua Barat 2025 (BPS publication d3f375bd45b1553aed7c23d4)
+9104,2025,77.15,Statistik Kesejahteraan Rakyat Provinsi Papua Barat 2025 (BPS publication d3f375bd45b1553aed7c23d4)
+9105,2025,74.21,Statistik Kesejahteraan Rakyat Provinsi Papua Barat 2025 (BPS publication d3f375bd45b1553aed7c23d4)
+9111,2025,62.86,Statistik Kesejahteraan Rakyat Provinsi Papua Barat 2025 (BPS publication d3f375bd45b1553aed7c23d4)
+9112,2025,44.42,Statistik Kesejahteraan Rakyat Provinsi Papua Barat 2025 (BPS publication d3f375bd45b1553aed7c23d4)
+9201,,,
+9202,,,
+9203,,,
+9204,,,
+9205,,,
+9271,,,
+9403,2025,67.30,Statistik Kesejahteraan Rakyat Provinsi Papua 2025 (BPS publication 06f72e6ae04a8b27e68a3820)
+9408,2025,49.04,Statistik Kesejahteraan Rakyat Provinsi Papua 2025 (BPS publication 06f72e6ae04a8b27e68a3820)
+9409,2025,57.13,Statistik Kesejahteraan Rakyat Provinsi Papua 2025 (BPS publication 06f72e6ae04a8b27e68a3820)
+9419,2025,61.36,Statistik Kesejahteraan Rakyat Provinsi Papua 2025 (BPS publication 06f72e6ae04a8b27e68a3820)
+9420,2025,60.74,Statistik Kesejahteraan Rakyat Provinsi Papua 2025 (BPS publication 06f72e6ae04a8b27e68a3820)
+9426,2025,59.48,Statistik Kesejahteraan Rakyat Provinsi Papua 2025 (BPS publication 06f72e6ae04a8b27e68a3820)
+9427,2025,44.45,Statistik Kesejahteraan Rakyat Provinsi Papua 2025 (BPS publication 06f72e6ae04a8b27e68a3820)
+9428,2025,31.69,Statistik Kesejahteraan Rakyat Provinsi Papua 2025 (BPS publication 06f72e6ae04a8b27e68a3820)
+9471,2025,78.25,Statistik Kesejahteraan Rakyat Provinsi Papua 2025 (BPS publication 06f72e6ae04a8b27e68a3820)
+9501,,,
+9502,,,
+9503,,,
+9504,,,
+9601,,,
+9602,,,
+9603,,,
+9604,,,
+9605,,,
+9606,,,
+9607,,,
+9608,,,
+9701,,,
+9702,,,
+9703,,,
+9704,,,
+9705,,,
+9706,,,
+9707,,,
+9708,,,

@@ -1,12 +1,72 @@
 {
-  "title": "Angka Melek Huruf (AMH) penduduk 15 tahun ke atas per kabupaten/kota",
-  "publisher": "Badan Pusat Statistik (BPS) provincial offices, WebAPI domain <prov>00",
-  "url": "https://webapi.bps.go.id/v1/api/list/model/var/lang/ind/domain/<prov>00/keyword/<kw>/key/<KEY>/",
-  "table": "Percent of the population aged 15+ able to read and write (any script; Susenas). Rows marked complement are 100 minus the published Angka Buta Huruf 15+ (DKI 3100/1065, Sumsel 1600/799). Tables with other age bands (Sumbar 15-64, NTT 15-59/15-24) or Latin-script-only literacy (Sulut 7100/510) were not used. Built by tools/extract/bps_province_tables.py. Provinces with no kab/kota table in the BPS WebAPI are left empty (null). Years differ by province (see sources); no common year exists.",
+  "title": "Angka Melek Huruf (AMH) penduduk usia 15 tahun ke atas per kabupaten/kota",
+  "publisher": "Badan Pusat Statistik (BPS) provincial offices: publications and WebAPI domain <prov>00",
+  "url": "https://webapi.bps.go.id/v1/api/list/model/publication/lang/ind/domain/<prov>00/keyword/<kw>/key/<KEY>/",
+  "table": "Percent of the population aged 15+ able to read and write (Latin or other script), both sexes (Susenas Maret). Exceptions: DKI Jakarta (3100) and Sumatera Selatan (1600) publish illiteracy, stored as 100 - ABH; Maluku (8100) names it Angka Melek Aksara (same concept). Tables with other age bands (Sumbar 15-64, NTT 15-59/15-24), Latin-script-only literacy (Sulut 7100/510, Statistik Kesejahteraan Rakyat Tabel 3.x) and tables without a both-sexes column (Sulsel Statistik Pendidikan 2025 Tabel 10) were not used. Per province, the kab/kota table of the latest BPS provincial publication (Statistik Pendidikan Provinsi, table named per province in tools/extract/bps_publications.py), extracted with tools/extract/bps_publications.py; provinces without one fall back to the WebAPI table of tools/extract/bps_province_tables.py. The CSV `source` column names the source of every row. Empty value = no published kab/kota figure (null).",
   "year": 2025,
   "retrieved": "2026-11-30",
   "license": "BPS open data (attribution)",
   "sources": [
+    {
+      "domain": "3500",
+      "pub_id": "cc05be0df17bd7d29210729a",
+      "title": "Statistik Pendidikan Provinsi Jawa Timur 2025",
+      "released": "2026-02-27",
+      "year": 2025,
+      "table": "^Lampiran 19 Angka Melek Huruf \\(AMH\\) Menurut Kabupaten/Kota",
+      "column": 2,
+      "section": null,
+      "rows": 38,
+      "url": "https://webapi.bps.go.id/v1/api/view/model/publication/lang/ind/domain/3500/id/cc05be0df17bd7d29210729a/key/<KEY>/"
+    },
+    {
+      "domain": "3600",
+      "pub_id": "6303efce3b5e07eab155a862",
+      "title": "Statistik Pendidikan Provinsi Banten 2025",
+      "released": "2026-05-11",
+      "year": 2025,
+      "table": "^Tabel 5\\.2 Angka Melek Huruf",
+      "column": 2,
+      "section": null,
+      "rows": 8,
+      "url": "https://webapi.bps.go.id/v1/api/view/model/publication/lang/ind/domain/3600/id/6303efce3b5e07eab155a862/key/<KEY>/"
+    },
+    {
+      "domain": "5200",
+      "pub_id": "92aef415462db9a906c20892",
+      "title": "Statistik Pendidikan Provinsi Nusa Tenggara Barat 2025",
+      "released": "2026-05-26",
+      "year": 2025,
+      "table": "^AMH Selang Kepercayaan",
+      "column": 0,
+      "section": null,
+      "rows": 10,
+      "url": "https://webapi.bps.go.id/v1/api/view/model/publication/lang/ind/domain/5200/id/92aef415462db9a906c20892/key/<KEY>/"
+    },
+    {
+      "domain": "6200",
+      "pub_id": "e0babd00d155f5ca53a1f496",
+      "title": "Statistik Pendidikan Provinsi Kalimantan Tengah 2025",
+      "released": "2026-03-13",
+      "year": 2025,
+      "table": "^Lampiran 30 Angka Melek Huruf \\(AHM\\) Menurut Kabupaten/Kota",
+      "column": 4,
+      "section": "^Laki-[Ll]aki ?\\+ ?Perempuan|^Jumlah|^Total",
+      "rows": 14,
+      "url": "https://webapi.bps.go.id/v1/api/view/model/publication/lang/ind/domain/6200/id/e0babd00d155f5ca53a1f496/key/<KEY>/"
+    },
+    {
+      "domain": "8100",
+      "pub_id": "119125f58045483aefe7b39a",
+      "title": "Statistik Pendidikan Provinsi Maluku 2025",
+      "released": "2026-05-11",
+      "year": 2025,
+      "table": "^Tabel 4\\.6 Angka Melek Aksara Penduduk umur 15 Tahun ke Atas Menurut",
+      "column": 2,
+      "section": null,
+      "rows": 11,
+      "url": "https://webapi.bps.go.id/v1/api/view/model/publication/lang/ind/domain/8100/id/119125f58045483aefe7b39a/key/<KEY>/"
+    },
     {
       "domain": "1100",
       "var": 71,
@@ -98,15 +158,6 @@
       "url": "https://webapi.bps.go.id/v1/api/list/model/data/lang/ind/domain/3400/var/381/th/125/key/<KEY>/"
     },
     {
-      "domain": "3600",
-      "var": 640,
-      "year": 2023,
-      "turvar": "15+",
-      "transform": null,
-      "title": "Angka Melek Huruf Menurut Kelompok Umur dan Kabupaten/Kota di Provinsi Banten",
-      "url": "https://webapi.bps.go.id/v1/api/list/model/data/lang/ind/domain/3600/var/640/th/123/key/<KEY>/"
-    },
-    {
       "domain": "5100",
       "var": 71,
       "year": 2025,
@@ -143,5 +194,8 @@
       "url": "https://webapi.bps.go.id/v1/api/list/model/data/lang/ind/domain/7400/var/416/th/123/key/<KEY>/"
     }
   ],
-  "corrections": []
+  "corrections": [
+    "watermark: lowercase letters, '.', '/', ':' of the provincial site URL interleaved into value cells are stripped (e.g. '98,4o0' -> 98,40); rows split by the watermark over several lines are joined; any row whose cell count differs from its table is dropped unless listed below",
+    "3674: Kota Tangerang Selatan: name wraps onto a second line ('Kota Tangerang' / 'Selatan'); 15+ cell 99,47"
+  ]
 }

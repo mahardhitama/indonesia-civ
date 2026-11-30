@@ -1,12 +1,108 @@
 {
   "title": "Angka Partisipasi Sekolah (APS) usia 16-18 tahun per kabupaten/kota",
-  "publisher": "Badan Pusat Statistik (BPS) provincial offices, WebAPI domain <prov>00",
-  "url": "https://webapi.bps.go.id/v1/api/list/model/var/lang/ind/domain/<prov>00/keyword/<kw>/key/<KEY>/",
-  "table": "Percent of the population aged 16-18 attending school (Susenas Maret). Sex total / 16-18 column of each province's table. Built by tools/extract/bps_province_tables.py. Provinces with no kab/kota table in the BPS WebAPI are left empty (null). Years differ by province (see sources); no common year exists.",
+  "publisher": "Badan Pusat Statistik (BPS) provincial offices: publications and WebAPI domain <prov>00",
+  "url": "https://webapi.bps.go.id/v1/api/list/model/publication/lang/ind/domain/<prov>00/keyword/<kw>/key/<KEY>/",
+  "table": "Percent of the population aged 16-18 attending school, both sexes (Susenas Maret). Per province, the kab/kota table of the latest BPS provincial publication (Statistik Pendidikan Provinsi, table named per province in tools/extract/bps_publications.py), extracted with tools/extract/bps_publications.py; provinces without one fall back to the WebAPI table of tools/extract/bps_province_tables.py. The CSV `source` column names the source of every row. Empty value = no published kab/kota figure (null).",
   "year": 2025,
   "retrieved": "2026-11-30",
   "license": "BPS open data (attribution)",
   "sources": [
+    {
+      "domain": "1100",
+      "pub_id": "bb8b81766c6ec89aabdaba5b",
+      "title": "Statistik Pendidikan Provinsi Aceh 2025",
+      "released": "2026-05-20",
+      "year": 2025,
+      "table": "^Tabel 3 Angka Partisipasi Sekolah Menurut Kabupaten/Kota",
+      "column": 2,
+      "section": null,
+      "rows": 23,
+      "url": "https://webapi.bps.go.id/v1/api/view/model/publication/lang/ind/domain/1100/id/bb8b81766c6ec89aabdaba5b/key/<KEY>/"
+    },
+    {
+      "domain": "1500",
+      "pub_id": "6953354f4520b2763cef34ea",
+      "title": "Statistik Pendidikan Provinsi Jambi 2025",
+      "released": "2026-06-15",
+      "year": 2025,
+      "table": "^Lampiran 8 Angka Partisipasi Sekolah \\(APS\\) 16.18 Tahun",
+      "column": 2,
+      "section": null,
+      "rows": 11,
+      "url": "https://webapi.bps.go.id/v1/api/view/model/publication/lang/ind/domain/1500/id/6953354f4520b2763cef34ea/key/<KEY>/"
+    },
+    {
+      "domain": "3200",
+      "pub_id": "ea3de907c1903054419d8daa",
+      "title": "Statistik Pendidikan Provinsi Jawa Barat 2024",
+      "released": "2025-12-31",
+      "year": 2024,
+      "table": "^Tabel 3\\.13 Angka Partisipasi Sekolah \\(APS\\) Menurut Kabupaten/Kota",
+      "column": 2,
+      "section": null,
+      "rows": 27,
+      "url": "https://webapi.bps.go.id/v1/api/view/model/publication/lang/ind/domain/3200/id/ea3de907c1903054419d8daa/key/<KEY>/"
+    },
+    {
+      "domain": "3500",
+      "pub_id": "cc05be0df17bd7d29210729a",
+      "title": "Statistik Pendidikan Provinsi Jawa Timur 2025",
+      "released": "2026-02-27",
+      "year": 2025,
+      "table": "^Lampiran 7 Angka Partisipasi Sekolah \\(APS\\) Menurut Kabupaten/Kota",
+      "column": 2,
+      "section": null,
+      "rows": 38,
+      "url": "https://webapi.bps.go.id/v1/api/view/model/publication/lang/ind/domain/3500/id/cc05be0df17bd7d29210729a/key/<KEY>/"
+    },
+    {
+      "domain": "5200",
+      "pub_id": "92aef415462db9a906c20892",
+      "title": "Statistik Pendidikan Provinsi Nusa Tenggara Barat 2025",
+      "released": "2026-05-26",
+      "year": 2025,
+      "table": "^APS 16-18 Tahun Selang Kepercayaan",
+      "column": 0,
+      "section": null,
+      "rows": 10,
+      "url": "https://webapi.bps.go.id/v1/api/view/model/publication/lang/ind/domain/5200/id/92aef415462db9a906c20892/key/<KEY>/"
+    },
+    {
+      "domain": "5300",
+      "pub_id": "77656abb16dd9c2abe34abb2",
+      "title": "Statistik Pendidikan Provinsi Nusa Tenggara Timur 2025",
+      "released": "2026-05-04",
+      "year": 2025,
+      "table": "^Tabel 5\\.22 APS 16.18 Tahun Menurut Kabupaten/Kota",
+      "column": -1,
+      "section": null,
+      "rows": 22,
+      "url": "https://webapi.bps.go.id/v1/api/view/model/publication/lang/ind/domain/5300/id/77656abb16dd9c2abe34abb2/key/<KEY>/"
+    },
+    {
+      "domain": "6200",
+      "pub_id": "e0babd00d155f5ca53a1f496",
+      "title": "Statistik Pendidikan Provinsi Kalimantan Tengah 2025",
+      "released": "2026-03-13",
+      "year": 2025,
+      "table": "^Lampiran 19 APS Menurut Kabupaten/Kota",
+      "column": 2,
+      "section": "^Laki-[Ll]aki ?\\+ ?Perempuan|^Jumlah|^Total",
+      "rows": 14,
+      "url": "https://webapi.bps.go.id/v1/api/view/model/publication/lang/ind/domain/6200/id/e0babd00d155f5ca53a1f496/key/<KEY>/"
+    },
+    {
+      "domain": "7300",
+      "pub_id": "4a95ba405e734a83515fbc29",
+      "title": "Statistik Pendidikan Provinsi Sulawesi Selatan 2025",
+      "released": "2026-04-28",
+      "year": 2025,
+      "table": "^Lanjutan Tabel 6 APS 16.18",
+      "column": 2,
+      "section": null,
+      "rows": 24,
+      "url": "https://webapi.bps.go.id/v1/api/view/model/publication/lang/ind/domain/7300/id/4a95ba405e734a83515fbc29/key/<KEY>/"
+    },
     {
       "domain": "1300",
       "var": 117,
@@ -24,15 +120,6 @@
       "transform": null,
       "title": "Angka Partisipasi Sekolah (APS) Penduduk Usia 7-18 Tahun Menurut Kabupaten/Kota",
       "url": "https://webapi.bps.go.id/v1/api/list/model/data/lang/ind/domain/1400/var/406/th/125/key/<KEY>/"
-    },
-    {
-      "domain": "1500",
-      "var": 504,
-      "year": 2025,
-      "turvar": "16-18",
-      "transform": null,
-      "title": "Angka Partisipasi Sekolah (APS) Menurut Kabupaten/Kota di Provinsi Jambi",
-      "url": "https://webapi.bps.go.id/v1/api/list/model/data/lang/ind/domain/1500/var/504/th/125/key/<KEY>/"
     },
     {
       "domain": "1900",
@@ -125,15 +212,6 @@
       "url": "https://webapi.bps.go.id/v1/api/list/model/data/lang/ind/domain/7100/var/1874/th/124/key/<KEY>/"
     },
     {
-      "domain": "7300",
-      "var": 1886,
-      "year": 2022,
-      "turvar": "16-18",
-      "transform": null,
-      "title": "Angka Partisipasi Sekolah (APS) Penduduk Usia 17-24 Tahun Menurut Kabupaten/Kota",
-      "url": "https://webapi.bps.go.id/v1/api/list/model/data/lang/ind/domain/7300/var/1886/th/122/key/<KEY>/"
-    },
-    {
       "domain": "7400",
       "var": 1104,
       "year": 2024,
@@ -143,5 +221,10 @@
       "url": "https://webapi.bps.go.id/v1/api/list/model/data/lang/ind/domain/7400/var/1104/th/124/key/<KEY>/"
     }
   ],
-  "corrections": []
+  "corrections": [
+    "watermark: lowercase letters, '.', '/', ':' of the provincial site URL interleaved into value cells are stripped (e.g. '98,4o0' -> 98,40); rows split by the watermark over several lines are joined; any row whose cell count differs from its table is dropped unless listed below",
+    "5318: Nagekeo: watermark splits the 2021 cell ('h7 t 2,47'); 2025 column read as printed",
+    "6209: Katingan: watermark splits the 7-12 cell ('9 k 9,70'); 16-18 cell 77,10 checked on the rendered page",
+    "7315: Pinrang: text layer has a hidden extra glyph ('75,456'); page shows 75,45"
+  ]
 }

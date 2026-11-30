@@ -122,5 +122,21 @@ class WagesTest(unittest.TestCase):
         self.assertEqual(v["amount"], 2446880.68)  # UMP Jawa Timur 2026, Rp2.446.880,68 as decreed
 
 
+
+class PublicationCellsTest(unittest.TestCase):
+    """tools/extract/bps_publications.py: value cells with the PDF watermark interleaved."""
+
+    def test_watermark_stripped(self):
+        import sys
+
+        sys.path.insert(0, str(Path(__file__).parents[1] / "tools" / "extract"))
+        from bps_publications import values
+
+        D = __import__("decimal").Decimal
+        self.assertEqual(values("98,4o0 o9.6,82 100m,00"), [D("98.40"), D("96.82"), D("100.00")])
+        self.assertEqual(values("7/2/,79 NA – 65,1.5"), [D("72.79"), None, None, D("65.15")])
+        self.assertEqual(values("i 70,41"), [D("70.41")])
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -90,6 +90,9 @@ ALIASES = {
     ("kab", "kotabaru"): "6302",
     ("kab", "kepulauanmeranti"): "1410",
     ("kab", "sidrap"): "7314",
+    ("kab", "kepulauantanimbar"): "8101",
+    ("kab", "pasangkayu"): "7605",
+    ("kab", "kepselayar"): "7301",  # renamed from Mamuju Utara (2017)  # renamed from Maluku Tenggara Barat (2019)
 }
 
 

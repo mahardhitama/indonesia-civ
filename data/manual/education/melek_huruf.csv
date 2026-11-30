@@ -1,515 +1,515 @@
-code,year,value
-1101,2024,99.1
-1102,2024,96.6
-1103,2024,97.58
-1104,2024,97.73
-1105,2024,99.22
-1106,2024,98.68
-1107,2024,98.13
-1108,2024,98.58
-1109,2024,95.84
-1110,2024,99.23
-1111,2024,98.75
-1112,2024,97.17
-1113,2024,97.05
-1114,2024,99.14
-1115,2024,99.17
-1116,2024,96.91
-1117,2024,99.22
-1118,2024,96.68
-1171,2024,99.48
-1172,2024,99.62
-1173,2024,99.32
-1174,2024,99.2
-1175,2024,96.44
-1201,,
-1202,,
-1203,,
-1204,,
-1205,,
-1206,,
-1207,,
-1208,,
-1209,,
-1210,,
-1211,,
-1212,,
-1213,,
-1214,,
-1215,,
-1216,,
-1217,,
-1218,,
-1219,,
-1220,,
-1221,,
-1222,,
-1223,,
-1224,,
-1225,,
-1271,,
-1272,,
-1273,,
-1274,,
-1275,,
-1276,,
-1277,,
-1278,,
-1301,2023,99.05
-1302,2023,98.95
-1303,2023,99.02
-1304,2023,98.32
-1305,2023,99.22
-1306,2023,98.32
-1307,2023,99.44
-1308,2023,99.42
-1309,2023,99.68
-1310,2023,99.81
-1311,2023,98.93
-1312,2023,99.68
-1371,2023,99.7
-1372,2023,99.76
-1373,2023,99.47
-1374,2023,99.85
-1375,2023,99.78
-1376,2023,99.72
-1377,2023,99.67
-1401,,
-1402,,
-1403,,
-1404,,
-1405,,
-1406,,
-1407,,
-1408,,
-1409,,
-1410,,
-1471,,
-1473,,
-1501,2025,95.77
-1502,2025,96.53
-1503,2025,97.68
-1504,2025,98.17
-1505,2025,97.72
-1506,2025,94.89
-1507,2025,98.52
-1508,2025,97.62
-1509,2025,97.51
-1571,2025,99.07
-1572,2025,97.62
-1601,2025,98.93
-1602,2025,98.53
-1603,2025,98.32
-1604,2025,98.8
-1605,2025,98.93
-1606,2025,99.57
-1607,2025,97.81
-1608,2025,99.09
-1609,2025,98.59
-1610,2025,98.95
-1611,2025,99.27
-1612,2025,98.32
-1613,2025,97.94
-1671,2025,99.59
-1672,2025,99.51
-1673,2025,99.45
-1674,2025,98.91
-1701,,
-1702,,
-1703,,
-1704,,
-1705,,
-1706,,
-1707,,
-1708,,
-1709,,
-1771,,
-1801,2024,98.59
-1802,2024,97.86
-1803,2024,96.49
-1804,2024,96.3
-1805,2024,97.36
-1806,2024,97.47
-1807,2024,96.09
-1808,2024,97.04
-1809,2024,98.17
-1810,2024,97.13
-1811,2024,95.82
-1812,2024,96.87
-1813,2024,98.92
-1871,2024,98.94
-1872,2024,98.02
-1901,2025,98.59
-1902,2025,99.07
-1903,2025,96.74
-1904,2025,98.52
-1905,2025,97.5
-1906,2025,97.71
-1971,2025,98.91
-2101,,
-2102,,
-2103,,
-2104,,
-2105,,
-2171,,
-2172,,
-3101,2022,100
-3171,2022,99.9
-3172,2022,99.63
-3173,2022,99.95
-3174,2022,99.81
-3175,2022,99.22
-3201,2025,98.58
-3202,2025,99.36
-3203,2025,99.55
-3204,2025,99.67
-3205,2025,98.97
-3206,2025,99.77
-3207,2025,99.62
-3208,2025,97.06
-3209,2025,95.48
-3210,2025,98.51
-3211,2025,99.63
-3212,2025,98.2
-3213,2025,98.6
-3214,2025,99.04
-3215,2025,97.27
-3216,2025,98.47
-3217,2025,98.76
-3218,2025,99.61
-3271,2025,99.82
-3272,2025,100
-3273,2025,99.89
-3274,2025,98.94
-3275,2025,99.63
-3276,2025,99.66
-3277,2025,99.84
-3278,2025,99.9
-3279,2025,99.77
-3301,2025,97.16
-3302,2025,96.72
-3303,2025,95.51
-3304,2025,93.92
-3305,2025,95.61
-3306,2025,96.6
-3307,2025,93.56
-3308,2025,95.23
-3309,2025,95.06
-3310,2025,94.79
-3311,2025,94.37
-3312,2025,93.05
-3313,2025,93.99
-3314,2025,89.46
-3315,2025,96.05
-3316,2025,89.94
-3317,2025,95.17
-3318,2025,93.18
-3319,2025,97.05
-3320,2025,96.98
-3321,2025,97.02
-3322,2025,96.42
-3323,2025,96.22
-3324,2025,95.52
-3325,2025,95.75
-3326,2025,95.19
-3327,2025,94.24
-3328,2025,92.7
-3329,2025,92.12
-3371,2025,99.34
-3372,2025,98.16
-3373,2025,98.57
-3374,2025,99.06
-3375,2025,97.84
-3376,2025,96.93
-3401,2025,96.56
-3402,2025,96.72
-3403,2025,89.61
-3404,2025,97.84
-3471,2025,98.94
-3501,,
-3502,,
-3503,,
-3504,,
-3505,,
-3506,,
-3507,,
-3508,,
-3509,,
-3510,,
-3511,,
-3512,,
-3513,,
-3514,,
-3515,,
-3516,,
-3517,,
-3518,,
-3519,,
-3520,,
-3521,,
-3522,,
-3523,,
-3524,,
-3525,,
-3526,,
-3527,,
-3528,,
-3529,,
-3571,,
-3572,,
-3573,,
-3574,,
-3575,,
-3576,,
-3577,,
-3578,,
-3579,,
-3601,2023,97.99
-3602,2023,96.56
-3603,2023,97.96
-3604,2023,97.24
-3671,2023,99.17
-3672,2023,98.92
-3673,2023,97.86
-3674,2023,99.64
-5101,2025,95.8
-5102,2025,97.57
-5103,2025,98.69
-5104,2025,95.9
-5105,2025,92.54
-5106,2025,94.36
-5107,2025,89.11
-5108,2025,94.94
-5171,2025,99.64
-5201,,
-5202,,
-5203,,
-5204,,
-5205,,
-5206,,
-5207,,
-5208,,
-5271,,
-5272,,
-5301,,
-5302,,
-5303,,
-5304,,
-5305,,
-5306,,
-5307,,
-5308,,
-5309,,
-5310,,
-5311,,
-5312,,
-5313,,
-5314,,
-5315,,
-5316,,
-5317,,
-5318,,
-5319,,
-5320,,
-5321,,
-5371,,
-6101,,
-6102,,
-6103,,
-6104,,
-6105,,
-6106,,
-6107,,
-6108,,
-6109,,
-6110,,
-6111,,
-6112,,
-6171,,
-6172,,
-6201,,
-6202,,
-6203,,
-6204,,
-6205,,
-6206,,
-6207,,
-6208,,
-6209,,
-6210,,
-6211,,
-6212,,
-6213,,
-6271,,
-6301,,
-6302,,
-6303,,
-6304,,
-6305,,
-6306,,
-6307,,
-6308,,
-6309,,
-6310,,
-6311,,
-6371,,
-6372,,
-6401,2025,98.82
-6402,2025,98.3
-6403,2025,99.74
-6404,2025,98.89
-6405,2025,97.9
-6409,2025,96.72
-6411,2025,98.25
-6471,2025,99.4
-6472,2025,98.74
-6474,2025,99.41
-6501,,
-6502,,
-6503,,
-6504,,
-6571,,
-7101,,
-7102,,
-7103,,
-7104,,
-7105,,
-7106,,
-7107,,
-7108,,
-7109,,
-7110,,
-7111,,
-7171,,
-7172,,
-7173,,
-7174,,
-7201,,
-7202,,
-7203,,
-7204,,
-7205,,
-7206,,
-7207,,
-7208,,
-7209,,
-7210,,
-7211,,
-7212,,
-7271,,
-7301,2025,93.97
-7302,2025,94.89
-7303,2025,89.03
-7304,2025,89.22
-7305,2025,91.41
-7306,2025,92.68
-7307,2025,92.1
-7308,2025,93.21
-7309,2025,93.65
-7310,2025,95.81
-7311,2025,95.42
-7312,2025,96.89
-7313,2025,93.35
-7314,2025,95.6
-7315,2025,95.02
-7316,2025,94.89
-7317,2025,95.16
-7318,2025,95.76
-7322,2025,97.12
-7325,2025,96.91
-7326,2025,94.71
-7371,2025,98.64
-7372,2025,97.43
-7373,2025,97.87
-7401,2023,95.88
-7402,2023,91.52
-7403,2023,97.16
-7404,2023,98.41
-7405,2023,96.11
-7406,2023,94.38
-7407,2023,94.84
-7408,2023,95.85
-7409,2023,94.59
-7410,2023,98.22
-7411,2023,93.95
-7412,2023,98.25
-7413,2023,94.86
-7414,2023,87.63
-7415,2023,92.94
-7471,2023,99.3
-7472,2023,97.52
-7501,,
-7502,,
-7503,,
-7504,,
-7505,,
-7571,,
-7601,,
-7602,,
-7603,,
-7604,,
-7605,,
-7606,,
-8101,,
-8102,,
-8103,,
-8104,,
-8105,,
-8106,,
-8107,,
-8108,,
-8109,,
-8171,,
-8172,,
-8201,,
-8202,,
-8203,,
-8204,,
-8205,,
-8206,,
-8207,,
-8208,,
-8271,,
-8272,,
-9101,,
-9102,,
-9103,,
-9104,,
-9105,,
-9111,,
-9112,,
-9201,,
-9202,,
-9203,,
-9204,,
-9205,,
-9271,,
-9403,,
-9408,,
-9409,,
-9419,,
-9420,,
-9426,,
-9427,,
-9428,,
-9471,,
-9501,,
-9502,,
-9503,,
-9504,,
-9601,,
-9602,,
-9603,,
-9604,,
-9605,,
-9606,,
-9607,,
-9608,,
-9701,,
-9702,,
-9703,,
-9704,,
-9705,,
-9706,,
-9707,,
-9708,,
+code,year,value,source
+1101,2024,99.1,BPS WebAPI domain 1100 var 71
+1102,2024,96.6,BPS WebAPI domain 1100 var 71
+1103,2024,97.58,BPS WebAPI domain 1100 var 71
+1104,2024,97.73,BPS WebAPI domain 1100 var 71
+1105,2024,99.22,BPS WebAPI domain 1100 var 71
+1106,2024,98.68,BPS WebAPI domain 1100 var 71
+1107,2024,98.13,BPS WebAPI domain 1100 var 71
+1108,2024,98.58,BPS WebAPI domain 1100 var 71
+1109,2024,95.84,BPS WebAPI domain 1100 var 71
+1110,2024,99.23,BPS WebAPI domain 1100 var 71
+1111,2024,98.75,BPS WebAPI domain 1100 var 71
+1112,2024,97.17,BPS WebAPI domain 1100 var 71
+1113,2024,97.05,BPS WebAPI domain 1100 var 71
+1114,2024,99.14,BPS WebAPI domain 1100 var 71
+1115,2024,99.17,BPS WebAPI domain 1100 var 71
+1116,2024,96.91,BPS WebAPI domain 1100 var 71
+1117,2024,99.22,BPS WebAPI domain 1100 var 71
+1118,2024,96.68,BPS WebAPI domain 1100 var 71
+1171,2024,99.48,BPS WebAPI domain 1100 var 71
+1172,2024,99.62,BPS WebAPI domain 1100 var 71
+1173,2024,99.32,BPS WebAPI domain 1100 var 71
+1174,2024,99.2,BPS WebAPI domain 1100 var 71
+1175,2024,96.44,BPS WebAPI domain 1100 var 71
+1201,,,
+1202,,,
+1203,,,
+1204,,,
+1205,,,
+1206,,,
+1207,,,
+1208,,,
+1209,,,
+1210,,,
+1211,,,
+1212,,,
+1213,,,
+1214,,,
+1215,,,
+1216,,,
+1217,,,
+1218,,,
+1219,,,
+1220,,,
+1221,,,
+1222,,,
+1223,,,
+1224,,,
+1225,,,
+1271,,,
+1272,,,
+1273,,,
+1274,,,
+1275,,,
+1276,,,
+1277,,,
+1278,,,
+1301,2023,99.05,BPS WebAPI domain 1300 var 768
+1302,2023,98.95,BPS WebAPI domain 1300 var 768
+1303,2023,99.02,BPS WebAPI domain 1300 var 768
+1304,2023,98.32,BPS WebAPI domain 1300 var 768
+1305,2023,99.22,BPS WebAPI domain 1300 var 768
+1306,2023,98.32,BPS WebAPI domain 1300 var 768
+1307,2023,99.44,BPS WebAPI domain 1300 var 768
+1308,2023,99.42,BPS WebAPI domain 1300 var 768
+1309,2023,99.68,BPS WebAPI domain 1300 var 768
+1310,2023,99.81,BPS WebAPI domain 1300 var 768
+1311,2023,98.93,BPS WebAPI domain 1300 var 768
+1312,2023,99.68,BPS WebAPI domain 1300 var 768
+1371,2023,99.7,BPS WebAPI domain 1300 var 768
+1372,2023,99.76,BPS WebAPI domain 1300 var 768
+1373,2023,99.47,BPS WebAPI domain 1300 var 768
+1374,2023,99.85,BPS WebAPI domain 1300 var 768
+1375,2023,99.78,BPS WebAPI domain 1300 var 768
+1376,2023,99.72,BPS WebAPI domain 1300 var 768
+1377,2023,99.67,BPS WebAPI domain 1300 var 768
+1401,,,
+1402,,,
+1403,,,
+1404,,,
+1405,,,
+1406,,,
+1407,,,
+1408,,,
+1409,,,
+1410,,,
+1471,,,
+1473,,,
+1501,2025,95.77,BPS WebAPI domain 1500 var 555
+1502,2025,96.53,BPS WebAPI domain 1500 var 555
+1503,2025,97.68,BPS WebAPI domain 1500 var 555
+1504,2025,98.17,BPS WebAPI domain 1500 var 555
+1505,2025,97.72,BPS WebAPI domain 1500 var 555
+1506,2025,94.89,BPS WebAPI domain 1500 var 555
+1507,2025,98.52,BPS WebAPI domain 1500 var 555
+1508,2025,97.62,BPS WebAPI domain 1500 var 555
+1509,2025,97.51,BPS WebAPI domain 1500 var 555
+1571,2025,99.07,BPS WebAPI domain 1500 var 555
+1572,2025,97.62,BPS WebAPI domain 1500 var 555
+1601,2025,98.93,BPS WebAPI domain 1600 var 799
+1602,2025,98.53,BPS WebAPI domain 1600 var 799
+1603,2025,98.32,BPS WebAPI domain 1600 var 799
+1604,2025,98.8,BPS WebAPI domain 1600 var 799
+1605,2025,98.93,BPS WebAPI domain 1600 var 799
+1606,2025,99.57,BPS WebAPI domain 1600 var 799
+1607,2025,97.81,BPS WebAPI domain 1600 var 799
+1608,2025,99.09,BPS WebAPI domain 1600 var 799
+1609,2025,98.59,BPS WebAPI domain 1600 var 799
+1610,2025,98.95,BPS WebAPI domain 1600 var 799
+1611,2025,99.27,BPS WebAPI domain 1600 var 799
+1612,2025,98.32,BPS WebAPI domain 1600 var 799
+1613,2025,97.94,BPS WebAPI domain 1600 var 799
+1671,2025,99.59,BPS WebAPI domain 1600 var 799
+1672,2025,99.51,BPS WebAPI domain 1600 var 799
+1673,2025,99.45,BPS WebAPI domain 1600 var 799
+1674,2025,98.91,BPS WebAPI domain 1600 var 799
+1701,,,
+1702,,,
+1703,,,
+1704,,,
+1705,,,
+1706,,,
+1707,,,
+1708,,,
+1709,,,
+1771,,,
+1801,2024,98.59,BPS WebAPI domain 1800 var 686
+1802,2024,97.86,BPS WebAPI domain 1800 var 686
+1803,2024,96.49,BPS WebAPI domain 1800 var 686
+1804,2024,96.3,BPS WebAPI domain 1800 var 686
+1805,2024,97.36,BPS WebAPI domain 1800 var 686
+1806,2024,97.47,BPS WebAPI domain 1800 var 686
+1807,2024,96.09,BPS WebAPI domain 1800 var 686
+1808,2024,97.04,BPS WebAPI domain 1800 var 686
+1809,2024,98.17,BPS WebAPI domain 1800 var 686
+1810,2024,97.13,BPS WebAPI domain 1800 var 686
+1811,2024,95.82,BPS WebAPI domain 1800 var 686
+1812,2024,96.87,BPS WebAPI domain 1800 var 686
+1813,2024,98.92,BPS WebAPI domain 1800 var 686
+1871,2024,98.94,BPS WebAPI domain 1800 var 686
+1872,2024,98.02,BPS WebAPI domain 1800 var 686
+1901,2025,98.59,BPS WebAPI domain 1900 var 577
+1902,2025,99.07,BPS WebAPI domain 1900 var 577
+1903,2025,96.74,BPS WebAPI domain 1900 var 577
+1904,2025,98.52,BPS WebAPI domain 1900 var 577
+1905,2025,97.5,BPS WebAPI domain 1900 var 577
+1906,2025,97.71,BPS WebAPI domain 1900 var 577
+1971,2025,98.91,BPS WebAPI domain 1900 var 577
+2101,,,
+2102,,,
+2103,,,
+2104,,,
+2105,,,
+2171,,,
+2172,,,
+3101,2022,100,BPS WebAPI domain 3100 var 1065
+3171,2022,99.9,BPS WebAPI domain 3100 var 1065
+3172,2022,99.63,BPS WebAPI domain 3100 var 1065
+3173,2022,99.95,BPS WebAPI domain 3100 var 1065
+3174,2022,99.81,BPS WebAPI domain 3100 var 1065
+3175,2022,99.22,BPS WebAPI domain 3100 var 1065
+3201,2025,98.58,BPS WebAPI domain 3200 var 956
+3202,2025,99.36,BPS WebAPI domain 3200 var 956
+3203,2025,99.55,BPS WebAPI domain 3200 var 956
+3204,2025,99.67,BPS WebAPI domain 3200 var 956
+3205,2025,98.97,BPS WebAPI domain 3200 var 956
+3206,2025,99.77,BPS WebAPI domain 3200 var 956
+3207,2025,99.62,BPS WebAPI domain 3200 var 956
+3208,2025,97.06,BPS WebAPI domain 3200 var 956
+3209,2025,95.48,BPS WebAPI domain 3200 var 956
+3210,2025,98.51,BPS WebAPI domain 3200 var 956
+3211,2025,99.63,BPS WebAPI domain 3200 var 956
+3212,2025,98.2,BPS WebAPI domain 3200 var 956
+3213,2025,98.6,BPS WebAPI domain 3200 var 956
+3214,2025,99.04,BPS WebAPI domain 3200 var 956
+3215,2025,97.27,BPS WebAPI domain 3200 var 956
+3216,2025,98.47,BPS WebAPI domain 3200 var 956
+3217,2025,98.76,BPS WebAPI domain 3200 var 956
+3218,2025,99.61,BPS WebAPI domain 3200 var 956
+3271,2025,99.82,BPS WebAPI domain 3200 var 956
+3272,2025,100,BPS WebAPI domain 3200 var 956
+3273,2025,99.89,BPS WebAPI domain 3200 var 956
+3274,2025,98.94,BPS WebAPI domain 3200 var 956
+3275,2025,99.63,BPS WebAPI domain 3200 var 956
+3276,2025,99.66,BPS WebAPI domain 3200 var 956
+3277,2025,99.84,BPS WebAPI domain 3200 var 956
+3278,2025,99.9,BPS WebAPI domain 3200 var 956
+3279,2025,99.77,BPS WebAPI domain 3200 var 956
+3301,2025,97.16,BPS WebAPI domain 3300 var 3656
+3302,2025,96.72,BPS WebAPI domain 3300 var 3656
+3303,2025,95.51,BPS WebAPI domain 3300 var 3656
+3304,2025,93.92,BPS WebAPI domain 3300 var 3656
+3305,2025,95.61,BPS WebAPI domain 3300 var 3656
+3306,2025,96.6,BPS WebAPI domain 3300 var 3656
+3307,2025,93.56,BPS WebAPI domain 3300 var 3656
+3308,2025,95.23,BPS WebAPI domain 3300 var 3656
+3309,2025,95.06,BPS WebAPI domain 3300 var 3656
+3310,2025,94.79,BPS WebAPI domain 3300 var 3656
+3311,2025,94.37,BPS WebAPI domain 3300 var 3656
+3312,2025,93.05,BPS WebAPI domain 3300 var 3656
+3313,2025,93.99,BPS WebAPI domain 3300 var 3656
+3314,2025,89.46,BPS WebAPI domain 3300 var 3656
+3315,2025,96.05,BPS WebAPI domain 3300 var 3656
+3316,2025,89.94,BPS WebAPI domain 3300 var 3656
+3317,2025,95.17,BPS WebAPI domain 3300 var 3656
+3318,2025,93.18,BPS WebAPI domain 3300 var 3656
+3319,2025,97.05,BPS WebAPI domain 3300 var 3656
+3320,2025,96.98,BPS WebAPI domain 3300 var 3656
+3321,2025,97.02,BPS WebAPI domain 3300 var 3656
+3322,2025,96.42,BPS WebAPI domain 3300 var 3656
+3323,2025,96.22,BPS WebAPI domain 3300 var 3656
+3324,2025,95.52,BPS WebAPI domain 3300 var 3656
+3325,2025,95.75,BPS WebAPI domain 3300 var 3656
+3326,2025,95.19,BPS WebAPI domain 3300 var 3656
+3327,2025,94.24,BPS WebAPI domain 3300 var 3656
+3328,2025,92.7,BPS WebAPI domain 3300 var 3656
+3329,2025,92.12,BPS WebAPI domain 3300 var 3656
+3371,2025,99.34,BPS WebAPI domain 3300 var 3656
+3372,2025,98.16,BPS WebAPI domain 3300 var 3656
+3373,2025,98.57,BPS WebAPI domain 3300 var 3656
+3374,2025,99.06,BPS WebAPI domain 3300 var 3656
+3375,2025,97.84,BPS WebAPI domain 3300 var 3656
+3376,2025,96.93,BPS WebAPI domain 3300 var 3656
+3401,2025,96.56,BPS WebAPI domain 3400 var 381
+3402,2025,96.72,BPS WebAPI domain 3400 var 381
+3403,2025,89.61,BPS WebAPI domain 3400 var 381
+3404,2025,97.84,BPS WebAPI domain 3400 var 381
+3471,2025,98.94,BPS WebAPI domain 3400 var 381
+3501,2025,94.59,Statistik Pendidikan Provinsi Jawa Timur 2025 (BPS publication cc05be0df17bd7d29210729a)
+3502,2025,91.93,Statistik Pendidikan Provinsi Jawa Timur 2025 (BPS publication cc05be0df17bd7d29210729a)
+3503,2025,97.09,Statistik Pendidikan Provinsi Jawa Timur 2025 (BPS publication cc05be0df17bd7d29210729a)
+3504,2025,97.19,Statistik Pendidikan Provinsi Jawa Timur 2025 (BPS publication cc05be0df17bd7d29210729a)
+3505,2025,96.99,Statistik Pendidikan Provinsi Jawa Timur 2025 (BPS publication cc05be0df17bd7d29210729a)
+3506,2025,97.54,Statistik Pendidikan Provinsi Jawa Timur 2025 (BPS publication cc05be0df17bd7d29210729a)
+3507,2025,95.99,Statistik Pendidikan Provinsi Jawa Timur 2025 (BPS publication cc05be0df17bd7d29210729a)
+3508,2025,93.87,Statistik Pendidikan Provinsi Jawa Timur 2025 (BPS publication cc05be0df17bd7d29210729a)
+3509,2025,90.93,Statistik Pendidikan Provinsi Jawa Timur 2025 (BPS publication cc05be0df17bd7d29210729a)
+3510,2025,95.52,Statistik Pendidikan Provinsi Jawa Timur 2025 (BPS publication cc05be0df17bd7d29210729a)
+3511,2025,87.64,Statistik Pendidikan Provinsi Jawa Timur 2025 (BPS publication cc05be0df17bd7d29210729a)
+3512,2025,86.08,Statistik Pendidikan Provinsi Jawa Timur 2025 (BPS publication cc05be0df17bd7d29210729a)
+3513,2025,89.06,Statistik Pendidikan Provinsi Jawa Timur 2025 (BPS publication cc05be0df17bd7d29210729a)
+3514,2025,93.52,Statistik Pendidikan Provinsi Jawa Timur 2025 (BPS publication cc05be0df17bd7d29210729a)
+3515,2025,99.52,Statistik Pendidikan Provinsi Jawa Timur 2025 (BPS publication cc05be0df17bd7d29210729a)
+3516,2025,96.86,Statistik Pendidikan Provinsi Jawa Timur 2025 (BPS publication cc05be0df17bd7d29210729a)
+3517,2025,96.16,Statistik Pendidikan Provinsi Jawa Timur 2025 (BPS publication cc05be0df17bd7d29210729a)
+3518,2025,93.51,Statistik Pendidikan Provinsi Jawa Timur 2025 (BPS publication cc05be0df17bd7d29210729a)
+3519,2025,92.91,Statistik Pendidikan Provinsi Jawa Timur 2025 (BPS publication cc05be0df17bd7d29210729a)
+3520,2025,95.39,Statistik Pendidikan Provinsi Jawa Timur 2025 (BPS publication cc05be0df17bd7d29210729a)
+3521,2025,94.75,Statistik Pendidikan Provinsi Jawa Timur 2025 (BPS publication cc05be0df17bd7d29210729a)
+3522,2025,94.21,Statistik Pendidikan Provinsi Jawa Timur 2025 (BPS publication cc05be0df17bd7d29210729a)
+3523,2025,93.52,Statistik Pendidikan Provinsi Jawa Timur 2025 (BPS publication cc05be0df17bd7d29210729a)
+3524,2025,95.65,Statistik Pendidikan Provinsi Jawa Timur 2025 (BPS publication cc05be0df17bd7d29210729a)
+3525,2025,98.57,Statistik Pendidikan Provinsi Jawa Timur 2025 (BPS publication cc05be0df17bd7d29210729a)
+3526,2025,90.31,Statistik Pendidikan Provinsi Jawa Timur 2025 (BPS publication cc05be0df17bd7d29210729a)
+3527,2025,86.64,Statistik Pendidikan Provinsi Jawa Timur 2025 (BPS publication cc05be0df17bd7d29210729a)
+3528,2025,92.08,Statistik Pendidikan Provinsi Jawa Timur 2025 (BPS publication cc05be0df17bd7d29210729a)
+3529,2025,90.81,Statistik Pendidikan Provinsi Jawa Timur 2025 (BPS publication cc05be0df17bd7d29210729a)
+3571,2025,98.90,Statistik Pendidikan Provinsi Jawa Timur 2025 (BPS publication cc05be0df17bd7d29210729a)
+3572,2025,98.54,Statistik Pendidikan Provinsi Jawa Timur 2025 (BPS publication cc05be0df17bd7d29210729a)
+3573,2025,99.24,Statistik Pendidikan Provinsi Jawa Timur 2025 (BPS publication cc05be0df17bd7d29210729a)
+3574,2025,96.16,Statistik Pendidikan Provinsi Jawa Timur 2025 (BPS publication cc05be0df17bd7d29210729a)
+3575,2025,98.98,Statistik Pendidikan Provinsi Jawa Timur 2025 (BPS publication cc05be0df17bd7d29210729a)
+3576,2025,99.22,Statistik Pendidikan Provinsi Jawa Timur 2025 (BPS publication cc05be0df17bd7d29210729a)
+3577,2025,99.84,Statistik Pendidikan Provinsi Jawa Timur 2025 (BPS publication cc05be0df17bd7d29210729a)
+3578,2025,99.39,Statistik Pendidikan Provinsi Jawa Timur 2025 (BPS publication cc05be0df17bd7d29210729a)
+3579,2025,99.04,Statistik Pendidikan Provinsi Jawa Timur 2025 (BPS publication cc05be0df17bd7d29210729a)
+3601,2025,98.69,Statistik Pendidikan Provinsi Banten 2025 (BPS publication 6303efce3b5e07eab155a862)
+3602,2025,97.65,Statistik Pendidikan Provinsi Banten 2025 (BPS publication 6303efce3b5e07eab155a862)
+3603,2025,99.24,Statistik Pendidikan Provinsi Banten 2025 (BPS publication 6303efce3b5e07eab155a862)
+3604,2025,98.61,Statistik Pendidikan Provinsi Banten 2025 (BPS publication 6303efce3b5e07eab155a862)
+3671,2025,99.38,Statistik Pendidikan Provinsi Banten 2025 (BPS publication 6303efce3b5e07eab155a862)
+3672,2025,99.56,Statistik Pendidikan Provinsi Banten 2025 (BPS publication 6303efce3b5e07eab155a862)
+3673,2025,98.43,Statistik Pendidikan Provinsi Banten 2025 (BPS publication 6303efce3b5e07eab155a862)
+3674,2025,99.47,Statistik Pendidikan Provinsi Banten 2025 (BPS publication 6303efce3b5e07eab155a862)
+5101,2025,95.8,BPS WebAPI domain 5100 var 71
+5102,2025,97.57,BPS WebAPI domain 5100 var 71
+5103,2025,98.69,BPS WebAPI domain 5100 var 71
+5104,2025,95.9,BPS WebAPI domain 5100 var 71
+5105,2025,92.54,BPS WebAPI domain 5100 var 71
+5106,2025,94.36,BPS WebAPI domain 5100 var 71
+5107,2025,89.11,BPS WebAPI domain 5100 var 71
+5108,2025,94.94,BPS WebAPI domain 5100 var 71
+5171,2025,99.64,BPS WebAPI domain 5100 var 71
+5201,2025,88.23,Statistik Pendidikan Provinsi Nusa Tenggara Barat 2025 (BPS publication 92aef415462db9a906c20892)
+5202,2025,86.52,Statistik Pendidikan Provinsi Nusa Tenggara Barat 2025 (BPS publication 92aef415462db9a906c20892)
+5203,2025,91.63,Statistik Pendidikan Provinsi Nusa Tenggara Barat 2025 (BPS publication 92aef415462db9a906c20892)
+5204,2025,95.87,Statistik Pendidikan Provinsi Nusa Tenggara Barat 2025 (BPS publication 92aef415462db9a906c20892)
+5205,2025,94.61,Statistik Pendidikan Provinsi Nusa Tenggara Barat 2025 (BPS publication 92aef415462db9a906c20892)
+5206,2025,89.81,Statistik Pendidikan Provinsi Nusa Tenggara Barat 2025 (BPS publication 92aef415462db9a906c20892)
+5207,2025,97.73,Statistik Pendidikan Provinsi Nusa Tenggara Barat 2025 (BPS publication 92aef415462db9a906c20892)
+5208,2025,85.70,Statistik Pendidikan Provinsi Nusa Tenggara Barat 2025 (BPS publication 92aef415462db9a906c20892)
+5271,2025,95.28,Statistik Pendidikan Provinsi Nusa Tenggara Barat 2025 (BPS publication 92aef415462db9a906c20892)
+5272,2025,96.62,Statistik Pendidikan Provinsi Nusa Tenggara Barat 2025 (BPS publication 92aef415462db9a906c20892)
+5301,,,
+5302,,,
+5303,,,
+5304,,,
+5305,,,
+5306,,,
+5307,,,
+5308,,,
+5309,,,
+5310,,,
+5311,,,
+5312,,,
+5313,,,
+5314,,,
+5315,,,
+5316,,,
+5317,,,
+5318,,,
+5319,,,
+5320,,,
+5321,,,
+5371,,,
+6101,,,
+6102,,,
+6103,,,
+6104,,,
+6105,,,
+6106,,,
+6107,,,
+6108,,,
+6109,,,
+6110,,,
+6111,,,
+6112,,,
+6171,,,
+6172,,,
+6201,2025,98.25,Statistik Pendidikan Provinsi Kalimantan Tengah 2025 (BPS publication e0babd00d155f5ca53a1f496)
+6202,2025,99.23,Statistik Pendidikan Provinsi Kalimantan Tengah 2025 (BPS publication e0babd00d155f5ca53a1f496)
+6203,2025,98.37,Statistik Pendidikan Provinsi Kalimantan Tengah 2025 (BPS publication e0babd00d155f5ca53a1f496)
+6204,2025,99.78,Statistik Pendidikan Provinsi Kalimantan Tengah 2025 (BPS publication e0babd00d155f5ca53a1f496)
+6205,2025,99.36,Statistik Pendidikan Provinsi Kalimantan Tengah 2025 (BPS publication e0babd00d155f5ca53a1f496)
+6206,2025,99.07,Statistik Pendidikan Provinsi Kalimantan Tengah 2025 (BPS publication e0babd00d155f5ca53a1f496)
+6207,2025,98.81,Statistik Pendidikan Provinsi Kalimantan Tengah 2025 (BPS publication e0babd00d155f5ca53a1f496)
+6208,2025,99.86,Statistik Pendidikan Provinsi Kalimantan Tengah 2025 (BPS publication e0babd00d155f5ca53a1f496)
+6209,2025,99.71,Statistik Pendidikan Provinsi Kalimantan Tengah 2025 (BPS publication e0babd00d155f5ca53a1f496)
+6210,2025,98.67,Statistik Pendidikan Provinsi Kalimantan Tengah 2025 (BPS publication e0babd00d155f5ca53a1f496)
+6211,2025,99.78,Statistik Pendidikan Provinsi Kalimantan Tengah 2025 (BPS publication e0babd00d155f5ca53a1f496)
+6212,2025,99.65,Statistik Pendidikan Provinsi Kalimantan Tengah 2025 (BPS publication e0babd00d155f5ca53a1f496)
+6213,2025,99.16,Statistik Pendidikan Provinsi Kalimantan Tengah 2025 (BPS publication e0babd00d155f5ca53a1f496)
+6271,2025,99.81,Statistik Pendidikan Provinsi Kalimantan Tengah 2025 (BPS publication e0babd00d155f5ca53a1f496)
+6301,,,
+6302,,,
+6303,,,
+6304,,,
+6305,,,
+6306,,,
+6307,,,
+6308,,,
+6309,,,
+6310,,,
+6311,,,
+6371,,,
+6372,,,
+6401,2025,98.82,BPS WebAPI domain 6400 var 1039
+6402,2025,98.3,BPS WebAPI domain 6400 var 1039
+6403,2025,99.74,BPS WebAPI domain 6400 var 1039
+6404,2025,98.89,BPS WebAPI domain 6400 var 1039
+6405,2025,97.9,BPS WebAPI domain 6400 var 1039
+6409,2025,96.72,BPS WebAPI domain 6400 var 1039
+6411,2025,98.25,BPS WebAPI domain 6400 var 1039
+6471,2025,99.4,BPS WebAPI domain 6400 var 1039
+6472,2025,98.74,BPS WebAPI domain 6400 var 1039
+6474,2025,99.41,BPS WebAPI domain 6400 var 1039
+6501,,,
+6502,,,
+6503,,,
+6504,,,
+6571,,,
+7101,,,
+7102,,,
+7103,,,
+7104,,,
+7105,,,
+7106,,,
+7107,,,
+7108,,,
+7109,,,
+7110,,,
+7111,,,
+7171,,,
+7172,,,
+7173,,,
+7174,,,
+7201,,,
+7202,,,
+7203,,,
+7204,,,
+7205,,,
+7206,,,
+7207,,,
+7208,,,
+7209,,,
+7210,,,
+7211,,,
+7212,,,
+7271,,,
+7301,2025,93.97,BPS WebAPI domain 7300 var 1858
+7302,2025,94.89,BPS WebAPI domain 7300 var 1858
+7303,2025,89.03,BPS WebAPI domain 7300 var 1858
+7304,2025,89.22,BPS WebAPI domain 7300 var 1858
+7305,2025,91.41,BPS WebAPI domain 7300 var 1858
+7306,2025,92.68,BPS WebAPI domain 7300 var 1858
+7307,2025,92.1,BPS WebAPI domain 7300 var 1858
+7308,2025,93.21,BPS WebAPI domain 7300 var 1858
+7309,2025,93.65,BPS WebAPI domain 7300 var 1858
+7310,2025,95.81,BPS WebAPI domain 7300 var 1858
+7311,2025,95.42,BPS WebAPI domain 7300 var 1858
+7312,2025,96.89,BPS WebAPI domain 7300 var 1858
+7313,2025,93.35,BPS WebAPI domain 7300 var 1858
+7314,2025,95.6,BPS WebAPI domain 7300 var 1858
+7315,2025,95.02,BPS WebAPI domain 7300 var 1858
+7316,2025,94.89,BPS WebAPI domain 7300 var 1858
+7317,2025,95.16,BPS WebAPI domain 7300 var 1858
+7318,2025,95.76,BPS WebAPI domain 7300 var 1858
+7322,2025,97.12,BPS WebAPI domain 7300 var 1858
+7325,2025,96.91,BPS WebAPI domain 7300 var 1858
+7326,2025,94.71,BPS WebAPI domain 7300 var 1858
+7371,2025,98.64,BPS WebAPI domain 7300 var 1858
+7372,2025,97.43,BPS WebAPI domain 7300 var 1858
+7373,2025,97.87,BPS WebAPI domain 7300 var 1858
+7401,2023,95.88,BPS WebAPI domain 7400 var 416
+7402,2023,91.52,BPS WebAPI domain 7400 var 416
+7403,2023,97.16,BPS WebAPI domain 7400 var 416
+7404,2023,98.41,BPS WebAPI domain 7400 var 416
+7405,2023,96.11,BPS WebAPI domain 7400 var 416
+7406,2023,94.38,BPS WebAPI domain 7400 var 416
+7407,2023,94.84,BPS WebAPI domain 7400 var 416
+7408,2023,95.85,BPS WebAPI domain 7400 var 416
+7409,2023,94.59,BPS WebAPI domain 7400 var 416
+7410,2023,98.22,BPS WebAPI domain 7400 var 416
+7411,2023,93.95,BPS WebAPI domain 7400 var 416
+7412,2023,98.25,BPS WebAPI domain 7400 var 416
+7413,2023,94.86,BPS WebAPI domain 7400 var 416
+7414,2023,87.63,BPS WebAPI domain 7400 var 416
+7415,2023,92.94,BPS WebAPI domain 7400 var 416
+7471,2023,99.3,BPS WebAPI domain 7400 var 416
+7472,2023,97.52,BPS WebAPI domain 7400 var 416
+7501,,,
+7502,,,
+7503,,,
+7504,,,
+7505,,,
+7571,,,
+7601,,,
+7602,,,
+7603,,,
+7604,,,
+7605,,,
+7606,,,
+8101,2025,99.76,Statistik Pendidikan Provinsi Maluku 2025 (BPS publication 119125f58045483aefe7b39a)
+8102,2025,99.68,Statistik Pendidikan Provinsi Maluku 2025 (BPS publication 119125f58045483aefe7b39a)
+8103,2025,99.81,Statistik Pendidikan Provinsi Maluku 2025 (BPS publication 119125f58045483aefe7b39a)
+8104,2025,97.22,Statistik Pendidikan Provinsi Maluku 2025 (BPS publication 119125f58045483aefe7b39a)
+8105,2025,99.75,Statistik Pendidikan Provinsi Maluku 2025 (BPS publication 119125f58045483aefe7b39a)
+8106,2025,98.68,Statistik Pendidikan Provinsi Maluku 2025 (BPS publication 119125f58045483aefe7b39a)
+8107,2025,99.44,Statistik Pendidikan Provinsi Maluku 2025 (BPS publication 119125f58045483aefe7b39a)
+8108,2025,99.31,Statistik Pendidikan Provinsi Maluku 2025 (BPS publication 119125f58045483aefe7b39a)
+8109,2025,96.64,Statistik Pendidikan Provinsi Maluku 2025 (BPS publication 119125f58045483aefe7b39a)
+8171,2025,99.85,Statistik Pendidikan Provinsi Maluku 2025 (BPS publication 119125f58045483aefe7b39a)
+8172,2025,99.69,Statistik Pendidikan Provinsi Maluku 2025 (BPS publication 119125f58045483aefe7b39a)
+8201,,,
+8202,,,
+8203,,,
+8204,,,
+8205,,,
+8206,,,
+8207,,,
+8208,,,
+8271,,,
+8272,,,
+9101,,,
+9102,,,
+9103,,,
+9104,,,
+9105,,,
+9111,,,
+9112,,,
+9201,,,
+9202,,,
+9203,,,
+9204,,,
+9205,,,
+9271,,,
+9403,,,
+9408,,,
+9409,,,
+9419,,,
+9420,,,
+9426,,,
+9427,,,
+9428,,,
+9471,,,
+9501,,,
+9502,,,
+9503,,,
+9504,,,
+9601,,,
+9602,,,
+9603,,,
+9604,,,
+9605,,,
+9606,,,
+9607,,,
+9608,,,
+9701,,,
+9702,,,
+9703,,,
+9704,,,
+9705,,,
+9706,,,
+9707,,,
+9708,,,
