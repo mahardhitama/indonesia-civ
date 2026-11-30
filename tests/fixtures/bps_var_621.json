@@ -1,0 +1,60 @@
+{
+ "status": "OK",
+ "data-availability": "available",
+ "var": [
+  {
+   "val": 621,
+   "label": "Persentase Penduduk Miskin (P0) Menurut Kabupaten/Kota",
+   "unit": "Persen",
+   "decimal": 2
+  }
+ ],
+ "turvar": [
+  {
+   "val": "0",
+   "label": "Tidak ada"
+  }
+ ],
+ "labelvervar": "Provinsi/Kabupaten/Kota",
+ "vervar": [
+  {
+   "val": 3500,
+   "label": "<b>JAWA TIMUR</b>"
+  },
+  {
+   "val": 3571,
+   "label": "Kota Kediri"
+  },
+  {
+   "val": 3578,
+   "label": "Kota Surabaya"
+  },
+  {
+   "val": 9171,
+   "label": "Kota Sorong"
+  },
+  {
+   "val": 9999,
+   "label": "<b>INDONESIA</b>"
+  }
+ ],
+ "tahun": [
+  {
+   "val": 124,
+   "label": "2024"
+  }
+ ],
+ "turtahun": [
+  {
+   "val": 0,
+   "label": "Tahun"
+  }
+ ],
+ "datacontent": {
+  "350062101240": 3.5,
+  "357162101240": "-",
+  "357862101240": 4.12,
+  "917162101240": 10.35,
+  "999962101240": 9.03
+ }
+}
