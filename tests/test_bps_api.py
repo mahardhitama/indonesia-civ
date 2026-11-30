@@ -43,6 +43,14 @@ class ParseTest(unittest.TestCase):
         b["datacontent"]["927162101240"] = 11.0
         self.assertEqual(parse(b)["years"]["2024"]["9271"], 11.0)
 
+    def test_remap_keeps_old_value_when_current_row_is_null_or_missing(self):
+        for current in ("-", None):  # current row after the old one in vervar
+            b = copy.deepcopy(BODY)
+            b["vervar"].append({"val": 9271, "label": "Kota Sorong"})
+            if current:
+                b["datacontent"]["927162101240"] = current
+            self.assertEqual(parse(b)["years"]["2024"]["9271"], 10.35)
+
     def test_title_mismatch_raises(self):
         b = copy.deepcopy(BODY)
         b["var"][0]["label"] = "Something Else Entirely"

@@ -14,9 +14,10 @@ YEARS = 3
 NATIONAL = 9999  # BPS row code of "INDONESIA"
 # mode: "single" = one series (`pick` = turvar label, default the only one); "sum" = sum of all turvars except
 # TOTAL, null unless every one is present; "fields" = one value per turvar, kept as a dict.
-# ipm is var 413 ("[Metode Baru]"), not the planned var 7: var 7 is the old method and stops at 2013.
+# ipm is var 2205 ("[Metode Baru] IPM (UHH Hasil Long Form SP2020)", 2020-2026), not the planned var 7 (old method,
+# stops at 2013) nor var 413 (UHH before the SP2020 revision: national 2024 = 74.20, headline is 75.02).
 INDICATORS = {
-    "ipm": dict(var=413, title="Indeks Pembangunan Manusia", unit="index", mode="single"),
+    "ipm": dict(var=2205, title="Hasil Long Form SP2020", unit="index", mode="single"),
     "poverty_pct": dict(var=621, title="Persentase Penduduk Miskin", unit="Persen", mode="single"),
     "tpt": dict(var=2824, title="Tingkat Pengangguran Terbuka", unit="Persen", mode="single", pick="Jumlah"),
     "workers_by_field": dict(var=2825, title="Lapangan Usaha", unit="Orang", mode="fields"),
@@ -76,7 +77,8 @@ def parse_var_table(body, ind, regions, old_codes):
                 val = None if any(x is None for x in vals) else int(round(sum(vals)))
             else:
                 val = None if all(x is None for x in vals) else {t["label"].strip(): None if x is None else int(x) for t, x in zip(pick, vals)}
-            if not remapped or rows.get(code) is None:  # an old-code row never overwrites the current code's
+            # Current code wins when both have values; a null never replaces a value, in either row order.
+            if rows.get(code) is None if remapped else (val is not None or rows.get(code) is None):
                 rows[code] = val
     return {"title": title, "unit": ind["unit"], "years": years}
 
