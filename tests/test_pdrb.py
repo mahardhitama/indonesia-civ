@@ -36,6 +36,8 @@ class PdrbTest(unittest.TestCase):
             for year in self.out["years"]:
                 na = {r["code"] for r in Pdrb().meta(f"pdrb_{base}_{year}.csv")["not_available"]}
                 for code, row in self.out[base][str(year)].items():
+                    if code == "00":
+                        continue  # national: not published, all null
                     s = sum(row[c] for c in COLS if row[c] is not None)
                     if code in na and s <= row["total"]:
                         continue
@@ -49,7 +51,7 @@ class PdrbTest(unittest.TestCase):
             for year in self.out["years"]:
                 rows = self.out[base][str(year)]
                 self.assertEqual(sorted(c for c in rows if len(c) == 4), codes, f"{base} {year}")
-                self.assertTrue(all(r["total"] is not None for r in rows.values()), f"{base} {year}")
+                self.assertTrue(all(r["total"] is not None for c, r in rows.items() if len(c) == 4), f"{base} {year}")
 
     def test_units_rupiah(self):
         total = self.out["adhb"]["2024"]["3578"]["total"]  # Kota Surabaya
@@ -73,6 +75,38 @@ class PdrbTest(unittest.TestCase):
             out = process(d)
         self.assertIsNone(out["adhb"]["2024"]["3578"]["A"])
         self.assertIsNotNone(out["adhb"]["2024"]["3578"]["total"])
+
+    def test_provinces_from_api(self):
+        provs = sorted(p["code"] for p in FIXTURE["provinces"])
+        for base in ("adhb", "adhk"):
+            for year in self.out["years"]:
+                rows = self.out[base][str(year)]
+                self.assertEqual(sorted(c for c in rows if len(c) == 2 and c != "00"), provs, f"{base} {year}")
+                self.assertIsNotNone(rows["35"]["total"], f"{base} {year}")
+                # var 2267/2268 publish no "Indonesia" row: national stays null, never a sum of provinces.
+                self.assertTrue(all(v is None for v in rows["00"].values()), f"{base} {year}")
+        jatim = self.out["adhb"]["2024"]["35"]["total"]
+        self.assertTrue(2.9e15 < jatim < 3.4e15, jatim)
+        kab = sum(r["total"] for c, r in self.out["adhb"]["2024"].items() if c[:2] == "35" and len(c) == 4)
+        print(f"\n    Jawa Timur ADHB 2024: province {jatim:.6e}, sum of kab/kota {kab:.6e}, gap {(kab - jatim) / jatim:+.4%}")
+
+    def test_provinces_offline_from_committed_interim(self):
+        committed = {"data": self.out}
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(Pdrb, "raw_dir", Path(d)), \
+                mock.patch.object(pdrb, "load_interim_payload", lambda name: committed):
+            out = process()
+        self.assertEqual(out["adhb"]["2024"]["35"], self.out["adhb"]["2024"]["35"])
+
+    def test_parse_province_table(self):
+        body = {"var": [{"val": 2268, "label": "PDRB ... Menurut Lapangan Usaha di Provinsi", "unit": "Milyar Rupiah"}],
+                "vervar": [{"val": 35, "label": "Jawa Timur"}], "tahun": [{"val": 124, "label": "2024"}],
+                "turvar": [{"val": 2005, "label": "A Pertanian"}, {"val": 2022, "label": "Produk Domestik Regional Bruto"}],
+                "turtahun": [{"val": 35, "label": "Tahunan"}],
+                "datacontent": {"352268200512435": 1.5, "352268202212435": "-"}}  # vervar var turvar tahun turtahun
+        rows = pdrb.parse_province_table(body, 2268)
+        self.assertEqual(rows["35"]["A"], 1_500_000_000)
+        self.assertIsNone(rows["35"]["total"])
+        self.assertIsNone(rows["35"]["B"])
 
 
 if __name__ == "__main__":

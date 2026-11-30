@@ -16,3 +16,4 @@ usaciv.zip
 # interim rules (plan task 1): keep only the committed BPS API cache
 data/interim/*
 !data/interim/bps_api.json
+!data/interim/pdrb.json
