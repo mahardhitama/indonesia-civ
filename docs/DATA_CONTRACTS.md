@@ -80,111 +80,97 @@ low/med/high) ≥ 30% of land samples. NLCD 21 (developed open space) counts tow
 
 ## cities.json
 
-A list sorted by population, descending:
+The 514 kab/kota ("cities"), a list sorted by population, descending:
 
 ```jsonc
 {
-  "id": "35620",                  // 5-digit CBSA code
-  "name": "New York", "full": "New York-Newark-Jersey City, NY-NJ Metro Area",
-  "states": ["NY", "NJ"], "metro": true, "capital": false,   // capital: the national capital (Washington)
-  "x": 3912.1, "y": 1100.4,       // principal city's true position (map km)
-  "cell": 4567,                   // land cell (owner >= 0), unique per city where possible; banners anchor here
-  "population": 20112448, "employed": 9876543,
-  "yields": {"food": 15523, "production": 1059252, "gold": 2.1e12, "science": 1470849, "culture": 252479},  // any may be null
-  "jobs": {"agriculture": 123, "...": null},
-  "median_income": 98000, "median_rent": 1700, "home_value": 650000, "unemployment": 0.0578, "rent_burden": 0.227,
-  "gdp": 2.1e12, "gdp_year": 2024,                       // BEA, current dollars; null if unavailable
-  "gdp_by_industry": {"manufacturing": 1.2e11, "...": null},  // optional. BEA-withheld (D) county values are
-                       // recovered from parent/sibling lines, else the parent's remainder is split in national proportions
-  "gdp_undisclosed": null,          // optional: total minus the industries above when some stay null (usd), else null
-  "gdp_estimated": ["utilities"],   // optional: industries whose value includes an apportioned county figure, or null
-  "growth": 0.0174, "growth_years": [2021, 2025],         // population change, see below
-  "counties": ["34003", "36005", "..."],                  // member county GEOIDs (OMB delineation, list 1), sorted
-  "footprint": [3721, 3722, 3845, "..."],                 // US land cells of the metro, sorted (see below)
-  "pop_series": {"2020": 20081935, "2021": 19708911, "...": null, "2025": 20112448},  // PEP, or null
-  "ranks": {"population": 1, "gdp": 1, "gdp_per_capita": 12, "growth": 301,
-            "food": 1, "production": 1, "gold": 1, "science": 1, "culture": 1},     // 1 = top; null if value null
-  "peers": ["31080", "16980", "..."]                      // ids of the 5 cities closest in population
+  "id": "3578",                   // BPS 4-digit kab/kota code
+  "name": "Kota Surabaya",        // short name: BPS name, "Kota " kept for a kota, "Kabupaten"/"Kab. " never shown;
+                                  // " (ABBR)" with the province abbr only when another row has the same short name
+  "full": "Kota Surabaya",        // "Kabupaten <name>" for a kabupaten (6302 = "Kabupaten Kotabaru")
+  "states": ["JATIM"], "metro": true, "capital": false,   // metro: kind == "kota"; capital: 3173 Kota Jakarta Pusat
+  "x": 2169.6, "y": 1681.2,       // representative point of the largest polygon (its centroid when inside), map km
+  "cell": 16133,                  // unique per city; banners anchor here (see below)
+  "population": 2940265, "employed": 1561997,   // BPS 2790 (sum of age groups); employed = sum of the 3 job fields
+  "yields": {"food": 9.9e11, "production": 2.4e14, "gold": 8.3e14, "science": 6.7e13, "culture": 1.3e13},  // rupiah
+  "jobs": {"pertanian": 3173, "industri": 309064, "jasa": 1249760},  // BPS 2825 workers 15+, or null
+  "unemployment": 0.0484,         // TPT / 100 (BPS 2824)
+  "gdp": 8.3e14, "gdp_year": 2025,                       // PDRB ADHB total, rupiah; null if unpublished
+  "gdp_by_industry": {"pertanian": 9.9e11, "pertambangan": null, "...": 0},  // by PDRB field; null = "-" in BPS
+  "growth": 0.0587, "growth_years": [2024, 2025],         // PDRB ADHK total(y) / total(y-1) - 1
+  "footprint": [16133],                                   // land cells of the kab/kota, sorted (see below)
+  "ranks": {"population": 6, "gdp": 3, "gdp_per_capita": 16, "growth": 64,
+            "food": 418, "production": 5, "gold": 3, "science": 6, "culture": 7},   // among all 514; null if value null
+  "ranks_province": {"population": 1, "...": 1},          // same keys, among the kab/kota of the same province
+  "peers": ["3202", "3172", "..."]                        // ids of the 5 cities closest in population
 }
 ```
 
-* **`footprint`**: the hexes that make up the metro on the map (City view). A US land cell (`owner >= 0`) belongs to
-  a city when at least 4 of its 7 county samples (`_world.county_samples`) fall in the CBSA's member counties. The
-  city's own `cell` is always included, even when it fails that test (a small metro, or a banner cell nudged away), so
-  `footprint` is never empty. A cell is in at most one footprint by the majority rule, but a city's own `cell` may also
-  sit in a bigger neighbour's footprint.
-* **`counties`**: the CBSA's member counties from the OMB delineation (`cbsa_delineation`, list 1), the same list GDP is
-  summed over. Some may be outside the map's county list (none are, today).
-* **`pop_series`**: `{year (string): population}` for every year of the population-estimates vintage (2020 … latest,
-  `pep_population`), on today's metro borders. A year without an estimate is `null`; the whole field is `null` when the
-  CBSA is not in the estimates or its county list there differs from the delineation (the same guard as `growth`).
-  These are PEP numbers, so the latest year will not equal the ACS `population`.
-* **`ranks`**: rank among all cities in cities.json (metro and micro), 1 = highest, for `population`, `gdp`,
-  `gdp_per_capita` (`gdp / population`), `growth` (1 = fastest growing) and each yield key. `null` where the value is
-  null; non-null ranks are a permutation of 1..N, ties broken by population.
+US-only fields (`median_income`, `median_rent`, `home_value`, `rent_burden`, `counties`, `pop_series`,
+`gdp_undisclosed`, `gdp_estimated`) are not written. The year each field uses is in nation.json `years` (the same for
+every row).
+
+* **`cell`**: the Indonesian land cell (`owner >= 0`) under (x, y), snapped to the nearest land cell (own province
+  first, within 8 rings) when that is water or foreign land. Bigger cities choose first; a city whose cell is taken moves
+  to the nearest free land cell within 6 rings (own province first). If there is none, it takes the nearest free water
+  cell (banner over the sea). Every city has a unique `cell`; it need not be one of the city's own hexes.
+* **`footprint`**: the land cells whose world.json `county` is this kab/kota, plus the city's own `cell` (never empty).
+* **`ranks`** / **`ranks_province`**: 1 = highest, for `population`, `gdp`, `gdp_per_capita` (`gdp / population`),
+  `growth` (1 = fastest) and each yield key. `null` where the value is null; non-null ranks are a permutation of 1..N
+  (N = rows with a value, overall or in the province), ties broken by population.
 * **`peers`**: the 5 other cities whose population is closest to this one's, by ratio (|log(p / q)|), nearest first.
 
-**Growth** (cities, states and `nation.nation`): `growth = population(end) / population(2021) - 1`, a fraction
-(0.0174 = +1.74%), over `growth_years = [2021, end]`, where `end` equals nation.json `year` (the ACS year the panels
-show). Both populations come from one vintage of the Census population estimates (PEP, source `pep_population`), which
-estimates every year on the current (July 2023) metro delineations and with the same methods. So a city's growth is
-like for like: no county added or dropped between the two years (e.g. Chicago without Kenosha County in both years,
-Connecticut's planning regions back to 2020, renamed areas such as Kiryas Joel-Poughkeepsie-Newburgh), and no mix of
-estimate vintages. `population` itself stays the ACS 1-year total; the two are different estimates and will not
-divide exactly. The same `growth_years` is used in every file; it is null only when no estimates were fetched.
-`growth` is **null** (never a guess) when:
+**Yields** are slices of PDRB ADHB (current prices, rupiah) by business field (see nation.json `yields` and
+`gdp_letters`): food = A, production = B + C + F, gold = total, science = J + M,N, culture = R,S,T,U. A "-" (null) field
+counts as 0 in these sums only when the row's total is published; a row without a total has every yield `null`.
 
-* |growth| > 25% (a sanity cap; no area comes near it);
-* for cities: the CBSA is not in the PEP metro file, or its member counties there differ from the OMB delineation
-  the rest of the map uses (`cbsa_delineation`). See `pipeline/build/growth.py`.
-
-Currently every city, every state and the nation have a rate. `check` fails if a state or the nation has none while
-`growth_years` is set, if rows disagree on `growth_years`, or if it does not end at nation.json `year`.
+**Growth** (cities, states and `nation.nation`): real PDRB growth, `ADHK total(y) / ADHK total(y-1) - 1`, a fraction,
+with `growth_years = [y-1, y]` = the last two PDRB years, the same in every row and file; `y` equals nation.json
+`year`. `null` where either total is unpublished (the nation: BPS publishes no national row in this source).
 
 ## states.json
 
-A list in the same order as world.json `states`, each with the same economic fields as a city (`population`, `employed`,
-`yields`, `jobs`, medians, `unemployment`, `rent_burden`, `gdp`, …) plus `fips`, `abbr`, `name`,
-`growth`/`growth_years` (as above), `ranks: {yieldKey: 1..49}` (1 = largest), and `label: {x, y, angle, size}` (null
-for a state without hexes, i.e. DC). `label` is an optional suggested anchor for the big state name: `angle` in degrees
-clockwise, `size` a suggested font height in map km, clamped to 14..110 km. The 14 km minimum can exceed very small
-states (RI, DE), so the frontend should still clamp or hide those labels. The frontend may compute its own.
+A list of the 38 provinces in the same order as world.json `states`, each with the same economic fields as a city
+(`population`, `employed`, `yields`, `jobs`, `unemployment`, `gdp`, `gdp_year`, `gdp_by_industry`, `growth`,
+`growth_years`) plus `fips` (2-digit BPS province code), `abbr`, `name`, `ranks: {yieldKey: 1..38}` (1 = largest), and
+`label: {x, y, angle, size}` (null for a province without hexes). Every figure is BPS's own province row (2-digit code),
+**never a sum of its kab/kota**; `null` where BPS publishes none. `label` is an optional suggested anchor for the big
+province name: `angle` in degrees clockwise, `size` a suggested font height in map km, clamped to 14..110 km. The
+frontend may compute its own.
 
-Also, per state:
+Also, per province:
 
 ```jsonc
-"land": {"forest": 0.312, "crop": 0.204, "pasture": 0.051, "grass": 0.12, "shrub": 0.08, "wetland": 0.06,
-         "developed": 0.044},   // or null (no hexes, i.e. DC)
-"energy": {"unit": "MW", "total": 30530,
-           "by_type": {"nuclear": 3937, "hydro": 0, "coal_plant": 0, "gas_plant": 5100, "geothermal": 0,
-                       "pumped_storage": 0, "wind": 0, "solar": 7250, "battery": 4200},
-           "sites": {"nuclear": 1, "hydro": 0, "...": 0},
-           "note": "Only the mapped sites in resources.json ... not the state's total capacity."}
+"land": {"forest": 0.133, "crop": 0.569, "pasture": 0.0, "grass": 0.223, "shrub": 0.0, "wetland": 0.023,
+         "developed": 0.052},   // or null
+"energy": {"unit": "MW", "total": 30530, "by_type": {"...": 0}, "sites": {"...": 0}, "note": "..."}  // optional
 ```
 
-* **`land`**: land-cover shares as **0..1 fractions**: the mean of world.json `pct` over the state's cells
-  (`owner == index`) that have land-cover samples (`cover > 0`). Keys are world.json `pct` keys. `null` for a state
-  without such cells (DC).
-* **`energy`**: MW summed from resources.json items whose `cell` is in the state, for every resource type with unit
-  `MW` (all such types appear; `0` means no mapped site, a real zero for the map, not for the state). **It only counts
-  the mapped sites above each type's threshold** (e.g. gas plants ≥ 1,500 MW, wind ≥ 500 MW per hex; see the types'
-  `description`), so it is **not** the state's total generating capacity; `note` says so in plain words for the UI.
-  Items count in their resources.json `state`; a site EIA files once per state (Hoover Dam, AZ + NV) is one item
-  and counts in the state of its larger part. `sites` = number of mapped sites per type.
-  `energy` is `null` if resources.json was not built.
+* **`land`**: land-cover shares as **0..1 fractions**: the mean of world.json `pct` over the province's cells
+  (`owner == index`) that have land-cover samples (`cover > 0`). `null` for a province without such cells.
+* **`energy`**: MW summed from resources.json items whose `state` is the province, for every resource type with unit
+  `MW` (`0` = no mapped site). **It only counts the mapped sites above each type's threshold**, so it is **not** the
+  province's total generating capacity; `note` says so. The key is **absent** while resources.json is not built (or
+  holds no Indonesian sites).
 
 ## nation.json
 
 ```jsonc
 {
-  "vintage": "ACS 2025 1-year", "year": 2025,
-  "gdp_vintage": "BEA CAGDP2, 2024",
-  "nation": { /* same economic shape as a city */ },
-  "yields": [{"key": "food", "icon": "y-food", "emoji": "🌾", "label": "Food", "color": "#7fbf3f",
-              "unit": "workers|usd", "description": "..."}],
-  "industries": {"agriculture": "Agriculture, forestry, fishing & hunting"}
+  "vintage": "BPS WebAPI, retrieved 2026-11-30", "year": 2025,     // year = the PDRB year (gdp_year, growth end)
+  "years": {"gdp": 2025, "population": 2026, "unemployment": 2025, "jobs": 2025},  // year used per field, all rows
+  "gdp_vintage": "BPS, Tinjauan Regional ...",
+  "nation": { /* same economic shape as a city, from BPS national rows ("00"); null where none is published
+                 (PDRB, yields, jobs, growth): never a sum of provinces */ },
+  "yields": [{"key": "food", "icon": "y-food", "emoji": "🌾", "label": "Pangan", "color": "#7fbf3f",
+              "unit": "idr", "letters": ["A"], "industries": ["pertanian"], "description": "..."}],
+  "industries": {"pertanian": "Pertanian", "industri": "Industri Pengolahan", "jasa": "Jasa"},   // `jobs` keys
+  "gdp_industries": {"pertanian": "Pertanian, Kehutanan, dan Perikanan", "...": "..."},          // `gdp_by_industry` keys
+  "gdp_letters": {"pertanian": "A", "...": "...", "jasa_perusahaan": "MN", "jasa_lainnya": "RSTU"}  // BPS field letters
 }
 ```
+
+`unit: "idr"` = rupiah per year. Each yield's `description` names its PDRB field letters.
 
 ## lenses.json
 
