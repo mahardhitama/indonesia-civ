@@ -31,7 +31,7 @@ export function openCityPanel(city, ctx) {
     stripe: col,
     title: city.name,
     titleHtml: `${isCapital(city) ? `<span class="cap" title="Ibu kota negara">★</span> ` : ""}${esc(city.name)}`,
-    sub: `${esc(city.full || "")}${states ? `<div class="chips">${states}</div>` : ""}`,
+    sub: `${esc(city.full || "")}${city.province_capital ? " · Ibu kota provinsi" : ""}${states ? `<div class="chips">${states}</div>` : ""}`,
     headExtra: popLine(city, growthSpan(city)),
     sections: [
       { title: "Hasil · porsi PDRB", html: `<div class="yield-grid">${yieldGrid(nation, city.yields)}</div>` },

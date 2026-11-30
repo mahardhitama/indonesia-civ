@@ -16,6 +16,12 @@
 // (plus the selected and hovered ones) get the yield tier. Plates keep a margin from each other, so they never sit
 // edge to edge. state.bannerFocus fades every other banner (see drawBanners).
 //
+// National view (compact layout): the 38 province capitals (cities.json province_capital) go first, whatever their
+// size, on a mini plate (state-coloured cap with a star, silver; gold for the national capital, then the name; no
+// population or specialty). A blocked capital slides sideways, hangs below its city (pointer up) or stacks further
+// out on a long pointer; if one still finds no room, placement is retried with it first. The other cities get what
+// is left of the count budget.
+//
 // Each banner is painted once into an offscreen sprite (per city, layout, selection and device scale) and then
 // blitted, so panning costs one drawImage per banner.
 import { css, luminance, shade } from "../color.js";
@@ -35,7 +41,7 @@ const LAYOUTS = {
   },
   compact: {
     name: "compact", h: 18, bigPx: 11, big: `600 11px ${SERIF}`, small: `600 8.4px ${SERIF}`, pop: `700 9.5px ${SANS}`,
-    capMin: 27, spec: 14, star: 8.5, chev: 6, yieldH: 15, yieldIcon: 11, yieldFont: `600 9px ${SANS}`, yieldGap: 11,
+    capMin: 27, miniCap: 19, spec: 14, star: 8.5, chev: 6, yieldH: 15, yieldIcon: 11, yieldFont: `600 9px ${SANS}`, yieldGap: 11,
   },
 };
 const POINTER = 4; // height of the little pointer under the banner
@@ -51,6 +57,13 @@ const TIER_AREA = 250000; // ...and one per this many square px of screen, so a 
 const GAP_X = 5, GAP_Y = 4; // collision margin on each side, so placed plates stay 10px / 8px apart
 const EDGE = 8; // plates of on-screen cities stay this far inside the screen edges
 const LIFT_MIN_R = 45, LIFT_STEPS = 4; // from this hex radius (px), a blocked plate may stack up to this many rows higher
+// sideways slides tried for a blocked province capital, × the most that keeps the pointer under the plate (half its
+// width less 10px)
+const CAP_SHIFTS = [0, -0.35, 0.35, -0.7, 0.7, -1, 1];
+const CAP_GAP_X = 3, CAP_GAP_Y = 2, CAP_LIFT_STEPS = 6; // national-view capitals pack tighter and stack higher
+const CAP_RETRIES = 6, CAP_RETRY_MAX_FAILED = 3; // re-placements tried when up to 3 capitals found no room
+const DOT = 4, STUB = 14; // national view: the strip (px) kept free through each capital's city point
+const BELOW_GAP = 4; // a plate hung below its city starts this far under it (plus the pointer)
 const COMPACT_MAX = 25; // national view: at most this many plates, however big the screen
 const FOCUS_FADE = 0.35; // alpha of the other banners while state.bannerFocus is set
 
@@ -141,14 +154,18 @@ function measure(ctx, city, yields, nation, L) {
     r.w = ctx.measureText(r.t).width;
     nameW += r.w;
   }
-  const capital = isCapital(city);
-  if (capital) nameW += L.star + 3;
+  // "national" (gold star) | "province" (silver star) | null
+  const capital = isCapital(city) ? "national" : city.province_capital ? "province" : null;
+  // National view: a capital gets the mini plate, its star in the cap instead of the population (narrower, so all 38
+  // province capitals fit, Java's six included).
+  const mini = L.name === "compact" && capital != null;
+  if (capital && !mini) nameW += L.star + 3;
   ctx.font = L.pop;
   const pop = popShort(city.population);
   const popW = ctx.measureText(pop).width;
   const growth = growthOf(city);
   const chevW = growth == null ? 0 : L.chev + 3;
-  const capW = Math.ceil(Math.max(L.capMin, popW + chevW + 14));
+  const capW = mini ? L.miniCap : Math.ceil(Math.max(L.capMin, popW + chevW + 14));
   ctx.font = L.yieldFont;
   const parts = (yields || []).map((yd) => {
     const t = compact(city.yields?.[yd.key]);
@@ -158,12 +175,12 @@ function measure(ctx, city, yields, nation, L) {
   const growthTxt = growth == null ? "" : `${growth >= 0 ? "+" : "−"}${Math.abs(growth * 100).toFixed(1)}%`;
   const growthW = growthTxt ? ctx.measureText(growthTxt).width : 0;
   ctx.restore();
-  const spec = specialty(city, nation);
+  const spec = mini ? null : specialty(city, nation);
   const specW = spec ? L.spec + 3 : 0;
-  const plateW = capW + 8 + nameW + 8 + specW;
+  const plateW = capW + (mini ? 6 + nameW + 7 : 8 + nameW + 8 + specW);
   const tierW = parts.length ? Math.ceil(yieldsW + 18) : 0;
   m = {
-    runs, nameW, capital, pop, popW, chevW, capW, parts, yieldsW, tierW, spec, specW, plateW,
+    runs, nameW, capital, mini, pop, popW, chevW, capW, parts, yieldsW, tierW, spec, specW, plateW,
     growth, growthTxt, growthW, nation, yields, cityRef: city.name + city.population,
   };
   metrics.set(key, m);
@@ -225,6 +242,23 @@ function star(ctx, cx, cy, r) {
     ctx[i ? "lineTo" : "moveTo"](cx + Math.cos(a) * rr, cy + Math.sin(a) * rr);
   }
   ctx.closePath();
+}
+
+const STAR_METAL = { national: ["#fff3b8", "#e6b23c", "#a8761c"], province: ["#ffffff", "#d9dee6", "#8c95a3"] };
+
+/** The capital star with a drop shadow: gold for the national capital, silver for a province capital. */
+function capitalStar(ctx, cx, cy, r, kind) {
+  star(ctx, cx, cy + 0.8, r);
+  ctx.fillStyle = "rgba(0,0,0,0.7)";
+  ctx.fill();
+  star(ctx, cx, cy, r);
+  ctx.fillStyle = vGrad(ctx, cy - r, cy + r, STAR_METAL[kind]);
+  ctx.fill();
+  if (kind === "province") {
+    ctx.lineWidth = 0.6;
+    ctx.strokeStyle = "rgba(20,24,30,0.65)";
+    ctx.stroke();
+  }
 }
 
 /**
@@ -322,7 +356,7 @@ function paintTab(ctx, ox, oy, W, badge) {
 /**
  * Paint one banner with its upper-left plate corner at (ox, oy). W = plate width, H = total height (both tiers).
  */
-function paintBanner(ctx, ox, oy, W, m, L, col, { selected, showYields, ptr = null, badge = null, lift = 0 }) {
+function paintBanner(ctx, ox, oy, W, m, L, col, { selected, showYields, ptr = null, badge = null, lift = 0, below = false }) {
   const NH = L.h;
   if (badge) paintTab(ctx, ox, oy, W, badge); // first: the plate covers its foot
   const metal = selected ? GOLD : BRONZE;
@@ -356,12 +390,14 @@ function paintBanner(ctx, ox, oy, W, m, L, col, { selected, showYields, ptr = nu
 
   // pointer down to the city
   const pcx = ox + (ptr == null ? W / 2 : ptr);
+  // a plate placed below its city (see drawBanners) points up from its top edge instead
+  const pBase = below ? oy + 1 : bottom - 1, tip = below ? oy - POINTER - lift : bottom + POINTER + lift;
   ctx.beginPath();
-  ctx.moveTo(pcx - 4.5, bottom - 1);
-  ctx.lineTo(pcx + 4.5, bottom - 1);
-  ctx.lineTo(pcx, bottom + POINTER + lift); // a lifted plate (see drawBanners) keeps a long thin pointer to its city
+  ctx.moveTo(pcx - 4.5, pBase);
+  ctx.lineTo(pcx + 4.5, pBase);
+  ctx.lineTo(pcx, tip); // a lifted plate (see drawBanners) keeps a long thin pointer to its city
   ctx.closePath();
-  ctx.fillStyle = vGrad(ctx, bottom - 1, bottom + POINTER + lift, [metal[1], metal[2]]);
+  ctx.fillStyle = vGrad(ctx, pBase, tip, [metal[1], metal[2]]);
   ctx.fill();
   ctx.lineWidth = 0.8;
   ctx.strokeStyle = INK;
@@ -458,22 +494,17 @@ function paintBanner(ctx, ox, oy, W, m, L, col, { selected, showYields, ptr = nu
   const darkText = luminance(col) > 0.36;
   const capMid = ox + (m.capW - chev * 0.5) / 2 + 0.5;
   const px0 = Math.round(capMid - (m.popW + m.chevW) / 2);
-  liftedText(ctx, m.pop, px0, oy + NH / 2 + 0.5, darkText ? "#17110a" : "#fffaf0", darkText);
-  if (m.growth != null) growthMark(ctx, px0 + m.popW + 3 + L.chev / 2, oy + NH / 2, L.chev, m.growth);
+  if (m.mini) capitalStar(ctx, capMid, oy + NH / 2 - 0.3, L.star * 0.62, m.capital);
+  else liftedText(ctx, m.pop, px0, oy + NH / 2 + 0.5, darkText ? "#17110a" : "#fffaf0", darkText);
+  if (m.growth != null && !m.mini) growthMark(ctx, px0 + m.popW + 3 + L.chev / 2, oy + NH / 2, L.chev, m.growth);
 
   // name in small caps, centred between the cap and the specialty medallion
   const nx0 = cx1 + 6, nx1 = ox + W - 4 - m.specW;
   let tx = (nx0 + nx1) / 2 - m.nameW / 2;
   const ty = oy + NH / 2 + 0.5;
   ctx.textAlign = "left";
-  if (m.capital) {
-    const sr = L.star / 2, scx = tx + sr, scy = ty - 0.5;
-    star(ctx, scx, scy + 0.8, sr);
-    ctx.fillStyle = "rgba(0,0,0,0.7)";
-    ctx.fill();
-    star(ctx, scx, scy, sr);
-    ctx.fillStyle = vGrad(ctx, scy - sr, scy + sr, ["#fff3b8", "#e6b23c", "#a8761c"]);
-    ctx.fill();
+  if (m.capital && !m.mini) {
+    capitalStar(ctx, tx + L.star / 2, ty - 0.5, L.star / 2, m.capital);
     tx += L.star + 3;
   }
   // small caps share one baseline: put it half a cap height (~0.7 em) below the optical centre
@@ -526,7 +557,7 @@ function bannerSprite(key, m, L, col, W, H, scale, flags) {
   const c = canvas && canvas.getContext("2d");
   if (!c) return null;
   c.scale(scale, scale);
-  paintBanner(c, PAD, PAD + top, W, m, L, col, flags);
+  paintBanner(c, PAD, PAD + top + (flags.below ? POINTER + flags.lift : 0), W, m, L, col, flags);
   sp = { m, canvas, cssW, cssH };
   sprites.set(key, sp);
   if (sprites.size > SPRITE_MAX) sprites.delete(sprites.keys().next().value);
@@ -556,6 +587,23 @@ function badgeFor(badges, city) {
     badgeRGB.set(b.color, rgb);
   }
   return { label: b.label, color: b.color, rgb };
+}
+
+const capSplit = new WeakMap(); // state.cities → [province capitals, the others] (each by population)
+/** The cities with the province capitals first, the most crowded on screen first (they have the fewest free spots,
+ *  so they choose before their roomier neighbours take them; the national capital before all), then the others by
+ *  population. */
+function capitalsFirst(cities, cam, grid) {
+  let split = capSplit.get(cities);
+  if (!split) {
+    split = [cities.filter((c) => c.province_capital === true), cities.filter((c) => c.province_capital !== true)];
+    capSplit.set(cities, split);
+  }
+  const pts = split[0].map((c) => cam.toScreen(grid.cx(c.cell), grid.cy(c.cell)));
+  const crowd = pts.map(([x, y]) => pts.filter(([u, v]) => Math.abs(u - x) < 120 && Math.abs(v - y) < 40).length);
+  const nat = split[0].map((c) => isCapital(c)); // the national capital always goes first
+  const caps = split[0].map((c, i) => i).sort((a, b) => nat[b] - nat[a] || crowd[b] - crowd[a] || a - b).map((i) => split[0][i]);
+  return [...caps, ...split[1]];
 }
 
 /** Population floor for a hex radius in screen px: national view shows the big metros, close zoom everything. */
@@ -588,100 +636,158 @@ export function drawBanners(ctx, cam, w, state, yields, nation = state.nation) {
   const tierMax = Math.max(3, Math.min(TIER_MAX, Math.round((cam.w * cam.h) / TIER_AREA)));
   const t = typeof ctx.getTransform === "function" ? ctx.getTransform() : null;
   const scale = t ? Math.max(0.5, Math.round(Math.hypot(t.a, t.b) * 4) / 4) : 1;
-  const placed = [];
-  const hits = [];
+  let placed, hits, draws, failed, shown, tiers;
   const sel = state.selectedCity || null;
   const hov = state.hoverCell >= 0 ? w.cityByCell?.get(state.hoverCell) ?? null : null;
   const focus = state.bannerFocus || null;
-  const cities = state.cities;
+  // National view: every province capital first (exempt from the population floor and the count budget), then the
+  // biggest other cities in the room left.
+  const capFirst = L === LAYOUTS.compact;
+  let cities = capFirst ? capitalsFirst(state.cities, cam, grid) : state.cities;
   // Horizontal room for plates: the screen, or state.bannerBounds {x0, x1} (css px) beside an open dock.
   const bx0 = state.bannerBounds?.x0 ?? 0, bx1 = state.bannerBounds?.x1 ?? cam.w;
   const badges = state.cityBadges || null; // Map id → {label, color}: the city-type tab on tiered banners
-  const blocked = (r) => placed.some((p) => r.x < p.x + p.w && p.x < r.x + r.w && r.y < p.y + p.h && p.y < r.y + r.h);
-  let shown = 0, tiers = 0;
-
-  for (let k = sel ? -1 : 0; k < cities.length; k++) {
-    const pinned = k < 0; // the selected city goes first, whatever its size
-    const city = pinned ? sel : cities[k];
-    if (!pinned) {
-      if (city === sel) continue; // already placed
-      if (city.population < minPop || shown >= budget) break; // cities are sorted by population
-    }
-    if (city.cell == null) continue;
-    const [sx, sy] = cam.toScreen(grid.cx(city.cell), grid.cy(city.cell));
-    if (sx < -200 || sy < -80 || sx > cam.w + 200 || sy > cam.h + 100) continue;
-
-    const focused = focus == null || inFocus(focus, city, sel);
-    const m = measure(ctx, city, yields, nation, L);
-    // the yield tier: the selected and hovered cities, then the biggest few in view (or the focus cities)
-    const tierOk = pinned || city === hov || (focus != null ? focused : tiers < tierMax);
-    let tiered = showYields && m.parts.length > 0 && tierOk;
-    const badge0 = badges && showYields ? badgeFor(badges, city) : null;
-    let width, height, x, y, rect, ptr, tab, lift = 0;
-    const layout = () => {
-      width = Math.ceil(tiered ? Math.max(m.plateW, m.tierW + 12) : m.plateW);
-      height = L.h + (tiered ? L.yieldH - 2 : 0);
-      x = Math.round(sx - width / 2);
-      // A city near the screen edge keeps its whole plate on screen; the pointer still aims at the city.
-      ptr = null;
-      if (sx >= bx0 - 24 && sx <= bx1 + 24 && bx1 - bx0 > width + 16) {
-        const cx = Math.max(bx0 + EDGE, Math.min(bx1 - EDGE - width, x));
-        if (cx !== x) {
-          x = cx;
-          ptr = Math.round(Math.max(9, Math.min(width - 9, sx - x))); // at the plate's end when the city is just off screen
-        }
+  // the city being placed: its own reserved spot (see dots) does not block it, and none blocks the selected city
+  let current = null, pinnedNow = false;
+  const blocked = (r) => placed.some((p) => (!p.own || (p.own !== current && !pinnedNow))
+    && r.x < p.x + p.w && p.x < r.x + r.w && r.y < p.y + p.h && p.y < r.y + r.h);
+  // Placement is greedy, so a capital boxed in by its neighbours' plates may find no room: then place again with the
+  // capitals that failed first (at most CAP_RETRIES times, and only when few failed) and keep the attempt that showed
+  // the most of them. Painting waits for the chosen attempt.
+  // No other plate may cover a capital's spot or the start of its pointer up or down, or that capital could never
+  // point at its city.
+  const dots = capFirst ? cities.filter((c) => c.province_capital === true && c.cell != null).map((c) => {
+    const [x, y] = cam.toScreen(grid.cx(c.cell), grid.cy(c.cell));
+    return { x: x - DOT / 2, y: y - STUB, w: DOT, h: 2 * STUB, own: c };
+  }) : [];
+  let best = null;
+  for (let attempt = 0; ; attempt++) {
+    placed = [...dots], hits = [], draws = [], failed = [], shown = 0, tiers = 0;
+    for (let k = sel ? -1 : 0; k < cities.length; k++) {
+      const pinned = k < 0; // the selected city goes first, whatever its size
+      const city = pinned ? sel : cities[k];
+      const priority = capFirst && city.province_capital === true;
+      current = city;
+      pinnedNow = pinned;
+      if (!pinned) {
+        if (city === sel) continue; // already placed
+        if (!priority && (city.population < minPop || shown >= budget)) break; // the rest is sorted by population
       }
-      // Full city tiles (towers, the capitol dome) stand taller than a dot: lift the plate clear of them.
-      y = Math.round(sy - Math.max(10, Rpx * (cityIsDot(city, Rpx) ? 0.55 : 0.75)) - height - lift);
-      tab = tiered && badge0 ? TAB_H : 0;
-      rect = { x: x - GAP_X, y: y - GAP_Y - tab, w: width + 2 * GAP_X, h: height + POINTER + 2 * GAP_Y + tab };
-    };
-    layout();
-    if (blocked(rect) && tiered) {
-      tiered = false; // no room for the yield row: try the one-line plate
+      if (city.cell == null) continue;
+      const [sx, sy] = cam.toScreen(grid.cx(city.cell), grid.cy(city.cell));
+      if (sx < -200 || sy < -80 || sx > cam.w + 200 || sy > cam.h + 100) continue;
+
+      const focused = focus == null || inFocus(focus, city, sel);
+      const m = measure(ctx, city, yields, nation, L);
+      // the yield tier: the selected and hovered cities, then the biggest few in view (or the focus cities)
+      const tierOk = pinned || city === hov || (focus != null ? focused : tiers < tierMax);
+      let tiered = showYields && m.parts.length > 0 && tierOk;
+      const badge0 = badges && showYields ? badgeFor(badges, city) : null;
+      let width, height, x, y, rect, ptr, tab, lift = 0, shift = 0, below = false;
+      const gx = priority ? CAP_GAP_X : GAP_X, gy = priority ? CAP_GAP_Y : GAP_Y;
+      const layout = () => {
+        width = Math.ceil(tiered ? Math.max(m.plateW, m.tierW + 12) : m.plateW);
+        height = L.h + (tiered ? L.yieldH - 2 : 0);
+        const x0 = Math.round(sx - width / 2);
+        x = x0 + Math.round(shift * (width / 2 - 10));
+        // A city near the screen edge keeps its whole plate on screen; the pointer still aims at the city.
+        if (sx >= bx0 - 24 && sx <= bx1 + 24 && bx1 - bx0 > width + 16) {
+          x = Math.max(bx0 + EDGE, Math.min(bx1 - EDGE - width, x));
+        }
+        // at the plate's end when the city is just off screen
+        ptr = x === x0 ? null : Math.round(Math.max(9, Math.min(width - 9, sx - x)));
+        // Full city tiles (towers, the capitol dome) stand taller than a dot: lift the plate clear of them.
+        y = Math.round(sy - Math.max(10, Rpx * (cityIsDot(city, Rpx) ? 0.55 : 0.75)) - height - lift);
+        tab = tiered && badge0 ? TAB_H : 0;
+        rect = { x: x - gx, y: y - gy - tab, w: width + 2 * gx, h: height + POINTER + 2 * gy + tab };
+        if (below) { // only national-view capitals (one-line plate, no tab): the plate hangs under the city
+          y = Math.round(sy + BELOW_GAP + POINTER + lift);
+          rect = { x: x - gx, y: y - POINTER - gy, w: width + 2 * gx, h: height + POINTER + 2 * gy };
+        }
+      };
+      // a lifted plate's long pointer, from the plate to the city
+      const stem = () => (below ? { x: sx - 2, y: sy, w: 4, h: y - POINTER - sy }
+        : { x: sx - 2, y: y + height, w: 4, h: lift + POINTER });
       layout();
-    }
-    // Close in, hexes are far apart but plates are wider than a hex: stack a blocked one-line plate above its
-    // neighbours, its pointer stretched down to the city (the Jakarta and Surabaya clusters need this).
-    if (blocked(rect) && Rpx >= LIFT_MIN_R) {
-      for (let k = 1; k <= LIFT_STEPS && blocked(rect); k++) {
-        lift = k * (L.h + 2 * GAP_Y + 2);
+      if (blocked(rect) && tiered) {
+        tiered = false; // no room for the yield row: try the one-line plate
         layout();
       }
-      if (blocked(rect)) lift = 0;
-    }
-    if (blocked(rect)) continue;
-    placed.push(rect);
-    const onScreen = x + width > 0 && x < cam.w && y + height > 0 && y < cam.h;
-    if (!pinned && onScreen) {
-      shown++;
-      if (tiered && city !== hov) tiers++;
-    }
-
-    const col = w.stateColor[w.raw.owner[city.cell]] || [190, 190, 190];
-    const selected = sel === city;
-    const dimmed = !selected && w.dim && w.dim[city.cell];
-    const alpha = Math.min(focused || city === hov ? 1 : FOCUS_FADE, dimmed ? 0.5 : 1);
-    const badge = tab ? badge0 : null;
-    const flags = { selected, showYields: tiered, ptr, badge, lift };
-    const key = `${city.id}|${L.name}|${tiered ? 1 : 0}|${selected ? 1 : 0}|${scale}|${col.join(",")}|${width}|${ptr ?? ""}|${lift}|${badge ? `${badge.label}|${badge.color}` : ""}`;
-    const sp = bannerSprite(key, m, L, col, width, height, scale, flags);
-    if (alpha < 1) ctx.globalAlpha = alpha;
-    if (sp) {
-      let dx = x - PAD, dy = y - PAD - tab;
-      if (t && t.b === 0 && t.c === 0 && t.a > 0 && t.d > 0) {
-        dx = (Math.round(t.a * dx + t.e) - t.e) / t.a;
-        dy = (Math.round(t.d * dy + t.f) - t.f) / t.d;
+      // Close in, hexes are far apart but plates are wider than a hex: stack a blocked one-line plate above its
+      // neighbours, its pointer stretched down to the city (the Jakarta and Surabaya clusters need this).
+      if (blocked(rect) && Rpx >= LIFT_MIN_R && !priority) {
+        for (let k = 1; k <= LIFT_STEPS && blocked(rect); k++) {
+          lift = k * (L.h + 2 * GAP_Y + 2);
+          layout();
+        }
+        if (blocked(rect)) lift = 0;
       }
-      ctx.drawImage(sp.canvas, dx, dy, sp.cssW, sp.cssH);
-    } else {
-      ctx.save();
-      paintBanner(ctx, x, y, width, m, L, col, flags);
-      ctx.restore();
-    }
-    ctx.globalAlpha = 1;
+      // At the national view a blocked province capital also slides sideways (its pointer stays on the city), hangs
+      // below the city, and stacks further out: Serang, Jakarta, Bandung and Yogyakarta sit within a plate of each other.
+      if (blocked(rect) && priority) {
+        let ok = false;
+        search: for (let k = 0; k <= CAP_LIFT_STEPS; k++) {
+          for (const b of [false, true]) {
+            for (const sh of CAP_SHIFTS) {
+              lift = k * (L.h + POINTER + 2 * gy); // one plate row: stacked plates sit edge to edge (+ gaps)
+              shift = sh;
+              below = b;
+              layout();
+              ok = !blocked(rect) && !(lift && blocked(stem()));
+              if (ok) break search;
+            }
+          }
+        }
+        if (!ok) {
+          failed.push(city);
+          continue;
+        }
+      }
+      if (blocked(rect)) continue;
+      placed.push(rect);
+      // keep later plates off a lifted plate's long pointer
+      if (lift) placed.push(stem());
+      const onScreen = x + width > 0 && x < cam.w && y + height > 0 && y < cam.h;
+      if (!pinned && onScreen) { // capitals count too: the other cities get what is left of the budget
+        shown++;
+        if (tiered && city !== hov) tiers++;
+      }
 
-    hits.push({ x, y: y - tab, w: width, h: height + tab, city, specialty: m.spec?.key ?? null });
+      draws.push(() => {
+        const col = w.stateColor[w.raw.owner[city.cell]] || [190, 190, 190];
+        const selected = sel === city;
+        const dimmed = !selected && w.dim && w.dim[city.cell];
+        const alpha = Math.min(focused || city === hov ? 1 : FOCUS_FADE, dimmed ? 0.5 : 1);
+        const badge = tab ? badge0 : null;
+        const flags = { selected, showYields: tiered, ptr, badge, lift, below };
+        const key = `${city.id}|${L.name}|${tiered ? 1 : 0}|${selected ? 1 : 0}|${scale}|${col.join(",")}|${width}|${ptr ?? ""}|${lift}|${below ? 1 : 0}|${badge ? `${badge.label}|${badge.color}` : ""}`;
+        const sp = bannerSprite(key, m, L, col, width, height, scale, flags);
+        if (alpha < 1) ctx.globalAlpha = alpha;
+        if (sp) {
+          let dx = x - PAD, dy = y - PAD - tab - (below ? POINTER + lift : 0);
+          if (t && t.b === 0 && t.c === 0 && t.a > 0 && t.d > 0) {
+            dx = (Math.round(t.a * dx + t.e) - t.e) / t.a;
+            dy = (Math.round(t.d * dy + t.f) - t.f) / t.d;
+          }
+          ctx.drawImage(sp.canvas, dx, dy, sp.cssW, sp.cssH);
+        } else {
+          ctx.save();
+          paintBanner(ctx, x, y, width, m, L, col, flags);
+          ctx.restore();
+        }
+        ctx.globalAlpha = 1;
+      });
+
+      hits.push({ x, y: y - tab, w: width, h: height + tab, city, specialty: m.spec?.key ?? null });
+    }
+    if (!best || failed.length < best.failed.length) best = { hits, draws, failed };
+    // retry only for a few failures (a crowded desktop Java); on a phone most capitals fail and retrying cannot help
+    if (!best.failed.length || failed.length > CAP_RETRY_MAX_FAILED || attempt >= CAP_RETRIES) break;
+    const again = new Set(failed);
+    const head = cities.filter((c) => isCapital(c)); // the national capital stays first
+    cities = [...head, ...failed.filter((c) => !isCapital(c)), ...cities.filter((c) => !again.has(c) && !isCapital(c))];
   }
+  ({ hits, draws } = best);
+  for (const draw of draws) draw();
   return hits;
 }
