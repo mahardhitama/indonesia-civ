@@ -10,10 +10,12 @@ so the other builders can drop their data onto the same hexes.
 
 from __future__ import annotations
 
+import json
 import math
 from collections import Counter
+from pathlib import Path
 
-from ..core.geo import MapProjection, Shape, ShapeIndex
+from ..core.geo import MapProjection, Shape, ShapeIndex, ring_contains
 from ..core.hexgrid import SQRT3, HexGrid
 from ..core.store import load_interim, save_interim, write_web
 from ..sources.etopo import LAT as ETOPO_LAT, LON as ETOPO_LON
@@ -57,9 +59,11 @@ WATER_TABLE = [
 WATER_NOTE = (
     "geoBoundaries kab/kota outlines and Natural Earth country and lake outlines don't meet exactly. A sea hex whose "
     "ETOPO1 mean is above sea level (and under half of its samples below it) becomes land when at least 4 of its 6 neighbours are land, or when it touches both "
-    "Indonesian and foreign land; it takes the neighbours' majority owner. Narrow straits and bays stay water when the hex centre is sea and its "
+    "Indonesian and foreign land, but never when its land neighbours are on two different islands (a strait); it takes the neighbours' majority owner. Narrow straits and bays stay water when the hex centre is sea and its "
     "ETOPO1 mean is at or below sea level or at least half of its ETOPO1 samples are. A sea hex's "
-    "elevation is the mean of its ETOPO1 samples below sea level (its water depth)."
+    "elevation is the mean of its ETOPO1 samples below sea level (its water depth). Islands: kab/kota outline rings "
+    "that share a vertex or lie inside one another form one island; a land hex takes the island of most of its "
+    "samples, and where two land hexes of different islands meet the map draws a strait channel along their edge."
 )
 
 FLAT, HILLS, MOUNTAINS, PEAKS = range(4)
@@ -301,6 +305,100 @@ def majority(values: list, centre) -> object:
     return centre if centre in tied else tied[0]
 
 
+# Straits the map must show as water between islands (pipeline check): each side is kab/kota code prefixes, or a
+# (lon, lat) point whose hex is taken. The two sides' hexes must share no island id.
+STRAITS = [
+    ("Selat Bali (Bali / Jawa Timur)", ("51",), ("3510", "3511", "3512", "3513")),
+    ("Selat Madura (Madura / Jawa)", ("3526", "3527", "3528", "3529"), ("3578", "3515", "3514", "3513")),
+    ("Selat Lombok (Lombok / Bali)", ("5201", "5202", "5203", "5208", "5271"), ("51",)),
+    ("Selat Sunda (Sumatera / Jawa)", ("18",), ("36",)),
+    ("Selat Bangka (Bangka / Sumatera Selatan)", ("1901", "1903", "1904", "1905", "1971"), ("16",)),
+    ("Selat Muli (Pulau Dolok / Merauke daratan)", (138.4, -7.9), (140.0, -8.0)),
+]
+
+
+def strait_problems(w: dict, straits=STRAITS) -> list[str]:
+    """For each strait, a message if the two sides share an island or a side has no Indonesian land hex."""
+    grid = HexGrid(**w["grid"])
+    proj = MapProjection.from_dict(w["projection"])
+    codes = [c["geoid"] for c in w["counties"]]
+    island, county = w["island"], w["county"]
+
+    def side(spec):
+        if isinstance(spec[0], (int, float)):
+            cells = [grid.cell_at(*proj(*spec))]
+        else:
+            cells = [i for i, k in enumerate(county) if k >= 0 and codes[k].startswith(spec)]
+        return {island[i] for i in cells if i >= 0 and island[i] >= 0}
+
+    out = []
+    for name, a, b in straits:
+        ia, ib = side(a), side(b)
+        if not ia or not ib:
+            out.append(f"{name}: a side has no Indonesian land hex")
+        elif ia & ib:
+            out.append(f"{name}: both sides on island {sorted(ia & ib)}")
+    return out
+
+
+def check(web_dir: Path) -> list[tuple[str, str]]:
+    path = Path(web_dir) / "world.json"
+    if not path.exists():
+        return [("NOTE", "world.json missing, island checks skipped")]
+    w = json.loads(path.read_text())
+    isl = w.get("island")
+    n = len(w.get("owner") or [])
+    if isl is None:
+        return [("NOTE", "world.json has no island array, strait checks skipped")]
+    if not isinstance(isl, list) or len(isl) != n:
+        return [("FAIL", f"world.json island: expected a list of {n} ints")]
+    bad = sum(1 for o, k in zip(w["owner"], isl) if not isinstance(k, int) or (k >= 0) != (o >= 0))
+    if bad:
+        return [("FAIL", f"world.json island: {bad} cells where island >= 0 does not match Indonesian land (owner >= 0)")]
+    probs = strait_problems(w)
+    out = [("FAIL", p) for p in probs]
+    if not probs:
+        out.append(("PASS", f"{len(set(isl)) - (-1 in isl)} islands; straits separate: " + ", ".join(s[0].split(" (")[0] for s in STRAITS)))
+    return out
+
+
+def ring_islands(rings: list) -> list[int]:
+    """Island id per kab/kota outline ring: rings that share a vertex (neighbouring kab/kota on one coast) or lie
+    inside one another (a polygon's holes, which enclaved kota fill) are one island. Ids in order of first ring."""
+    parent = list(range(len(rings)))
+
+    def find(a):
+        while parent[a] != a:
+            parent[a] = parent[parent[a]]
+            a = parent[a]
+        return a
+
+    def union(a, b):
+        parent[find(a)] = find(b)
+
+    first: dict = {}
+    for k, ring in enumerate(rings):
+        for p in ring:
+            union(k, first.setdefault(tuple(p), k))
+    boxes = [(min(x for x, _ in r), min(y for _, y in r), max(x for x, _ in r), max(y for _, y in r)) for r in rings]
+    for k, ring in enumerate(rings):
+        x, y = ring[0]
+        for q, (x0, y0, x1, y1) in enumerate(boxes):
+            if q != k and x0 < x < x1 and y0 < y < y1 and find(q) != find(k) and ring_contains(rings[q], x, y):
+                union(k, q)
+    ids: dict = {}
+    return [ids.setdefault(find(k), len(ids)) for k in range(len(rings))]
+
+
+def fills_gap(land_owners: list, land_islands: list) -> bool:
+    """Sliver rule for an above-sea-level water hex, from its land neighbours' owners and islands: it becomes land
+    with at least 4 land neighbours or on an Indonesian/foreign border, but never when those neighbours belong to two
+    different Indonesian islands (that hex is a strait)."""
+    if len({k for k in land_islands if k >= 0}) > 1:
+        return False
+    return len(land_owners) >= 4 or (FOREIGN in land_owners and any(o >= 0 for o in land_owners))
+
+
 def build() -> None:
     bounds = load_interim("geoboundaries")["regencies"]
     regions = load_interim("bps_regions")
@@ -331,6 +429,17 @@ def build() -> None:
     county_idx = ShapeIndex([shape(c["rings"]) for c in counties], cell_km=60)
     foreign_idx = ShapeIndex([shape(c["rings"]) for c in ne["countries"]], cell_km=200)
     lake_idx = ShapeIndex([shape(l["rings"]) for l in ne["lakes"]])
+    # Islands: connected kab/kota outline rings (see ring_islands). Smallest ring first, so a point in an enclaved
+    # kota finds the kota rather than the hole around it.
+    all_rings = [r for c in counties for r in c["rings"]]
+    ring_island = ring_islands(all_rings)
+    ring_shapes = sorted(((shape([r]), ring_island[k]) for k, r in enumerate(all_rings) if len(r) >= 3),
+                         key=lambda t: (t[0].bbox[2] - t[0].bbox[0]) * (t[0].bbox[3] - t[0].bbox[1]))
+    ring_idx = ShapeIndex([sh for sh, _ in ring_shapes], cell_km=60)
+
+    def island_at(x, y):
+        k = ring_idx.locate(x, y)
+        return ring_shapes[k][1] if k >= 0 else -1
 
     # --- elevation statistics per hex (land samples and all samples) -----------------------------
     stats_all = [[0, 0.0, 0.0] for _ in range(grid.size)]
@@ -372,15 +481,17 @@ def build() -> None:
     ]
     owner = [WATER] * grid.size
     water = [OCEAN] * grid.size
+    island = [-1] * grid.size  # majority island of the hex's kab/kota samples (Indonesian land only, set below)
     for i in range(grid.size):
         cx, cy = grid.center(*grid.col_row(i))
-        kinds = []
+        kinds, votes = [], []
         for dx, dy in offsets:
             x, y = cx + dx, cy + dy
             if lake_idx.locate(x, y) >= 0:
                 kinds.append("lake")
             elif (c := county_idx.locate(x, y)) >= 0:
                 kinds.append(county_owner[c])
+                votes.append(island_at(x, y))
             elif foreign_idx.locate(x, y) >= 0:
                 kinds.append(FOREIGN)
             else:
@@ -395,6 +506,7 @@ def build() -> None:
             n_foreign = len(land) - len(ours)
             if len(ours) > n_foreign or (len(ours) == n_foreign and kinds[0] != FOREIGN):
                 owner[i] = majority(ours, kinds[0])
+                island[i] = majority(votes, votes[0])
             else:
                 owner[i] = FOREIGN
             water[i] = LAND
@@ -408,16 +520,16 @@ def build() -> None:
 
     # Sliver fix: geoBoundaries and Natural Earth outlines don't meet exactly, leaving water hexes on land along
     # the Borneo, Timor and New Guinea borders. A non-lake water hex whose ETOPO mean is above sea level becomes
-    # land if at least 4 of its neighbours are land, or if it touches both Indonesian and foreign land.
-    # It takes its land neighbours' majority owner.
+    # land if at least 4 of its neighbours are land, or if it touches both Indonesian and foreign land, unless
+    # its land neighbours are on two different islands (fills_gap). It takes its land neighbours' majority owner.
     slivers = []
     for i in range(grid.size):
         if water[i] != OCEAN:
             continue
         m, _ = mean_std(stats_all[i])
-        land_nb = [owner[j] for j in grid.neighbours(i) if water[j] == LAND]
-        border = FOREIGN in land_nb and any(o >= 0 for o in land_nb)
-        if m is not None and m > 0 and sea_share(i) < TIDAL_SEA_SHARE and (len(land_nb) >= 4 or border):
+        nb = [j for j in grid.neighbours(i) if water[j] == LAND]
+        land_nb = [owner[j] for j in nb]
+        if m is not None and m > 0 and sea_share(i) < TIDAL_SEA_SHARE and fills_gap(land_nb, [island[j] for j in nb]):
             slivers.append((i, Counter(land_nb).most_common(1)[0][0]))
     for i, o in slivers:
         owner[i], water[i] = o, LAND
@@ -481,11 +593,34 @@ def build() -> None:
             took["another kab/kota" + (" of another province" if owner[i] != county_owner[k] else "")] += 1
             owned[county[i]] -= 1
         owner[i], water[i], county[i] = county_owner[k], LAND, k
+        island[i] = island_at(px, py)
         cx, cy = grid.center(*grid.col_row(i))
         county_samples[i] = [k] + [county_idx.locate(cx + dx, cy + dy) for dx, dy in offsets[1:]]
         owned[k] += 1
         taken.add(i)
     print(f"    {len(taken)} kab/kota without a hex got a fallback hex, taken from: {dict(took)}")
+
+    # --- islands: every Indonesian land hex gets one; foreign land and water are -1 -----------------------------
+    # Hexes without a kab/kota sample (slivers) take their land neighbours' most common island, spreading inwards;
+    # one with none left is an island of its own. Ids are renumbered by hex count (0 = the largest island).
+    for i in range(grid.size):
+        if owner[i] < 0:
+            island[i] = -1
+    todo = [i for i in range(grid.size) if owner[i] >= 0 and island[i] < 0]
+    while todo:
+        found = [(i, Counter(island[j] for j in grid.neighbours(i) if owner[j] >= 0 and island[j] >= 0).most_common(1))
+                 for i in todo]
+        if not any(c for _, c in found):
+            island[todo[0]] = max(island) + 1
+        for i, c in found:
+            if c:
+                island[i] = c[0][0]
+        todo = [i for i in todo if island[i] < 0]
+    renum = {k: n for n, (k, _) in enumerate(Counter(k for k in island if k >= 0).most_common())}
+    island = [renum.get(k, -1) for k in island]
+    straits = sum(1 for i in range(grid.size) if island[i] >= 0
+                  for j in grid.neighbours(i) if j > i and island[j] >= 0 and island[j] != island[i])
+    print(f"    {len(renum)} islands; {straits} strait edges between land hexes of different islands")
 
     # --- elevation, water depth classes and relief -------------------------------------------------
     elev = [0] * grid.size
@@ -627,6 +762,7 @@ def build() -> None:
             "relief": relief,
             "cover": cover,
             "pct": pct,
+            "island": island,
             "tables": tables,
             "states": states_out,
             "counties": [{"geoid": c["code"], "name": names[c["code"]]} for c in counties],

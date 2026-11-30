@@ -889,3 +889,58 @@ export function strokeSegs(ctx, segs, style, width) {
   ctx.lineWidth = width;
   ctx.stroke();
 }
+
+/** Strait channels (w.straitLines: hex edges between land cells of two islands, see world.js) as a narrow sea
+ *  channel over the land, world transform: a sandy beach rim, the coastal-sea water, then a pale centre once hexes are
+ *  big enough. w.straitMouths carry the water on into the neighbouring sea hexes, so both ends open onto the sea.
+ *  Never thinner than 3 css px, so Bali and Java read apart at the national view. */
+export function drawStraits(ctx, w, { s = 1, Rpx = w.grid.R * s, lens = false } = {}) {
+  const segs = w.straitLines;
+  if (!segs || !segs.length) return;
+  const mouths = w.straitMouths || [];
+  const R = w.grid.R;
+  const px = (v) => v / s;
+  const ch = Math.max(R * 0.2, px(3));
+  const rim = Math.max(R * 0.08, px(1.4));
+  const sea = w.waterRGB?.[WATER_COAST] || [45, 109, 151];
+  const path = (a) => {
+    const P = new Path2D();
+    for (let k = 0; k < a.length; k += 4) {
+      P.moveTo(a[k], a[k + 1]);
+      P.lineTo(a[k + 2], a[k + 3]);
+    }
+    return P;
+  };
+  const chan = path(segs);
+  // Each mouth in its water hex's colour, so it blends into that sea rather than showing as a lighter streak.
+  const byColour = new Map();
+  const cellsOf = w.straitMouthCells || [];
+  for (let m = 0; m < cellsOf.length; m++) {
+    const colour = w.colors ? waterFill(w, cellsOf[m]) : `rgb(${sea.join(",")})`;
+    if (!byColour.has(colour)) byColour.set(colour, []);
+    byColour.get(colour).push(...mouths.slice(4 * m, 4 * m + 4));
+  }
+  ctx.save();
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  if (!lens) {
+    ctx.strokeStyle = "rgba(226,208,156,.75)";
+    ctx.lineWidth = ch + rim;
+    ctx.stroke(chan);
+  }
+  // The mouths are a little wider than the channel so they also clear the beach rim where it meets the sea.
+  ctx.lineWidth = ch + rim;
+  for (const [colour, a] of byColour) {
+    ctx.strokeStyle = colour;
+    ctx.stroke(path(a));
+  }
+  ctx.strokeStyle = `rgb(${sea.join(",")})`;
+  ctx.lineWidth = ch;
+  ctx.stroke(chan);
+  if (!lens && Rpx >= 8) {
+    ctx.strokeStyle = "rgba(110,205,205,.35)";
+    ctx.lineWidth = ch * 0.45;
+    ctx.stroke(chan);
+  }
+  ctx.restore();
+}

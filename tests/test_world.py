@@ -14,6 +14,10 @@ def square(lon0, lat0, lon1, lat1):
 
 ISLANDS = {"3578": square(112.0, -8.0, 114.0, -6.5), "6101": square(109.5, -0.5, 111.5, 1.0)}
 # Too small for any 4-of-7 majority: a kota inside the big kabupaten, and two islets ~1 km apart in the Java Sea.
+# Madura-like island ~2 km across a strait from the Surabaya block: a second polygon of the same kab/kota (as Kota
+# Surabaya's block is), on a different island.
+MADURA = square(112.0, -6.48, 114.0, -6.0)
+ISLANDS["3578"] = ISLANDS["3578"] + MADURA
 TINY = {
     "3571": square(113.0, -7.3, 113.005, -7.295),
     "3528": square(112.5, -5.5, 112.505, -5.495),
@@ -23,8 +27,7 @@ MALAYSIA = square(109.5, 1.6, 111.5, 2.6)
 
 
 def inside(lon, lat, rings):
-    (a, b), (c, d) = rings[0][0], rings[0][2]
-    return a <= lon <= c and b <= lat <= d
+    return any(r[0][0] <= lon <= r[2][0] and r[0][1] <= lat <= r[2][1] for r in rings)
 
 
 def interims():
@@ -112,6 +115,51 @@ class WorldBuildTest(unittest.TestCase):
         x, y = self.proj(109.5, 1.0)  # top-left of the kab/kota bbox sits at the margin
         self.assertAlmostEqual(x, world.MARGIN_KM, places=6)
         self.assertAlmostEqual(y, world.MARGIN_KM, places=6)
+
+
+    def test_island_ids(self):
+        isl = self.w["island"]
+        self.assertEqual(len(isl), self.grid.size)
+        java, madura = isl[self.cell(112.5, -7.6)], isl[self.cell(112.5, -6.2)]
+        self.assertGreaterEqual(java, 0)
+        self.assertGreaterEqual(madura, 0)
+        self.assertNotEqual(java, madura)
+        self.assertEqual(isl[self.cell(113.5, -7.0)], java)
+        for i, (o, k) in enumerate(zip(self.w["owner"], isl)):
+            self.assertEqual(k >= 0, o >= 0, i)  # Indonesian land always has an island, everything else -1
+        # the narrow strait leaves Java and Madura hexes side by side: a strait edge
+        edges = [(i, j) for i in self.hexes("3578") for j in self.grid.neighbours(i) if isl[j] == madura]
+        self.assertTrue(edges)
+
+
+    def test_strait_check(self):
+        straits = [("Kalimantan / Jawa", ("6101",), ("3578",)), ("Madura by point", (112.5, -7.6), (112.5, -6.2))]
+        self.assertEqual(world.strait_problems(self.w, straits), [])
+        joined = {**self.w, "island": [0 if k >= 0 else -1 for k in self.w["island"]]}
+        self.assertEqual(len(world.strait_problems(joined, straits)), 2)
+        self.assertIn("no Indonesian land", world.strait_problems(self.w, [("x", ("9999",), ("3578",))])[0])
+
+
+class RingIslandsTest(unittest.TestCase):
+    def test_rings_sharing_a_vertex_are_one_island(self):
+        a = square(0, 0, 1, 1)[0]
+        b = square(1, 0, 2, 1)[0]  # shares an edge with a
+        c = square(3, 0, 4, 1)[0]  # apart
+        d = square(4, 1, 5, 2)[0]  # touches c at one corner
+        self.assertEqual(world.ring_islands([a, c, b, d]), [0, 1, 0, 1])
+
+    def test_hole_rings_join_their_outer_ring(self):
+        outer = square(0, 0, 10, 10)[0]
+        hole = square(4, 4, 6, 6)[0]  # an enclaved kota's hole: shares no vertex with the outer ring
+        kota = list(reversed(hole))  # the kota itself, same vertices as the hole
+        islet = square(20, 0, 21, 1)[0]
+        self.assertEqual(world.ring_islands([outer, hole, kota, islet]), [0, 0, 0, 1])
+
+    def test_gap_fill_never_bridges_two_islands(self):
+        self.assertTrue(world.fills_gap([0, 0, 0, 0], [3, 3, 3, -1]))
+        self.assertFalse(world.fills_gap([0, 0, 0, 0], [3, 3, 4, 4]))  # a strait between two islands stays water
+        self.assertFalse(world.fills_gap([0, 0, 0], [3, 3, 3]))  # fewer than 4 land neighbours
+        self.assertTrue(world.fills_gap([0, -2], [3, -1]))  # Indonesian/foreign border sliver
 
 
 class GridSizeTest(unittest.TestCase):

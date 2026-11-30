@@ -39,6 +39,18 @@ export class Minimap {
       ctx.fillStyle = this.w.colors[i];
       ctx.fillRect((g.cx(i) - g.W / 2) * k, (g.cy(i) - g.H / 2) * k, cw, ch);
     }
+    // Strait channels (world.js straitLines), one device pixel wide, so Bali and Madura stay apart here too.
+    const segs = [...(this.w.straitLines || []), ...(this.w.straitMouths || [])];
+    if (segs.length) {
+      ctx.beginPath();
+      for (let j = 0; j < segs.length; j += 4) {
+        ctx.moveTo(segs[j] * k, segs[j + 1] * k);
+        ctx.lineTo(segs[j + 2] * k, segs[j + 3] * k);
+      }
+      ctx.strokeStyle = "#2d6d97";
+      ctx.lineWidth = Math.max(1, this.dpr);
+      ctx.stroke();
+    }
     this.sig = "";
     this.draw();
   }

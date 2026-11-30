@@ -70,6 +70,14 @@ product taxes). It does not compare a lens with an interim, so "no 0 where the s
   "relief": [int],   // 0 flat, 1 hills, 2 mountains, 3 peaks (alpine). 0 for water. A hex whose lower 60% of land
                      // samples is flat lowland (spread < 60 m, under 400 m) is eased one class (valley floors)
   "cover":  [int],   // land-cover id (see tables.cover). 0 = unknown/none (water, foreign land)
+  "island": [int],   // island id, >= 0 exactly where owner >= 0 (Indonesian land), else -1. Ids are numbered by hex
+                     // count (0 = the largest). An island = geoBoundaries kab/kota outline rings that share a vertex
+                     // or lie inside one another (holes and the enclaved kota that fill them); a hex takes the island
+                     // of most of its 7 kab/kota samples, a sliver hex its land neighbours' most common island. Two
+                     // neighbouring land cells with different ids are separated by a strait narrower than a hex: the
+                     // map draws a water channel along their shared edge. The gap-fill never makes land of a water
+                     // hex whose land neighbours are on two islands. Checked (pipeline check, builder "world") on
+                     // Selat Bali, Madura, Lombok, Sunda, Bangka and Muli (Pulau Dolok).
   "pct": {           // share of the cell's land samples, 0..100 ints (Indonesian cells; 0 elsewhere)
     "forest": [int], "crop": [int], "pasture": [int], "grass": [int], "shrub": [int],
     "wetland": [int], "developed": [int]
@@ -315,7 +323,9 @@ its `sha256`/`bytes` describe the saved part. A manifest URL never holds the BPS
 
 ## Browser module boundaries (web/js)
 
-* `world.js`: `prepareWorld(world, cities, extras) → w` with `w.grid`, `w.raw`, `w.stateColor[]`, `w.cityByCell: Map<cell, city>`;
+* `world.js`: `prepareWorld(world, cities, extras) → w` with `w.grid`, `w.raw`, `w.stateColor[]`, `w.cityByCell: Map<cell, city>`,
+  `w.straitLines` (flat [x0, y0, x1, y1, ...] hex edges between land cells of different islands; map.js and the minimap
+  draw them as water channels);
   `applyLens(w, lens, band = null)` sets `w.colors`/`w.rgb`; exports `WATER = -1`, `FOREIGN = -2`.
 * `camera.js`: `Camera` with `fit()`, `toScreen()`, `toWorld()`, `zoomAt()`, `panBy()`, `centerOn()`, `flyTo(x, y, scale, ms)`,
   `step(dt) → bool stillMoving`, `view()`.

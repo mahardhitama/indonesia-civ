@@ -94,12 +94,39 @@ export function prepareWorld(world, cities, extras = {}) {
     }
   }
 
+  // Strait channels: hex edges between land cells of two different islands (world.json `island`), where a strait is
+  // narrower than a hex. Drawn as water over the land (render/art/water.js drawStraits) so the islands read apart.
+  // straitMouths continue each channel from a corner it shares with a water hex into that hex, so the channel opens
+  // onto the sea (over the smoothed shore's land lobes and beach) instead of ending in a land plug that reads as a lake.
+  const straitLines = [], straitMouths = [], straitMouthCells = [];
+  const island = Array.isArray(world.island) ? world.island : null;
+  const MOUTH = 0.65; // of the way from the corner to the water hex's centre
+  if (island) {
+    for (let i = 0; i < n; i++) {
+      if (island[i] < 0) continue;
+      const cx = grid.cx(i), cy = grid.cy(i);
+      for (let d = 0; d < 3; d++) {
+        const j = grid.neighbour(i, d);
+        if (j < 0 || island[j] < 0 || island[j] === island[i]) continue;
+        const [ax, ay] = grid.corners[d];
+        const [bx, by] = grid.corners[(d + 1) % 6];
+        straitLines.push(cx + ax, cy + ay, cx + bx, cy + by);
+        // Corner d is shared with neighbour d-1, corner d+1 with neighbour d+1.
+        for (const [k, x, y] of [[grid.neighbour(i, (d + 5) % 6), cx + ax, cy + ay], [grid.neighbour(i, (d + 1) % 6), cx + bx, cy + by]]) {
+          if (k < 0 || !water[k]) continue;
+          straitMouths.push(x, y, x + (grid.cx(k) - x) * MOUTH, y + (grid.cy(k) - y) * MOUTH);
+          straitMouthCells.push(k); // drawn in that water hex's own colour
+        }
+      }
+    }
+  }
+
   const cityByCell = new Map();
   for (const c of cities) if (c.cell != null && !cityByCell.has(c.cell)) cityByCell.set(c.cell, c);
 
   const prepared = {
     raw: world, version: v2 ? 2 : 1, grid, water, relief, cover, pct, tables, shadeK, stateColor, bands,
-    stateLines, nationLines, coastLines, foreignCoast, cityByCell, coverRGB: null, stateLabels: null,
+    stateLines, nationLines, coastLines, foreignCoast, straitLines, straitMouths, straitMouthCells, cityByCell, coverRGB: null, stateLabels: null,
     resources: null, terrainColors: null, colors: null, rgb: null, dim: null,
   };
   prepared.coverRGB = tables.cover.reduce((a, t) => ((a[t.id] = t.color ? parseHex(t.color) : null), a), []);
