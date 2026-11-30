@@ -188,6 +188,21 @@ function measure(ctx, city, yields, nation, L) {
   return m;
 }
 
+/**
+ * Measure every city's plate in both layouts ahead of time (main.js, in idle time), so a zoom or flight that brings
+ * new cities into view does not measure their text mid-animation. Stops once performance.now() passes `until`;
+ * returns true when every city is measured.
+ */
+export function measureBanners(ctx, cities, yields, nation, until) {
+  for (const L of Object.values(LAYOUTS)) {
+    for (const city of cities) {
+      measure(ctx, city, yields, nation, L);
+      if (performance.now() > until) return false;
+    }
+  }
+  return true;
+}
+
 // --- painting -------------------------------------------------------------------------------------------------------
 
 function roundRect(ctx, x, y, w, h, r) {
@@ -545,6 +560,11 @@ function newCanvas(w, h) {
   return cv;
 }
 
+// Painting a new sprite costs 1-5 ms (more on a slow machine), and a flight or a zoom past the yield-tier threshold
+// can bring dozens into view at once: with drawBanners' paintBudgetMs, past that much painting in one frame the rest
+// wait for the next frames (bannerSprite returns undefined; drawBanners flags its hits `pending`).
+let paintSpent = 0, paintBudget = Infinity;
+
 function bannerSprite(key, m, L, col, W, H, scale, flags) {
   let sp = sprites.get(key);
   if (sp && sp.m === m) {
@@ -552,6 +572,8 @@ function bannerSprite(key, m, L, col, W, H, scale, flags) {
     sprites.set(key, sp);
     return sp;
   }
+  if (paintSpent > paintBudget) return undefined;
+  const t0 = performance.now();
   const top = flags.badge ? TAB_H : 0; // the tab stands above the plate
   const cssW = W + PAD * 2, cssH = H + PAD * 2 + POINTER + top + flags.lift;
   const canvas = newCanvas(Math.ceil(cssW * scale), Math.ceil(cssH * scale));
@@ -559,9 +581,10 @@ function bannerSprite(key, m, L, col, W, H, scale, flags) {
   if (!c) return null;
   c.scale(scale, scale);
   paintBanner(c, PAD, PAD + top + (flags.below ? POINTER + flags.lift : 0), W, m, L, col, flags);
-  sp = { m, canvas, cssW, cssH };
+  sp = { m, canvas, cssW, cssH, fresh: true };
   sprites.set(key, sp);
   if (sprites.size > SPRITE_MAX) sprites.delete(sprites.keys().next().value);
+  paintSpent += performance.now() - t0;
   return sp;
 }
 
@@ -624,8 +647,10 @@ function popFloor(Rpx) {
  * above the plate (the hit rect includes it).
  * bannerBounds (optional {x0, x1} css px): plates of cities near or just past those edges (default: the screen) are
  * slid inside them, with the pointer still aimed at the city.
+ * opts.paintBudgetMs (live frames only): paint at most about that many ms of new plates; the hit list then has
+ * `pending: true` when some plates were left out, and the caller should draw again next frame.
  */
-export function drawBanners(ctx, cam, w, state, yields, nation = state.nation) {
+export function drawBanners(ctx, cam, w, state, yields, nation = state.nation, { paintBudgetMs = Infinity } = {}) {
   const { grid } = w;
   const Rpx = grid.R * cam.scale;
   const minPop = popFloor(Rpx);
@@ -763,6 +788,10 @@ export function drawBanners(ctx, cam, w, state, yields, nation = state.nation) {
         const flags = { selected, showYields: tiered, ptr, badge, lift, below };
         const key = `${city.id}|${L.name}|${tiered ? 1 : 0}|${selected ? 1 : 0}|${scale}|${col.join(",")}|${width}|${ptr ?? ""}|${lift}|${below ? 1 : 0}|${badge ? `${badge.label}|${badge.color}` : ""}`;
         const sp = bannerSprite(key, m, L, col, width, height, scale, flags);
+        if (sp === undefined) {
+          pending = true; // over this frame's paint budget: drawn on a following frame
+          return;
+        }
         if (alpha < 1) ctx.globalAlpha = alpha;
         if (sp) {
           let dx = x - PAD, dy = y - PAD - tab - (below ? POINTER + lift : 0);
@@ -770,7 +799,12 @@ export function drawBanners(ctx, cam, w, state, yields, nation = state.nation) {
             dx = (Math.round(t.a * dx + t.e) - t.e) / t.a;
             dy = (Math.round(t.d * dy + t.f) - t.f) / t.d;
           }
+          const t1 = sp.fresh ? performance.now() : 0;
           ctx.drawImage(sp.canvas, dx, dy, sp.cssW, sp.cssH);
+          if (sp.fresh) { // a new sprite's first blit uploads it to the GPU, which can cost more than painting it
+            sp.fresh = false;
+            paintSpent += performance.now() - t1;
+          }
         } else {
           ctx.save();
           paintBanner(ctx, x, y, width, m, L, col, flags);
@@ -789,6 +823,10 @@ export function drawBanners(ctx, cam, w, state, yields, nation = state.nation) {
     cities = [...head, ...failed.filter((c) => !isCapital(c)), ...cities.filter((c) => !again.has(c) && !isCapital(c))];
   }
   ({ hits, draws } = best);
+  let pending = false;
+  paintSpent = 0;
+  paintBudget = paintBudgetMs;
   for (const draw of draws) draw();
+  if (pending) hits.pending = true;
   return hits;
 }

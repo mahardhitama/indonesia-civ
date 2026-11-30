@@ -1,7 +1,7 @@
 import { Camera } from "./camera.js";
 import { prepareWorld, applyLens, stateIndex } from "./world.js";
 import * as mapRender from "./render/map.js";
-import { drawBanners } from "./render/banners.js";
+import { drawBanners, measureBanners } from "./render/banners.js";
 import { renderTopbar } from "./ui/topbar.js";
 import { showCellTooltip, showCityTooltip, showHtmlTooltip, hideTooltip } from "./ui/tooltip.js";
 import { initLensDock, formatLensValue, lensValueAt } from "./ui/lenses.js";
@@ -177,6 +177,7 @@ async function main() {
     warm.handle = 0;
     warm.jobs = [];
     warm.sig = warmSig();
+    if (!warm.bannersMeasured) warm.jobs.push({ banners: true }); // banner text metrics, once (every city, both layouts)
     // Glyph tiles for the cache at this zoom first, so the next pan re-render blits them.
     if (!state.lens && cache.vp?.s === cam.scale) {
       if (glyphTiles.k !== cam.scale * dpr) Object.assign(glyphTiles, { k: cam.scale * dpr, s: cam.scale, n: 0, slices: 0 }).map.clear();
@@ -217,7 +218,10 @@ async function main() {
       const vp = warm.jobs.shift();
       try {
         const t0 = performance.now();
-        if (vp.tile) mapRender.glyphTile(glyphTiles, w, ...vp.tile);
+        if (vp.banners) {
+          warm.bannersMeasured = measureBanners(warm.ctx, state.cities, nation.yields, nation, t0 + 8);
+          if (!warm.bannersMeasured) warm.jobs.unshift(vp);
+        } else if (vp.tile) mapRender.glyphTile(glyphTiles, w, ...vp.tile);
         else mapRender.warmSprites(warm.ctx, vp, w, { lens: state.lens, selectedCity: state.selectedCity, layers: staticLayers, app });
         record(perf.warm, performance.now() - t0);
         if (vp.done) warm.ladder.add(vp.done);
@@ -295,7 +299,8 @@ async function main() {
     // Plates of cities beside an open dock stay clear of it (desktop docks only; phones use a bottom sheet).
     const d = isMobile() ? null : dockState();
     state.bannerBounds = d && d.open ? { x0: d.l, x1: cam.w - d.r } : null;
-    hits = drawBanners(ctx, cam, w, state, nation.yields, nation);
+    hits = drawBanners(ctx, cam, w, state, nation.yields, nation, { paintBudgetMs: 8 });
+    if (hits.pending) requestDraw(); // plates left for the next frame
     if (overlays.length) drawOverlays(ctx, cam, overlays, app, { dpr, zMin: 100 });
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     minimap.draw();
