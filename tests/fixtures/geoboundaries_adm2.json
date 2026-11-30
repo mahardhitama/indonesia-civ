@@ -1,0 +1,5 @@
+{"type":"FeatureCollection","features":[
+{"type":"Feature","properties":{"shapeName":"Kota Surabaya"},"geometry":{"type":"Polygon","coordinates":[[[112.0,-8.0],[113.0,-8.0],[113.0,-7.0],[112.0,-7.0],[112.0,-8.0]]]}},
+{"type":"Feature","properties":{"shapeName":"Bandung"},"geometry":{"type":"MultiPolygon","coordinates":[[[[107.0,-7.0],[109.0,-7.0],[109.0,-6.0],[107.0,-6.0],[107.0,-7.0]],[[107.5,-6.75],[107.75,-6.75],[107.75,-6.5],[107.5,-6.5],[107.5,-6.75]]],[[[110.0,-1.0],[110.5,-1.0],[110.5,-0.5],[110.0,-0.5],[110.0,-1.0]]]]}},
+{"type":"Feature","properties":{"shapeName":"Waduk Cirata"},"geometry":{"type":"Polygon","coordinates":[[[107.2,-6.8],[107.3,-6.8],[107.3,-6.7],[107.2,-6.7],[107.2,-6.8]]]}}
+]}
