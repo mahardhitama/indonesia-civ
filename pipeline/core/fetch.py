@@ -241,3 +241,22 @@ def discard(source_id: str, rel_path: str) -> None:
     manifest = read_manifest(source_id)
     if manifest.pop(rel_path, None) is not None:
         atomic_write_text(manifest_path(source_id), json.dumps(manifest, indent=2, sort_keys=True))
+
+
+def record(source_id: str, rel_path: str, body: bytes, url: str, retrieved: str | None = None) -> Path:
+    """Save bytes obtained some other way (a committed file, an API response) as a raw file with a
+    manifest entry. `url` is what the manifest shows: never one carrying a secret."""
+    dest = RAW / source_id / rel_path
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    tmp = dest.with_name(dest.name + ".part")
+    tmp.write_bytes(body)
+    tmp.replace(dest)
+    manifest = read_manifest(source_id)
+    manifest[rel_path] = {
+        "url": url,
+        "sha256": hashlib.sha256(body).hexdigest(),
+        "bytes": len(body),
+        "retrieved": retrieved or datetime.now(timezone.utc).isoformat(timespec="seconds"),
+    }
+    atomic_write_text(manifest_path(source_id), json.dumps(manifest, indent=2, sort_keys=True))
+    return dest

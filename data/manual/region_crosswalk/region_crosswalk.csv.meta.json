@@ -1,0 +1,19 @@
+{
+  "title": "geoBoundaries IDN ADM2 shapeName to BPS kabupaten/kota code",
+  "publisher": "geoBoundaries (William & Mary geoLab), from BPS/WFP/OCHA 2020 boundaries; codes from BPS",
+  "url": "https://www.geoboundaries.org/api/current/gbOpen/IDN/ADM2/",
+  "table": "geoBoundaries-IDN-ADM2_simplified.geojson (snapshot 1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc), 519 shapeName values; codes from BPS table 621 (2025) row labels (bps_regions)",
+  "year": 2020,
+  "retrieved": "2026-11-30",
+  "license": "CC BY 3.0 IGO (boundaries/names); BPS open data (codes)",
+  "method": "Exact match after normalising (lower case, drop 'kabupaten ', collapse spaces/hyphens): 512 of 519, all unique. Every match checked against the geoBoundaries ADM1 province containing most of the shape's vertices (only Barito Timur, ADM1/ADM2 edge disagreement, and Kepulauan Seribu, islands dropped by ADM1 simplification, differ) and every 'Kota X' / 'X' pair checked that the kota is the smaller shape.",
+  "corrections": [
+    {"row": "Karang Asem", "column": "code", "from": "", "to": "5107", "reason": "BPS spells it Karangasem"},
+    {"row": "Mahakam Hulu", "column": "code", "from": "", "to": "6411", "reason": "BPS name is Mahakam Ulu"},
+    {"row": "Danau", "column": "code", "from": "", "to": "", "reason": "not a regency (lakes)"},
+    {"row": "Danau Toba", "column": "code", "from": "", "to": "", "reason": "not a regency (Lake Toba)"},
+    {"row": "Hutan", "column": "code", "from": "", "to": "", "reason": "not a regency (forest unit)"},
+    {"row": "Waduk Cirata", "column": "code", "from": "", "to": "", "reason": "not a regency (reservoir)"},
+    {"row": "Wadung Kedungombo", "column": "code", "from": "", "to": "", "reason": "not a regency (reservoir)"}
+  ]
+}

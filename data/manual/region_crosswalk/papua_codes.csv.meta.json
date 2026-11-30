@@ -1,0 +1,10 @@
+{
+  "title": "Papua and Papua Barat kabupaten/kota: pre-2022 BPS code to current BPS code",
+  "publisher": "Badan Pusat Statistik (BPS)",
+  "url": "https://webapi.bps.go.id/v1/api/domain/type/kab/key/<KEY>/",
+  "table": "Old codes: BPS WebAPI domain/type/kab (still the 34-province structure, provinces 91 and 94). Current codes: row labels of BPS table 621 (list/model/data/lang/ind/domain/0000/var/621/th/125), provinces 91, 92, 94, 95, 96, 97. Matched by name plus kab/kota (code >= 71); 42 of 42 matched 1:1; only the 26 codes that changed are listed.",
+  "year": 2023,
+  "retrieved": "2026-11-30",
+  "license": "BPS open data (attribution)",
+  "corrections": []
+}
