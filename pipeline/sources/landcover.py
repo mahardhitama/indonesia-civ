@@ -113,7 +113,7 @@ class Landcover(Source):
         license="Data terbuka NASA (kebijakan data EOSDIS); doi:10.5067/MODIS/MCD12Q1.061",
         description=f"Kelas tutupan lahan MODIS IGBP ({YEAR}, 500 m) yang digambar layanan peta GIBS ke grid "
         "lintang/bujur ~2 km di atas Indonesia, lalu dibaca kembali dari warna legendanya. Gambar medan tiap heksagon "
-        "(hutan, lahan pertanian, rawa, perkotaan...) berasal dari kelas yang disampel di dalamnya. Tidak ada kelas mangrove.",
+        "(hutan, pertanian, rawa, permukiman...) berasal dari kelas yang disampel di dalamnya. Tidak ada kelas mangrove.",
         used_for=["Tutupan lahan heksagon (bioma)"],
     )
 
