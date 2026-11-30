@@ -134,7 +134,7 @@ export function buildModel(app, city) {
     };
   });
 
-  // Workers by field and PDRB by lapangan usaha, compared with the province (BPS publishes no national total).
+  // Workers by field and PDRB by lapangan usaha, compared with the province (the nearest official row).
   const prov = stateIdx >= 0 ? app.data.states?.[stateIdx] || null : null;
   const inds = jobIndustries(city, nation, prov);
   const gdpInds = gdpIndustries(city, nation, prov);

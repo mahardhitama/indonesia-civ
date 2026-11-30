@@ -15,6 +15,12 @@ FIX = Path(__file__).parent / "fixtures"
 BODY = json.loads((FIX / "bps_var_621.json").read_text())
 REGIONS = json.loads((FIX / "bps_regions.json").read_text())["data"]
 OLD = {"9171": "9271"}
+# var 184 shape: rows Kota / Desa / Kota+Desa, one turvar, semesters as turtahun.
+NAT_BODY = {"var": [{"val": 184, "label": "Persentase Penduduk Miskin (P0) Menurut Daerah"}],
+            "vervar": [{"val": 1, "label": "Kota"}, {"val": 3, "label": "Kota+Desa"}],
+            "turvar": [{"val": "0", "label": "Tidak ada"}], "tahun": [{"val": 125, "label": "2025"}],
+            "turtahun": [{"val": 61, "label": "Semester 1 (Maret)"}, {"val": 62, "label": "Semester 2 (September)"}],
+            "datacontent": {"1184012561": 6.73, "3184012561": 8.47, "3184012562": 8.25}}
 
 
 def parse(body=BODY, key="poverty_pct"):
@@ -50,6 +56,9 @@ class ParseTest(unittest.TestCase):
             if current:
                 b["datacontent"]["927162101240"] = current
             self.assertEqual(parse(b)["years"]["2024"]["9271"], 10.35)
+
+    def test_national_row_is_kota_desa_march(self):
+        self.assertEqual(bps_api.parse_national_row(NAT_BODY, bps_api.NATIONAL_ROWS["poverty_pct"]), {"2025": 8.47})
 
     def test_title_mismatch_raises(self):
         b = copy.deepcopy(BODY)
@@ -100,7 +109,8 @@ def fake_client(tables):
 class FetchTest(unittest.TestCase):
     def test_latest_three_non_empty_years_recorded_without_key(self):
         empty = {**BODY, "datacontent": {}}
-        tables = {621: {120: BODY, 121: BODY, 122: BODY, 123: BODY, 124: empty}}
+        tables = {621: {120: BODY, 121: BODY, 122: BODY, 123: BODY, 124: empty},
+                  184: {th: NAT_BODY for th in (120, 121, 122, 123, 124)}}
         with tempfile.TemporaryDirectory() as tmp, mock.patch.object(fetch, "RAW", Path(tmp)), \
                 mock.patch.object(BpsApi, "raw_dir", Path(tmp) / "bps_api"), \
                 mock.patch.dict(INDICATORS, {"poverty_pct": INDICATORS["poverty_pct"]}, clear=True):
@@ -108,6 +118,8 @@ class FetchTest(unittest.TestCase):
             src.fetch(client=fake_client(tables))
             got = sorted(p.name for p in (Path(tmp) / "bps_api").glob("var621_th*.json"))
             self.assertEqual(got, ["var621_th121.json", "var621_th122.json", "var621_th123.json"])
+            nat = sorted(p.name for p in (Path(tmp) / "bps_api").glob("var184_th*.json"))
+            self.assertEqual(nat, ["var184_th121.json", "var184_th122.json", "var184_th123.json"])  # same years
             self.assertIn("<KEY>", json.dumps(json.loads((Path(tmp) / "bps_api/manifest.json").read_text())))
 
 

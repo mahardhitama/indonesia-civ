@@ -26,6 +26,12 @@ INDICATORS = {
     "hls": dict(var=417, title="Harapan Lama Sekolah", unit="Tahun", mode="single"),
 }
 
+# National rows the kab/kota table lacks, from BPS's own national table (never a sum of kab/kota or provinces).
+# P0: var 621 has no "INDONESIA" row; var 184 "Persentase Penduduk Miskin (P0) Menurut Daerah", row Kota+Desa, March
+# (the Susenas round of the kab/kota figures).
+NATIONAL_ROWS = {"poverty_pct": dict(var=184, title="Persentase Penduduk Miskin (P0) Menurut Daerah", row="Kota+Desa",
+                                     turtahun="Semester 1 (Maret)")}
+
 
 def check_title(body, ind):
     label = " ".join(((body.get("var") or [{}])[0].get("label") or "").split())
@@ -81,6 +87,16 @@ def parse_var_table(body, ind, regions, old_codes):
             if rows.get(code) is None if remapped else (val is not None or rows.get(code) is None):
                 rows[code] = val
     return {"title": title, "unit": ind["unit"], "years": years}
+
+
+def parse_national_row(body, nat):
+    """One national var table → {year label: value | None} for the `row` / `turtahun` cell."""
+    check_title(body, nat)
+    row = next(v["val"] for v in body["vervar"] if v["label"].strip() == nat["row"])
+    tt = next(t["val"] for t in body["turtahun"] if t["label"].strip() == nat["turtahun"])
+    tv = body["turvar"][0]["val"]
+    dc = body.get("datacontent") or {}
+    return {y["label"]: parse_value(dc.get(f"{row}{nat['var']}{tv}{y['val']}{tt}")) for y in body["tahun"]}
 
 
 class BpsApi(Source):
@@ -147,6 +163,21 @@ class BpsApi(Source):
                 print(f"    ↓ {BASE}{path}/key/<KEY>/")
                 fetch.record(self.id, name, json.dumps(body, ensure_ascii=False).encode(), f"{BASE}{path}/key/<KEY>/")
                 got += 1
+        for key, nat in NATIONAL_ROWS.items():  # the same years (th ids) as the kab/kota table
+            if key not in INDICATORS:
+                continue
+            for f in self._files(INDICATORS[key]["var"])[-YEARS:]:
+                name = f.name.replace(f"var{INDICATORS[key]['var']}_", f"var{nat['var']}_")
+                if (self.raw_dir / name).exists() and not force:
+                    continue
+                if self.offline:
+                    raise fetch.OfflineError(f"--offline: {self.id} {name} (national {key}) is not cached")
+                th = re.search(r"_th(\d+)", name)[1]
+                path = DOMAIN.format(what="data", var=nat["var"]) + f"/th/{th}"
+                body = client.get(path)
+                parse_national_row(body, nat)
+                print(f"    ↓ {BASE}{path}/key/<KEY>/")
+                fetch.record(self.id, name, json.dumps(body, ensure_ascii=False).encode(), f"{BASE}{path}/key/<KEY>/")
 
     def process(self):
         kept = self._keep_committed()
@@ -165,6 +196,16 @@ class BpsApi(Source):
                 title = t["title"]
                 years.update(t["years"])
                 used.append(f.name)
+            if key in NATIONAL_ROWS:
+                nat = NATIONAL_ROWS[key]
+                for f in files:
+                    nf = self.raw_dir / f.name.replace(f"var{ind['var']}_", f"var{nat['var']}_")
+                    if not nf.exists():
+                        raise FileNotFoundError(f"bps_api: no {nf.name} (national {key}) – run fetch")
+                    for y, v in parse_national_row(json.loads(nf.read_text(encoding="utf-8")), nat).items():
+                        if y in years and years[y].get("00") is None:
+                            years[y]["00"] = v
+                    used.append(nf.name)
             out[key] = {"var_id": ind["var"], "title": title, "unit": ind["unit"], "years": dict(sorted(years.items()))}
             cov = {y: sum(c in regencies and v is not None for c, v in rows.items()) for y, rows in out[key]["years"].items()}
             print(f"    {key:17} kab/kota with data (of {len(regencies)}): " + ", ".join(f"{y}: {n}" for y, n in cov.items()))

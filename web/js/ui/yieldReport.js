@@ -172,8 +172,8 @@ function reportUnemployment(rep, n, st, metros) {
   ];
 }
 
-// A yield in rupiah: PDRB (gold) or the PDRB of its lapangan usaha (the other four). BPS publishes no national
-// kab/kota total, so the total stays null and only the leaderboards rank.
+// A yield in rupiah: PDRB (gold) or the PDRB of its lapangan usaha (the other four). The national total is BPS's own
+// PDB (var 65); when it is missing it stays null (never summed) and only the leaderboards rank.
 function reportYield(rep, def, nation, n, st, metros) {
   const key = def.key;
   const val = (o) => (key === "gold" ? o.gdp ?? o.yields?.gold ?? null : o.yields?.[key] ?? null);
@@ -191,7 +191,7 @@ function reportYield(rep, def, nation, n, st, metros) {
     });
   if (rows.length) rep.breakdown = { title: "Menurut lapangan usaha", groups: [{ rows }], collapseAfter: GDP_ROWS };
 
-  const perPerson = (o) => ratio(val(o), o.population);
+  const perPerson = (o) => ratio(val(o), o.gdp_population); // population of the PDRB year
   const share = (o) => ratio(val(o), o.gdp);
   const mo = { fmt: money, exact: dollars };
   rep.boards.modes = [

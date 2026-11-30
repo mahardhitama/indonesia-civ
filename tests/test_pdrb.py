@@ -37,7 +37,7 @@ class PdrbTest(unittest.TestCase):
                 na = {r["code"] for r in Pdrb().meta(f"pdrb_{base}_{year}.csv")["not_available"]}
                 for code, row in self.out[base][str(year)].items():
                     if code == "00":
-                        continue  # national: not published, all null
+                        continue  # national PDB includes product taxes less subsidies: categories are ~96 % of it
                     s = sum(row[c] for c in COLS if row[c] is not None)
                     if code in na and s <= row["total"]:
                         continue
@@ -83,8 +83,10 @@ class PdrbTest(unittest.TestCase):
                 rows = self.out[base][str(year)]
                 self.assertEqual(sorted(c for c in rows if len(c) == 2 and c != "00"), provs, f"{base} {year}")
                 self.assertIsNotNone(rows["35"]["total"], f"{base} {year}")
-                # var 2267/2268 publish no "Indonesia" row: national stays null, never a sum of provinces.
-                self.assertTrue(all(v is None for v in rows["00"].values()), f"{base} {year}")
+                # National = BPS's own PDB (var 65), never a sum of provinces.
+                nat = rows["00"]["total"]
+                self.assertTrue(1.2e16 < nat < 2.6e16, f"{base} {year} {nat}")
+                self.assertNotEqual(nat, sum(r["total"] for c, r in rows.items() if len(c) == 2 and c != "00"))
         jatim = self.out["adhb"]["2024"]["35"]["total"]
         self.assertTrue(2.9e15 < jatim < 3.4e15, jatim)
         kab = sum(r["total"] for c, r in self.out["adhb"]["2024"].items() if c[:2] == "35" and len(c) == 4)
@@ -96,6 +98,22 @@ class PdrbTest(unittest.TestCase):
                 mock.patch.object(pdrb, "load_interim_payload", lambda name: committed):
             out = process()
         self.assertEqual(out["adhb"]["2024"]["35"], self.out["adhb"]["2024"]["35"])
+
+    def test_parse_national_table(self):
+        cats = [(11000 + 1000 * i, f"<b>{l}. Sektor</b>") for i, l in enumerate(["A", "B", "C", "D", "E", "F", "G", "H", "I",
+                "J", "K", "L", "M,N", "O", "P", "Q", "R,S,T,U"])]
+        vervar = [{"val": v, "label": l} for v, l in cats + [(11010, "1. Sub"), (99001, "<b>A. NILAI TAMBAH BRUTO</b>"),
+                                                             (99003, "<b>C.  PRODUK DOMESTIK BRUTO</b>")]]
+        body = {"var": [{"val": 65, "label": "[Seri 2010] PDB Menurut Lapangan Usaha Seri 2010"}], "vervar": vervar,
+                "turvar": [{"val": 237, "label": "Harga Konstan 2010"}, {"val": 238, "label": "Harga Berlaku"}],
+                "tahun": [{"val": 125, "label": "2025"}], "turtahun": [{"val": 31, "label": "Triwulan I"}, {"val": 35, "label": "Tahunan"}],
+                "datacontent": {"110006523812535": 3.5, "110006523812531": 1.0, "990036523812535": 24.0,
+                                "990016523812535": 23.0, "990036523712535": 13.5}}
+        rows = pdrb.parse_national_table(body)
+        self.assertEqual(rows["adhb"]["A"], 3_500_000_000)  # Tahunan, not Triwulan I
+        self.assertEqual(rows["adhb"]["total"], 24_000_000_000)  # PDB row, not NTB
+        self.assertEqual(rows["adhk"]["total"], 13_500_000_000)
+        self.assertIsNone(rows["adhb"]["B"])
 
     def test_parse_province_table(self):
         body = {"var": [{"val": 2268, "label": "PDRB ... Menurut Lapangan Usaha di Provinsi", "unit": "Milyar Rupiah"}],
