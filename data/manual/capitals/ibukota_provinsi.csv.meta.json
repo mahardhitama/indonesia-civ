@@ -1,0 +1,10 @@
+{
+  "title": "Ibu kota provinsi: kabupaten/kota yang memuat ibu kota resmi tiap provinsi",
+  "publisher": "Disusun manual dari undang-undang pembentukan provinsi dan Wikipedia bahasa Indonesia",
+  "url": "https://id.wikipedia.org/wiki/Daftar_ibu_kota_provinsi_di_Indonesia",
+  "table": "One row per province (38): the BPS kab/kota code whose area contains the official provincial capital. Kab/kota codes from BPS table 621 row labels (bps_regions). Capitals inside a kabupaten map to it: Tanjung Selor (Bulungan), Mamuju, Sofifi (Kota Tidore Kepulauan), Manokwari, Merauke, Nabire, Wamena (Jayawijaya). The `source` column names the law or reference per row.",
+  "year": 2026,
+  "retrieved": "2026-11-30",
+  "license": "Wikipedia text CC BY-SA 4.0; laws are public domain",
+  "corrections": []
+}

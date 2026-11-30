@@ -18,7 +18,7 @@ from ..core.store import load_interim, load_interim_payload, write_web
 from .world import NAME_OVERRIDE, PROVINCE_ABBR, representative_point
 from .yields import GDP_INDUSTRIES, GDP_LETTERS, JOB_FIELDS, YIELDS, economy, latest_years
 
-REQUIRES = ["_world", "bps_regions", "geoboundaries", "pdrb", "bps_api", "education", "wages"]
+REQUIRES = ["_world", "bps_regions", "geoboundaries", "pdrb", "bps_api", "education", "wages", "capitals"]
 PRODUCES = ["cities.json", "nation.json"]
 
 CAPITAL = "3173"  # Kota Jakarta Pusat
@@ -171,6 +171,7 @@ def build() -> None:
     state_of = {fips: i for i, fips in enumerate(world["states"])}
     names = short_names(regions["regencies"])
     education, wages = load_interim("education")["indicators"], load_interim("wages")
+    province_capitals = set(load_interim("capitals")["capitals"].values())
 
     cities = []
     for r in regions["regencies"]:
@@ -184,6 +185,7 @@ def build() -> None:
             "states": [PROVINCE_ABBR[code[:2]]],
             "metro": r["kind"] == "kota",
             "capital": code == CAPITAL,
+            "province_capital": code in province_capitals,
             "x": round(x, 1),
             "y": round(y, 1),
             **economy(code, pdrb, ind, years),

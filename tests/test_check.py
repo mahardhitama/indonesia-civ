@@ -50,10 +50,10 @@ def dataset():
                   **{k: (None if v is None else 1) for k, v in YIELDS.items()}}
     alone = {k: (None if v is None else 1) for k, v in city_ranks.items()}  # one kab/kota per province
     cities = [
-        {"id": "1101", "name": "Big", "full": "Kabupaten Big", "states": ["ACEH"], "metro": True, "capital": True,
+        {"id": "1101", "name": "Big", "full": "Kabupaten Big", "states": ["ACEH"], "metro": True, "capital": True, "province_capital": True,
          "x": 1.0, "y": 1.0, "cell": 0, **ECON, "footprint": [0, 1], "ranks": city_ranks, "ranks_province": alone,
          "peers": ["1201"]},
-        {"id": "1201", "name": "Small", "full": "Kabupaten Small", "states": ["SUMUT"], "metro": False, "capital": False,
+        {"id": "1201", "name": "Small", "full": "Kabupaten Small", "states": ["SUMUT"], "metro": False, "capital": False, "province_capital": True,
          "x": 40.0, "y": 40.0, "cell": 4, **ECON, "population": 10, "gdp_population": 10, "footprint": [3, 4],
          "ranks": {k: (None if v is None else (1 if k == "gdp_per_capita" else 2)) for k, v in city_ranks.items()},
          "ranks_province": alone, "peers": ["1101"]},
@@ -193,6 +193,9 @@ class CheckTest(unittest.TestCase):
             "city in unknown state": lambda w: w["cities.json"][0].__setitem__("states", ["ZZ"]),
             "metro not a bool": lambda w: w["cities.json"][0].__setitem__("metro", "yes"),
             "capital not a bool": lambda w: w["cities.json"][1].__setitem__("capital", 0),
+            "province_capital not a bool": lambda w: w["cities.json"][1].__setitem__("province_capital", 1),
+            "province without a capital": lambda w: w["cities.json"][1].__setitem__("province_capital", False),
+            "province_capital missing": lambda w: w["cities.json"][1].pop("province_capital"),
             "growth over 100%": lambda w: w["cities.json"][0].__setitem__("growth", 1.5),
             "growth as percent": lambda w: w["states.json"][0].__setitem__("growth", 3.1),
             "growth_years reversed": lambda w: w["cities.json"][0].__setitem__("growth_years", [2025, 2024]),

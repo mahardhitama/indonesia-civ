@@ -67,7 +67,9 @@ def build_all():
         "internet": {"year": 2025, "values": {"3578": 0.9}, "other_years": {}},
     }}
     wages = {"year": 2026, "values": {"3578": {"amount": 5000000, "kind": "UMK"}}}
-    interim = {**data, "_world": w, "pdrb": pdrb, "bps_api": bps, "education": education, "wages": wages}
+    capitals = {"capitals": {"35": "3578", "61": "6171"}}
+    interim = {**data, "_world": w, "pdrb": pdrb, "bps_api": bps, "education": education, "wages": wages,
+               "capitals": capitals}
     payloads = {k: {"data": v, "vintage": f"{k} vintage"} for k, v in interim.items()}
     web = {}
     for mod in (cities, states):
@@ -149,6 +151,8 @@ class CitiesTest(unittest.TestCase):
         self.assertEqual((s["name"], s["full"], s["states"], s["metro"], s["capital"]),
                          ("Kota Surabaya", "Kota Surabaya", ["JATIM"], True, False))
         self.assertEqual(self.by_id["6101"]["full"], "Kabupaten Sambas")
+        self.assertIs(s["province_capital"], True)
+        self.assertIs(self.by_id["6101"]["province_capital"], False)
         for key in ("median_rent", "home_value", "rent_burden", "median_income"):
             self.assertNotIn(key, s)
         self.assertEqual(s["unemployment"], 0.05)

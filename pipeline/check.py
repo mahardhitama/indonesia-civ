@@ -320,7 +320,7 @@ def check_cities(r: Report, cities, ctx: dict | None, yield_keys=YIELD_KEYS) -> 
     if not isinstance(cities, list) or not cities:
         r.fail("cities.json: expected a non-empty list")
         return
-    keys = ["id", "name", "full", "states", "metro", "capital", "x", "y", "cell"] + ECON_KEYS
+    keys = ["id", "name", "full", "states", "metro", "capital", "province_capital", "x", "y", "cell"] + ECON_KEYS
     fails_before = r.count("FAIL")
     if len(cities) != N_KABKOTA:
         r.fail(f"cities.json: expected {N_KABKOTA} kab/kota, got {len(cities)}")
@@ -346,6 +346,11 @@ def check_cities(r: Report, cities, ctx: dict | None, yield_keys=YIELD_KEYS) -> 
     capitals = [c.get("name") for c in cities if c.get("capital") is True]
     if len(capitals) != 1:
         r.warn(f"cities.json: expected exactly one capital (Kota Jakarta Pusat), found {capitals}")
+    per_prov = Counter(c.get("id", "")[:2] for c in cities if isinstance(c, dict) and c.get("province_capital") is True)
+    provs = {c.get("id", "")[:2] for c in cities if isinstance(c, dict)}
+    bad_prov = sorted(p for p in provs if per_prov[p] != 1)
+    if bad_prov:
+        r.fail(f"cities.json: every province needs exactly one province_capital; wrong in {bad_prov}")
     n = ctx["n"] if ctx else None
     abbrs = {s.get("abbr") for s in ctx["states"] if isinstance(s, dict)} if ctx and ctx["states"] else None
     fips = {s.get("abbr"): s.get("fips") for s in ctx["states"] if isinstance(s, dict)} if ctx and ctx["states"] else {}
@@ -368,8 +373,8 @@ def check_cities(r: Report, cities, ctx: dict | None, yield_keys=YIELD_KEYS) -> 
             r.fail(f"{what}: states {sorted(set(map(str, c['states'])) - abbrs)} are not world.json state abbrs")
         elif isinstance(c.get("id"), str) and fips.get(c["states"][0]) != c["id"][:2]:
             r.fail(f"{what}: id does not start with the 2-digit code of its province {c['states'][0]} ({fips.get(c['states'][0])})")
-        if not (isinstance(c.get("metro"), bool) and isinstance(c.get("capital"), bool)):
-            r.fail(f"{what}: metro and capital must be true/false")
+        if not all(isinstance(c.get(k), bool) for k in ("metro", "capital", "province_capital")):
+            r.fail(f"{what}: metro, capital and province_capital must be true/false")
         _check_econ(r, what, c, yield_keys)
         _check_city_view(r, what, c, ctx, set(ids), own_cells.get(geoids.get(c.get("id"))) if geoids else None)
         if r.count("FAIL") - fails_before > 20:

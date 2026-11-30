@@ -101,6 +101,9 @@ The 514 kab/kota ("cities"), a list sorted by population, descending:
                                   // " (ABBR)" with the province abbr only when another row has the same short name
   "full": "Kota Surabaya",        // "Kabupaten <name>" for a kabupaten (6302 = "Kabupaten Kotabaru")
   "states": ["JATIM"], "metro": true, "capital": false,   // metro: kind == "kota"; capital: 3173 Kota Jakarta Pusat
+  "province_capital": true,       // the kab/kota holding its province's ibu kota (capitals source,
+                                  // data/manual/capitals/ibukota_provinsi.csv); exactly one per province (check fails
+                                  // otherwise); 3173 is both capital and province_capital
   "x": 2169.6, "y": 1681.2,       // representative point of the largest polygon (its centroid when inside), map km
   "cell": 16133,                  // unique per city; banners anchor here (see below)
   "population": 2940265, "employed": 1561997,   // BPS 2790 (sum of age groups); employed = sum of the 3 job fields
@@ -303,9 +306,9 @@ built, `check` ignores them, and the City View works without them. `app.loadData
 
 A list of `{id, title, publisher, homepage, license, description, used_for, vintage, files: [{file, url, retrieved, sha256, bytes}]}`,
 one entry per registered source (`pipeline/sources/`, ordered by id), including the committed-CSV sources
-(`ManualCsvSource`: `education`, `pdrb`, `region_crosswalk`, `wages`), whose files are copied into `data/raw/<id>/` with
+(`ManualCsvSource`: `capitals`, `education`, `pdrb`, `region_crosswalk`, `wages`), whose files are copied into `data/raw/<id>/` with
 a manifest entry (url and retrieved from the CSV's `.meta.json`) so they carry a sha256 like any download. Today's ids:
-`bps_api`, `bps_regions`, `education`, `etopo`, `geoboundaries`, `landcover`, `natural_earth`, `pdrb`,
+`bps_api`, `bps_regions`, `capitals`, `education`, `etopo`, `geoboundaries`, `landcover`, `natural_earth`, `pdrb`,
 `region_crosswalk`, `wages`, `wri_gppd`. `files` lists only files the latest `process()` used (`_files`), or every
 manifest entry if the source didn't say. A file saved by `download_prefix()` has a `partial` note in the manifest, and
 its `sha256`/`bytes` describe the saved part. A manifest URL never holds the BPS key (stored as `<KEY>`).
