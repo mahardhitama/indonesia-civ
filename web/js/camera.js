@@ -142,6 +142,29 @@ export class Camera {
     return this.moving;
   }
 
+  // Where the current motion is heading: steps a copy of the camera ahead (up to maxMs) and returns the union of the
+  // views it passes through and the lowest scale reached, stopping before the scale drops below minScale or the
+  // union at that scale grows past maxPx css px². null when nothing is moving.
+  lookahead(minScale, maxPx, maxMs = 2500) {
+    if (!this.moving) return null;
+    const c = Object.assign(Object.create(Camera.prototype), this, {
+      flight: this.flight && { ...this.flight },
+      zoomTarget: this.zoomTarget && { ...this.zoomTarget },
+      pan: { ...this.pan },
+    });
+    const box = this.view();
+    let s = this.scale;
+    for (let t = 0; t < maxMs && c.moving; t += 1000 / 60) {
+      c.step(1 / 60);
+      const v = c.view(), s1 = Math.min(s, c.scale);
+      const x0 = Math.min(box.x0, v.x0), y0 = Math.min(box.y0, v.y0), x1 = Math.max(box.x1, v.x1), y1 = Math.max(box.y1, v.y1);
+      if (s1 < minScale || (x1 - x0) * (y1 - y0) * s1 * s1 > maxPx) break;
+      Object.assign(box, { x0, y0, x1, y1 });
+      s = s1;
+    }
+    return { ...box, s };
+  }
+
   clamp() {
     this.x = Math.min(this.worldW, Math.max(0, this.x));
     this.y = Math.min(this.worldH, Math.max(0, this.y));

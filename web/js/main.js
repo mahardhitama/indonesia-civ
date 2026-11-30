@@ -74,7 +74,7 @@ async function main() {
   const snapshot = await snapshotModule;
 
   const canvas = document.getElementById("map");
-  const ctx = canvas.getContext("2d");
+  const ctx = canvas.getContext("2d", { alpha: false }); // fully painted every frame: an opaque layer composites cheaper
   const cam = new Camera(world.width, world.height);
   let dpr = 1;
   let hits = [];
@@ -101,7 +101,7 @@ async function main() {
   // Tiles, glyphs, rivers, borders, labels and resources are rendered into an offscreen canvas covering the view
   // plus a margin. Panning blits it; zooming blits it scaled and re-renders once the camera settles.
   const cache = { cv: document.createElement("canvas"), key: null, vp: null, hits: { resources: [] } };
-  const cctx = cache.cv.getContext("2d");
+  const cctx = cache.cv.getContext("2d", { alpha: false }); // drawStatic paints it edge to edge
   // Each registered layer's id, visibility and own sig() are part of the key, so toggling or restyling a layer
   // re-renders the cache (and nothing else does).
   const layersSig = () => staticLayers.map((l) => {
@@ -120,16 +120,10 @@ async function main() {
 
   // lead: [-1|0|1, -1|0|1], the direction a pan ran off the cache; the new cache reaches further that way (and less
   // the other way, same size), so a steady pan re-renders less often.
-  function renderStatic(lead = null) {
+  // ahead: a camera.lookahead() box {x0, y0, x1, y1, s} to cover instead of the current view (at its scale s).
+  function renderStatic(lead = null, ahead = null) {
     const t0 = performance.now();
-    const s = cam.scale;
-    const v = cam.view();
-    const m = CACHE_MARGIN / s;
-    const ox = lead ? lead[0] * PAN_LEAD * m : 0, oy = lead ? lead[1] * PAN_LEAD * m : 0;
-    const vp = {
-      x0: v.x0 - m + ox, y0: v.y0 - m + oy, x1: v.x1 + m + ox, y1: v.y1 + m + oy, s, dpr,
-      cssW: cam.w + 2 * CACHE_MARGIN, cssH: cam.h + 2 * CACHE_MARGIN,
-    };
+    const vp = staticVp(lead, ahead), s = vp.s;
     const W = Math.ceil(vp.cssW * dpr), H = Math.ceil(vp.cssH * dpr);
     if (cache.cv.width !== W || cache.cv.height !== H) {
       cache.cv.width = W;
@@ -138,12 +132,30 @@ async function main() {
     const hitsOut = {};
     drawStatic(cctx, vp, w, {
       lens: state.lens, showResources: state.showResources, resourceFilter: state.resourceFilter, selectedCity: state.selectedCity, hits: hitsOut,
-      layers: staticLayers, app,
+      layers: staticLayers, app, glyphTiles: glyphTiles.k === s * dpr ? glyphTiles : null,
     });
     cache.hits = { resources: hitsOut.resources || [] };
     cache.vp = vp;
     cache.key = cacheKey();
     record(perf.static, performance.now() - t0);
+  }
+
+  // The box (km) and scale renderStatic() covers.
+  function staticVp(lead, ahead) {
+    const v = ahead || cam.view();
+    const s = ahead ? ahead.s : cam.scale;
+    const m = CACHE_MARGIN / s;
+    const ox = lead ? lead[0] * PAN_LEAD * m : 0, oy = lead ? lead[1] * PAN_LEAD * m : 0;
+    const vp = {
+      x0: v.x0 - m + ox, y0: v.y0 - m + oy, x1: v.x1 + m + ox, y1: v.y1 + m + oy, s, dpr,
+      cssW: (v.x1 - v.x0) * s + 2 * CACHE_MARGIN, cssH: (v.y1 - v.y0) * s + 2 * CACHE_MARGIN,
+    };
+    // Origin on a whole device px, so the glyph tiles line up with it.
+    vp.x0 = Math.round(vp.x0 * s * dpr) / (s * dpr);
+    vp.y0 = Math.round(vp.y0 * s * dpr) / (s * dpr);
+    vp.x1 = vp.x0 + vp.cssW / s;
+    vp.y1 = vp.y0 + vp.cssH / s;
+    return vp;
   }
 
   // --- sprite warm-up ----------------------------------------------------------------------------------------
@@ -152,7 +164,8 @@ async function main() {
   // +/- key lands on warm caches. Any camera move, lens or toggle change abandons the remaining work.
   const WARM_STEPS = [1.25, 0.8]; // ~one wheel notch (e^±0.22) and one sprite bucket (2^±0.25) in, then out
   const WARM_STRIPS = 6;
-  const warm = { cv: null, ctx: null, handle: 0, jobs: [], sig: "" };
+  const warm = { cv: null, ctx: null, handle: 0, jobs: [], sig: "", ladder: new Set() };
+  const glyphTiles = { k: 0, s: 0, n: 0, map: new Map() }; // render/map.js glyphTile(): terrain glyphs kept for pans
   const idle = typeof requestIdleCallback === "function"
     ? (fn) => requestIdleCallback(fn, { timeout: 2000 })
     : (fn) => setTimeout(() => fn({ timeRemaining: () => 12, didTimeout: false }), 250);
@@ -164,16 +177,30 @@ async function main() {
     warm.handle = 0;
     warm.jobs = [];
     warm.sig = warmSig();
+    // Glyph tiles for the cache at this zoom first, so the next pan re-render blits them.
+    if (!state.lens && cache.vp?.s === cam.scale) {
+      if (glyphTiles.k !== cam.scale * dpr) Object.assign(glyphTiles, { k: cam.scale * dpr, s: cam.scale, n: 0, slices: 0 }).map.clear();
+      for (const tile of mapRender.glyphTileRange(glyphTiles, cache.vp)) if (!glyphTiles.map.has(`${tile}`)) warm.jobs.push({ tile });
+    }
     const v = cam.view();
     const cx = (v.x0 + v.x1) / 2, cy = (v.y0 + v.y1) / 2;
-    for (const f of WARM_STEPS) {
-      const s = cam.clampScale(cam.scale * f);
-      if (Math.abs(s / cam.scale - 1) < 0.05) continue; // at a zoom limit
+    const strips = (s, done) => {
       const hw = (cam.w / 2 + CACHE_MARGIN) / s, hh = (cam.h / 2 + CACHE_MARGIN) / s;
       const y0 = cy - hh, sh = (2 * hh) / WARM_STRIPS;
       for (let k = 0; k < WARM_STRIPS; k++) {
-        warm.jobs.push({ x0: cx - hw, x1: cx + hw, y0: y0 + k * sh, y1: y0 + (k + 1) * sh, s, dpr });
+        warm.jobs.push({ x0: cx - hw, x1: cx + hw, y0: y0 + k * sh, y1: y0 + (k + 1) * sh, s, dpr, done: k === WARM_STRIPS - 1 ? done : null });
       }
+    };
+    for (const f of WARM_STEPS) {
+      const s = cam.clampScale(cam.scale * f);
+      if (Math.abs(s / cam.scale - 1) < 0.05) continue; // at a zoom limit
+      strips(s, null);
+    }
+    // Then every sprite bucket (2^0.25 apart) over the whole zoom range, once per session: a first flight or deep
+    // zoom otherwise paints a new bucket's sprites in each of its frames (50-80 ms apiece here, more on slow machines).
+    for (let s = cam.minScale; s < cam.maxScale * 1.1; s *= 2 ** 0.25) {
+      const key = `${state.lens}|${Math.round(Math.log2(s * dpr) * 4)}`;
+      if (!warm.ladder.has(key)) strips(cam.clampScale(s), key);
     }
     if (warm.jobs.length) warm.handle = idle(runWarm);
   }
@@ -189,14 +216,32 @@ async function main() {
       const vp = warm.jobs.shift();
       try {
         const t0 = performance.now();
-        mapRender.warmSprites(warm.ctx, vp, w, { lens: state.lens, selectedCity: state.selectedCity, layers: staticLayers, app });
+        if (vp.tile) mapRender.glyphTile(glyphTiles, w, ...vp.tile);
+        else mapRender.warmSprites(warm.ctx, vp, w, { lens: state.lens, selectedCity: state.selectedCity, layers: staticLayers, app });
         record(perf.warm, performance.now() - t0);
+        if (vp.done) warm.ladder.add(vp.done);
       } catch (err) {
         console.warn("sprite warm-up failed", err);
         warm.jobs = [];
       }
     } while (warm.jobs.length && deadline.timeRemaining() > 6);
     if (warm.jobs.length) warm.handle = idle(runWarm);
+  }
+
+  // A settled zoom: build the new zoom's glyph tiles ~8 ms per frame while the old cache stays up, scaled, so the
+  // re-render blits them instead of stamping every glyph in one long frame. true while tiles are still missing
+  // (at most 8 frames: past the tile budget, building more would only evict the first ones).
+  function sliceGlyphTiles() {
+    const s = cam.scale;
+    if (glyphTiles.k !== s * dpr) Object.assign(glyphTiles, { k: s * dpr, s, n: 0, slices: 0 }).map.clear();
+    if (glyphTiles.slices++ >= 8) return false;
+    const t0 = performance.now();
+    for (const tile of mapRender.glyphTileRange(glyphTiles, staticVp(null, null))) {
+      if (glyphTiles.map.has(`${tile}`)) continue;
+      if (performance.now() - t0 > 8) return true;
+      mapRender.glyphTile(glyphTiles, w, ...tile);
+    }
+    return false;
   }
 
   function record(list, ms) {
@@ -214,22 +259,30 @@ async function main() {
     // Re-render when the cache misses the view, when the zoom has settled, or when a zoom-in gets too blurry.
     // A pinch counts as moving: the scale changes every pointer event, and re-rendering each one would stall.
     const settling = moving || gestureZoom;
-    if (!covers || (!settling && Math.abs(ratio - 1) > 1e-3) || ratio > 2) {
+    const settle = covers && !settling && Math.abs(ratio - 1) > 1e-3 && ratio <= 2;
+    if (settle && !state.lens && sliceGlyphTiles()) requestDraw(); // the scaled cache stays up a few frames more
+    else if (!covers || settle || ratio > 2) {
       // A pure pan (same layer, same zoom) that ran off an edge: lead the new cache in that direction.
       const pan = sameKey && cam.scale === c.s && !gestureZoom
         ? [v.x0 < c.x0 ? -1 : v.x1 > c.x1 ? 1 : 0, v.y0 < c.y0 ? -1 : v.y1 > c.y1 ? 1 : 0] : null;
-      renderStatic(pan);
+      // A zoom-out or flight in progress: cover where it is heading, at the lowest scale it reaches (at most 2× blur,
+      // at most ~1.5× the usual cache area), so the rest of it is blits and the landing needs no re-render.
+      const ahead = moving && !gestureZoom ? cam.lookahead(cam.scale / 2, 2.25 * cam.w * cam.h) : null;
+      renderStatic(pan, ahead);
       if (!settling) scheduleWarm();
     }
 
     const vp = cache.vp;
     const k = cam.scale / vp.s;
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.fillStyle = OCEAN_BG;
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    const [dx, dy] = cam.toScreen(vp.x0, vp.y0);
+    // The ocean backdrop only shows where the cache does not reach (mid zoom-out); skip the full-screen fill otherwise.
+    if (dx > 0 || dy > 0 || dx + vp.cssW * k < cam.w || dy + vp.cssH * k < cam.h) {
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.fillStyle = OCEAN_BG;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.imageSmoothingEnabled = true;
-    const [dx, dy] = cam.toScreen(vp.x0, vp.y0);
     ctx.drawImage(cache.cv, dx, dy, vp.cssW * k, vp.cssH * k);
 
     const s = cam.scale;

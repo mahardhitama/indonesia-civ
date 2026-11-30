@@ -47,7 +47,7 @@ import { hash01 } from "../../hex.js";
 import { COVER } from "../../terrain.js";
 import { FOREIGN } from "../../world.js";
 import { css, mix, shade, parseHex } from "../../color.js";
-import { cityIsDot, metroSpill, SUBURB_ART } from "./city.js";
+import { cityIsDot, metroSpill, SUBURB_ART, CITY_DOT_RPX } from "./city.js";
 import { lodFor, atLeast } from "./lod.js";
 import { bucketPx, deviceScale, getSprite, drawSprite, makePattern, wrapDraw, rng, spriteStats } from "./sprites.js";
 
@@ -79,7 +79,9 @@ export function drawTerrainGlyphs(ctx, cells, w, { Rpx, s, lod, bridges } = {}) 
   // Bridges join relief across neighbouring hexes; a lone specimen hex (the dev gallery) is drawn without them.
   bridges = bridges ?? !(Array.isArray(cells) && cells.length === 1);
   const env = { w, R, Rpx, lod, upx, bridges, ground: null, upright: null, memo: new Map() };
-  const plans = planCache(w, `${lod}|${upx}|${Rpx}|${bridges}`);
+  // Rpx only matters to a plan through cityIsDot(), so the key holds its band, not Rpx: a zoom within a band re-uses plans.
+  const dotBand = CITY_DOT_RPX.filter((t) => Rpx >= t).length;
+  const plans = planCache(w, `${lod}|${upx}|${dotBand}|${bridges}`);
   for (const i of cells) {
     let pl = plans.get(i);
     if (!pl) {
@@ -107,22 +109,28 @@ export function drawTerrainGlyphs(ctx, cells, w, { Rpx, s, lod, bridges } = {}) 
   ctx.restore();
 }
 
-// Per-cell stamp plans depend only on the world, the cell and the zoom (lod, sprite bucket, Rpx for city tiles),
-// so while the map pans at one zoom the static layer re-renders without re-planning the cells it has seen. A few
-// zooms are kept (main.js warms sprites for the next zoom steps in idle time, which plans those too), least
-// recently used first out, each capped at PLAN_CACHE_CELLS cells. Plans hold their sprites, so a palette change
+// Per-cell stamp plans depend only on the world, the cell and the zoom (lod, sprite bucket, city dot band),
+// so while the map pans at one zoom the static layer re-renders without re-planning the cells it has seen. Zooms
+// are kept least recently used first out while they hold PLAN_CACHE_CELLS cells in all (main.js warms every zoom's
+// sprites in idle time, which plans them too, so a first flight through them re-uses those plans). Plans hold their sprites, so a palette change
 // that clears the sprite cache (sprites.js clearSprites, unused today) would also need to clear this one.
 const NONE = [];
-const PLAN_CACHE_ZOOMS = 3, PLAN_CACHE_CELLS = 40000;
+const PLAN_CACHE_CELLS = 120000;
 const planCaches = new WeakMap(); // world → Map<zoom key, Map<cell, {g, u}>> (Map order = recency)
 function planCache(w, key) {
   let byKey = planCaches.get(w);
   if (!byKey) planCaches.set(w, (byKey = new Map()));
   let map = byKey.get(key);
   if (map) byKey.delete(key);
-  if (!map || map.size > PLAN_CACHE_CELLS) map = new Map();
+  if (!map || map.size > PLAN_CACHE_CELLS / 3) map = new Map();
   byKey.set(key, map);
-  while (byKey.size > PLAN_CACHE_ZOOMS) byKey.delete(byKey.keys().next().value);
+  let cells = 0;
+  for (const m of byKey.values()) cells += m.size;
+  for (const [k, m] of byKey) {
+    if (cells <= PLAN_CACHE_CELLS || m === map) break;
+    byKey.delete(k);
+    cells -= m.size;
+  }
   return map;
 }
 

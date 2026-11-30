@@ -50,20 +50,110 @@ export function drawWater(ctx, vp, w, cells, opts = {}) {
   const Rpx = opts.Rpx ?? w.grid.R * s;
   const o = { ...opts, s, Rpx, lod: opts.lod ?? lodFor(Rpx), cells };
   worldT(ctx, vp);
-  blendWaterTiles(ctx, w, cells, Rpx);
+  if (!drawSeaRaster(ctx, vp, w, Rpx)) {
+    fillTiles(ctx, w, cells, true, 0.7 / s);
+    blendWaterTiles(ctx, w, cells, Rpx);
+  }
   drawOceanTexture(ctx, vp, o);
   worldT(ctx, vp);
   drawWaterGlyphs(ctx, cells, w, o);
   pendingShore = { w, cells, opts: o };
 }
 
+/** Fill the water (or land) cells among `cells` with their colour (world transform), corners grown by `grow` km so
+ *  neighbouring fills overlap (no seams). One path per colour and handful of hexes, not one per cell. */
+export function fillTiles(ctx, w, cells, water, grow) {
+  const { grid } = w;
+  const f = (grid.R + grow) / grid.R;
+  const K = grid.corners.map(([x, y]) => [x * f, y * f]);
+  const byColor = new Map();
+  for (const i of cells) {
+    if (!w.water[i] !== !water) continue;
+    const list = byColor.get(w.colors[i]);
+    if (list) list.push(i);
+    else byColor.set(w.colors[i], [i]);
+  }
+  for (const [color, list] of byColor) {
+    ctx.fillStyle = color;
+    // Small batches: one huge many-hex path fills far slower than a few hexes at a time.
+    for (let a = 0; a < list.length; a += 16) {
+      ctx.beginPath();
+      for (let b = a; b < Math.min(list.length, a + 16); b++) {
+        const i = list[b], x = grid.cx(i), y = grid.cy(i);
+        ctx.moveTo(x + K[0][0], y + K[0][1]);
+        for (let k = 1; k < 6; k++) ctx.lineTo(x + K[k][0], y + K[k][1]);
+        ctx.closePath();
+      }
+      ctx.fill();
+    }
+  }
+}
+
+// --- sea raster ----------------------------------------------------------------------------------------------------
+// Zoomed out, the sea tiles plus their blend are tens of thousands of stamps per render. Instead they are painted once
+// per colouring into a world-sized raster at SEA_PX device px per hex radius, and blitted while that is no more
+// than a 2× enlargement at dpr 1 (the same css-px softness on a hi-dpi screen, where it saves the most). Land cells
+// stay transparent (the land tiles cover them).
+const SEA_PX = 10; // ~3.7k × 1.6k px for this grid: under the 4096 px texture limit of weak GPUs
+const seaCache = new WeakMap(); // w.rgb → {canvas, x0, y0, k (raster px per km)}
+function seaRaster(w) {
+  let r = seaCache.get(w.rgb);
+  if (r) return r;
+  const { grid } = w;
+  const k = SEA_PX / grid.R;
+  const x0 = -grid.W, y0 = -grid.R, x1 = grid.W * (grid.cols + 1), y1 = grid.H * grid.rows + grid.R;
+  const canvas = newCanvas(Math.ceil((x1 - x0) * k), Math.ceil((y1 - y0) * k));
+  const g = canvas.getContext("2d");
+  g.setTransform(k, 0, 0, k, -x0 * k, -y0 * k);
+  const cells = allCells(w);
+  fillTiles(g, w, cells, true, 0.7 / k);
+  blendWaterTiles(g, w, cells, Infinity);
+  r = { canvas, x0, y0, k };
+  seaCache.set(w.rgb, r);
+  return r;
+}
+
+/** Blit the sea raster for vp (world transform set). false when hexes are too big for it (or no colours yet). */
+function drawSeaRaster(ctx, vp, w, Rpx) {
+  if (!w.rgb || Rpx > 2 * SEA_PX) return false;
+  const r = seaRaster(w);
+  const sx = Math.max(0, Math.floor((vp.x0 - r.x0) * r.k)), sy = Math.max(0, Math.floor((vp.y0 - r.y0) * r.k));
+  const ex = Math.min(r.canvas.width, Math.ceil((vp.x1 - r.x0) * r.k)), ey = Math.min(r.canvas.height, Math.ceil((vp.y1 - r.y0) * r.k));
+  if (ex > sx && ey > sy) {
+    ctx.drawImage(r.canvas, sx, sy, ex - sx, ey - sy, r.x0 + sx / r.k, r.y0 + sy / r.k, (ex - sx) / r.k, (ey - sy) / r.k);
+  }
+  return true;
+}
+
 /** Soften the steps between sea tiles of different depth: each sea cell whose colour differs from a sea neighbour
  *  spreads its own colour over its edges with a soft radial falloff (lakes are one colour anyway). */
 function blendWaterTiles(ctx, w, cells, Rpx) {
   if (Rpx < 6 || !w.rgb) return;
-  const { grid, water, rgb } = w;
-  const R = grid.R, r1 = R * 1.25;
+  const { grid } = w;
+  const R = grid.R;
+  const b = blendInfo(w);
+  if (!b.colors.length) return;
+  const upx = bucketPx(deviceScale(ctx) * R, { min: 4, max: 48 }); // a soft falloff: low resolution is plenty
+  const atlas = blendAtlas(b, upx);
+  const n = atlas.slot, h = ((n - 2) / (2 * upx)) * R; // half the stamp, in km
   for (const i of cells) {
+    const k = b.slotOf[i] - 1;
+    if (k < 0) continue;
+    ctx.drawImage(atlas.canvas, (k % atlas.per) * n + 1, ((k / atlas.per) | 0) * n + 1, n - 2, n - 2,
+      grid.cx(i) - h, grid.cy(i) - h, 2 * h, 2 * h);
+  }
+}
+
+// Which sea cells blend (their colour differs from a sea neighbour), and with which colour; cached per colouring.
+const BLEND_R = 1.25; // in R units: full colour out to 0.45 R, gone at 1.25 R
+const blendCache = new WeakMap(); // w.rgb → {slotOf: Uint16Array (colour index + 1, 0 = no blend), colors, atlases}
+function blendInfo(w) {
+  let b = blendCache.get(w.rgb);
+  if (b) return b;
+  const { grid, water, rgb } = w;
+  const slotOf = new Uint16Array(grid.size);
+  const colors = [], index = new Map();
+  for (let i = 0; i < grid.size; i++) {
     const wt = water[i];
     if (!wt || wt === WATER_LAKE) continue;
     const c = rgb[i];
@@ -75,13 +165,34 @@ function blendWaterTiles(ctx, w, cells, Rpx) {
       diff = Math.abs(c[0] - q[0]) + Math.abs(c[1] - q[1]) + Math.abs(c[2] - q[2]) > 3;
     }
     if (!diff) continue;
-    const x = grid.cx(i), y = grid.cy(i);
-    const gr = ctx.createRadialGradient(x, y, R * 0.45, x, y, r1);
-    gr.addColorStop(0, `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},.6)`);
-    gr.addColorStop(1, `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},0)`);
-    ctx.fillStyle = gr;
-    ctx.fillRect(x - r1, y - r1, 2 * r1, 2 * r1);
+    const key = `${c[0] | 0},${c[1] | 0},${c[2] | 0}`;
+    if (!index.has(key)) index.set(key, colors.push(key));
+    slotOf[i] = index.get(key);
   }
+  b = { slotOf, colors, atlases: new Map() };
+  blendCache.set(w.rgb, b);
+  return b;
+}
+
+// Every blend colour's soft blob on ONE canvas, so the stamps share a texture and the GPU batches them.
+function blendAtlas(b, upx) {
+  let a = b.atlases.get(upx);
+  if (a) return a;
+  const slot = Math.ceil(2 * BLEND_R * upx) + 2; // 1 px clear border around each blob
+  const per = Math.ceil(Math.sqrt(b.colors.length));
+  const canvas = newCanvas(per * slot, Math.ceil(b.colors.length / per) * slot);
+  const g = canvas.getContext("2d");
+  b.colors.forEach((key, k) => {
+    const cx = (k % per) * slot + slot / 2, cy = ((k / per) | 0) * slot + slot / 2;
+    const gr = g.createRadialGradient(cx, cy, 0.45 * upx, cx, cy, BLEND_R * upx);
+    gr.addColorStop(0, `rgba(${key},.6)`);
+    gr.addColorStop(1, `rgba(${key},0)`);
+    g.fillStyle = gr;
+    g.fillRect(cx - slot / 2 + 1, cy - slot / 2 + 1, slot - 2, slot - 2);
+  });
+  a = { canvas, slot, per };
+  b.atlases.set(upx, a);
+  return a;
 }
 
 const newCanvas = (wd, ht) => {
@@ -488,17 +599,25 @@ function shoreGeom(w) {
   // a second time flips the parity, which gives the smoothed land region.
   const pad = 6 * R;
   const rect = [xMin - pad, yMin - pad, xMax - xMin + 2 * pad, yMax - yMin + 2 * pad];
-  const waterRegion = new Path2D();
-  waterRegion.rect(...rect);
-  for (const L of loops) {
-    waterRegion.moveTo(L.x[0], L.y[0]);
-    for (let k = 1; k < L.x.length; k++) waterRegion.lineTo(L.x[k], L.y[k]);
-    waterRegion.closePath();
-  }
-  const landRegion = new Path2D(waterRegion);
-  landRegion.rect(...rect);
+  const regions = new Map(); // stride → {water, land}
+  const regionsAt = (stride = 1) => {
+    let r = regions.get(stride);
+    if (r) return r;
+    const waterRegion = new Path2D();
+    waterRegion.rect(...rect);
+    for (const L of loops) {
+      waterRegion.moveTo(L.x[0], L.y[0]);
+      for (let k = stride; k < L.x.length; k += stride) waterRegion.lineTo(L.x[k], L.y[k]);
+      waterRegion.closePath();
+    }
+    const landRegion = new Path2D(waterRegion);
+    landRegion.rect(...rect);
+    regions.set(stride, (r = { water: waterRegion, land: landRegion }));
+    return r;
+  };
+  const full = regionsAt(1);
 
-  G = { water, wMask, lMask, loops, chunks, waterRegion, landRegion };
+  G = { water, wMask, lMask, loops, chunks, waterRegion: full.water, landRegion: full.land, regionsAt };
   geomCache.set(w, G);
   return G;
 }
@@ -516,13 +635,15 @@ function bboxOf(xs, ys, a, b) {
 
 const outside = (bb, view, pad) => bb[2] < view[0] - pad || bb[0] > view[2] + pad || bb[3] < view[1] - pad || bb[1] > view[3] + pad;
 
-/** Add a chunk's points to path P, pushed `off` km toward the water. */
-function traceChunk(P, c, off = 0) {
+/** Add a chunk's points to path P, pushed `off` km toward the water; every `stride`-th point (and the last). */
+function traceChunk(P, c, off = 0, stride = 1) {
   const { L, ix } = c;
-  for (let k = 0; k < ix.length; k++) {
+  const last = ix.length - 1;
+  for (let k = 0; ; k = Math.min(k + stride, last)) {
     const q = ix[k];
     const x = L.x[q] + L.nx[q] * off, y = L.y[q] + L.ny[q] * off;
     k ? P.lineTo(x, y) : P.moveTo(x, y);
+    if (k === last) break;
   }
 }
 
@@ -556,8 +677,22 @@ export function drawShore(ctx, w, cells, opts = {}) {
   const near = atLeast(lod, "near"), close = lod === "close";
   const K = grid.corners;
   const view = visibleRect(ctx);
+  // Small hexes: the smoothed coast has 8 points per hex edge; every 2nd or 4th is still smooth on screen, and the
+  // strokes and clips below get 2-4× cheaper.
+  const devR = R * deviceScale(ctx);
+  const stride = devR < 8 ? 4 : devR < 16 ? 2 : 1;
+  const region = G.regionsAt(stride);
 
   // 1. Lobes: wedges (cell centre → shore edge) in the neighbour's colour, clipped to the region they change to.
+  // Water- and land-clipped drawing never overlap, so each side is ONE clip: lobes, then that side's strokes
+  // (clipping to the whole coastline is the expensive part of this pass).
+  let lobes = null;
+  const fillLobes = (map) => {
+    for (const [colour, P] of map) {
+      ctx.fillStyle = colour;
+      ctx.fill(P);
+    }
+  };
   if (Rpx >= 4) {
     const toLand = new Map(), toWater = new Map();
     const gr = 1.03;
@@ -581,24 +716,7 @@ export function drawShore(ctx, w, cells, opts = {}) {
         else wedge(toWater, waterFill(w, j), x, y, d);
       }
     }
-    if (toLand.size) {
-      ctx.save();
-      ctx.clip(G.landRegion, "evenodd");
-      for (const [colour, P] of toLand) {
-        ctx.fillStyle = colour;
-        ctx.fill(P);
-      }
-      ctx.restore();
-    }
-    if (toWater.size) {
-      ctx.save();
-      ctx.clip(G.waterRegion, "evenodd");
-      for (const [colour, P] of toWater) {
-        ctx.fillStyle = colour;
-        ctx.fill(P);
-      }
-      ctx.restore();
-    }
+    lobes = { toLand, toWater };
   }
 
   // The visible shoreline, split into sea and lake shores, plus the offset surf lines.
@@ -610,31 +728,38 @@ export function drawShore(ctx, w, cells, opts = {}) {
     if (c.attr & A_VIRTUAL) continue;
     if (view && outside(c.bbox, view, padV)) continue;
     if (c.attr & A_LAKE) {
-      traceChunk(lake, c);
+      traceChunk(lake, c, 0, stride);
       nLake++;
-      if (close && !lens) traceChunk(ripple, c, R * 0.15);
+      if (close && !lens) traceChunk(ripple, c, R * 0.15, stride);
     } else {
-      traceChunk(sea, c);
+      traceChunk(sea, c, 0, stride);
       nSea++;
       if (near && !lens) {
-        traceChunk(surf1, c, R * 0.17);
-        if (close) traceChunk(surf2, c, R * 0.34);
+        traceChunk(surf1, c, R * 0.17, stride);
+        if (close) traceChunk(surf2, c, R * 0.34, stride);
       }
     }
   }
-  if (!nSea && !nLake) return;
+  if (!nSea && !nLake && !lobes) return;
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
 
   // 2. Water side. Strokes are centred on the shoreline and clipped, so each width shows by half.
   ctx.save();
-  ctx.clip(G.waterRegion, "evenodd");
+  ctx.clip(region.water, "evenodd");
+  if (lobes) fillLobes(lobes.toWater);
   if (lens) {
     ctx.strokeStyle = "rgba(225,240,245,.45)";
     ctx.lineWidth = px(2.2);
     if (nSea) ctx.stroke(sea);
     if (nLake) ctx.stroke(lake);
     ctx.restore();
+    if (lobes?.toLand.size) {
+      ctx.save();
+      ctx.clip(region.land, "evenodd");
+      fillLobes(lobes.toLand);
+      ctx.restore();
+    }
     return;
   }
   if (nSea) {
@@ -690,7 +815,8 @@ export function drawShore(ctx, w, cells, opts = {}) {
 
   // 3. Land side: a sandy beach rim on sea shores, a pale grassy-sand edge on lakes, with a brighter line at the waterline.
   ctx.save();
-  ctx.clip(G.landRegion, "evenodd");
+  ctx.clip(region.land, "evenodd");
+  if (lobes) fillLobes(lobes.toLand);
   if (nSea) {
     ctx.strokeStyle = "rgba(226,208,156,.55)";
     ctx.lineWidth = Math.max(R * 0.13, px(2.6));

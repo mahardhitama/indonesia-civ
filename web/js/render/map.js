@@ -15,7 +15,7 @@ import { LABEL_FONT, LABEL_SPACING, stateIndex, stateOutline } from "../world.js
 import { drawIcon, hasIcon } from "../icons.js";
 import { drawTerrainGlyphs, GLYPHS_MIN_RPX } from "./art/terrain.js";
 import { drawCityTile, cityTileVisible, cityIsDot, metroSpill } from "./art/city.js";
-import { drawWater, drawRivers, drawStraits, strokeSegs } from "./art/water.js";
+import { drawWater, drawRivers, drawStraits, strokeSegs, fillTiles } from "./art/water.js";
 import { lodFor } from "./art/lod.js";
 
 export const OCEAN_BG = OCEAN_DEEP_CSS;
@@ -88,11 +88,74 @@ function layerOpts(ctx, vp, w, opts, extra) {
  *                   app.registerStaticLayer in main.js), drawn at their z among the steps below (see Z)
  *   app             handed to the layers as o.app
  *   snapshot        true when drawing a share image (layers see o.snapshot)
+ *   glyphTiles      optional glyph tile cache {k, s, map} (see glyphTile); used when k = s * dpr and vp.x0, vp.y0
+ *                   sit on whole device px, else the glyphs are drawn directly
  *
  * A layer's draw(ctx, vp, w, o) starts in world units (km; o.screen() / o.world() switch transforms) with ctx saved
  * and restored around it. o = {Rpx, s, dpr, lod, lens, selectedCity, showResources, snapshot, app, cells, range,
  * world(), screen(), toScreen(x, y) → css px}. An error is logged once per layer and the layer is skipped.
  */
+// --- glyph tiles ---------------------------------------------------------------------------------------------------
+// The terrain glyphs are thousands of sprite blits per render, a cost per call, not per pixel. Cut into world-anchored
+// GLYPH_TILE device-px squares at one device scale and kept between renders, a pan re-render blits the tiles it has
+// instead. main.js owns the cache ({k: device px per km, s, map}) and fills it in idle time. Source-over composites
+// the same either way, so a tile matches drawing the glyphs directly when the render origin sits on a whole device px.
+export const GLYPH_TILE = 512;
+const GLYPH_TILE_BUDGET = 96; // canvases (24 M device px, like the sprite cache), least recently used out
+
+/** The glyph tile (i, j) of the cache (built on a miss): a canvas, or null for a tile without land. */
+export function glyphTile(tiles, w, i, j) {
+  const key = `${i},${j}`;
+  let t = tiles.map.get(key);
+  if (t !== undefined) {
+    tiles.map.delete(key);
+    tiles.map.set(key, t);
+    return t;
+  }
+  const { grid } = w;
+  const { k, s } = tiles, R = grid.R, pad = 3 * R; // 3 R covers the tallest art reaching in from outside
+  const x0 = (i * GLYPH_TILE) / k, y0 = (j * GLYPH_TILE) / k, x1 = x0 + GLYPH_TILE / k, y1 = y0 + GLYPH_TILE / k;
+  const { r0, r1, c0, c1 } = grid.range(x0 - pad, y0 - pad, x1 + pad, y1 + pad);
+  const cells = [];
+  for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) cells.push(r * grid.cols + c);
+  t = null;
+  if (R * s > GLYPHS_MIN_RPX && cells.some((c) => !w.water[c])) {
+    t = document.createElement("canvas");
+    t.width = t.height = GLYPH_TILE;
+    const g = t.getContext("2d");
+    g.setTransform(k, 0, 0, k, -i * GLYPH_TILE, -j * GLYPH_TILE);
+    drawTerrainGlyphs(g, cells, w, { Rpx: R * s, s, lod: lodFor(R * s) });
+  }
+  tiles.map.set(key, t);
+  if (t) tiles.n = (tiles.n || 0) + 1;
+  for (const [kk, old] of tiles.map) {
+    if (tiles.n <= GLYPH_TILE_BUDGET) break;
+    tiles.map.delete(kk);
+    if (old) tiles.n--;
+  }
+  return t;
+}
+
+/** Keys [i, j] of the glyph tiles covering vp at the cache's scale. */
+export function glyphTileRange(tiles, vp) {
+  const out = [], n = GLYPH_TILE / tiles.k;
+  for (let j = Math.floor(vp.y0 / n); j * n < vp.y1; j++) for (let i = Math.floor(vp.x0 / n); i * n < vp.x1; i++) out.push([i, j]);
+  return out;
+}
+
+function drawGlyphTiles(ctx, vp, w, tiles) {
+  const k = vp.s * vp.dpr, X = vp.x0 * k, Y = vp.y0 * k;
+  if (!tiles || tiles.k !== k || Math.abs(X - Math.round(X)) > 1e-3 || Math.abs(Y - Math.round(Y)) > 1e-3) return false;
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  for (const [i, j] of glyphTileRange(tiles, vp)) {
+    const t = glyphTile(tiles, w, i, j);
+    if (t) ctx.drawImage(t, i * GLYPH_TILE - Math.round(X), j * GLYPH_TILE - Math.round(Y));
+  }
+  ctx.restore();
+  return true;
+}
+
 export function drawStatic(ctx, vp, w, opts) {
   const { grid } = w;
   const { s, dpr } = vp;
@@ -142,26 +205,13 @@ export function drawStatic(ctx, vp, w, opts) {
   };
   upTo(Z.WATER);
 
-  // Corners grown by ~0.7px so neighbouring fills overlap (no seams).
-  const grow = (R + 0.7 / s) / R;
-  const K = grid.corners.map(([x, y]) => [x * grow, y * grow]);
-  const tile = (i) => {
-    const x = grid.cx(i), y = grid.cy(i);
-    ctx.beginPath();
-    ctx.moveTo(x + K[0][0], y + K[0][1]);
-    for (let k = 1; k < 6; k++) ctx.lineTo(x + K[k][0], y + K[k][1]);
-    ctx.fillStyle = w.colors[i];
-    ctx.fill();
-  };
-
   // 1. Water tiles, then the water art (texture, per-cell decoration, coast foam).
-  for (const i of cells) if (w.water[i]) tile(i);
   drawWater(ctx, vp, w, cells, { Rpx, s, lod });
   lap("water");
 
   // 2. Land tiles.
   upTo(Z.LAND);
-  for (const i of cells) if (!w.water[i]) tile(i);
+  fillTiles(ctx, w, cells, false, 0.7 / s);
   lap("land");
   if (w.dim) drawBandEdge(ctx, w, r0, r1, c0, c1, s);
 
@@ -186,7 +236,9 @@ export function drawStatic(ctx, vp, w, opts) {
   // 4. Biome + relief glyphs (terrain view only, readable sizes only).
   lap("grid");
   upTo(Z.GLYPHS);
-  if (!opts.lens && Rpx > GLYPHS_MIN_RPX) drawTerrainGlyphs(ctx, cells, w, { Rpx, s, lod });
+  if (!opts.lens && Rpx > GLYPHS_MIN_RPX && !drawGlyphTiles(ctx, vp, w, opts.glyphTiles)) {
+    drawTerrainGlyphs(ctx, cells, w, { Rpx, s, lod });
+  }
   lap("glyphs");
 
   // 5. Rivers and borders, clipped to the world rectangle.

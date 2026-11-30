@@ -47,6 +47,7 @@ import { lodFor } from "./lod.js";
 import { rng } from "./sprites.js";
 
 /** Cities draw as a dot (on top of the terrain) rather than a full tile when hexes are small. */
+export const CITY_DOT_RPX = [9, 18, 26]; // the hex radii where cityIsDot() can change (terrain.js keys plans by them)
 export const cityIsDot = (city, Rpx) =>
   Rpx < 9 || (Rpx < 18 && city.population < 2.5e5) || (Rpx < 26 && city.population < 1e5);
 

@@ -29,8 +29,7 @@ svg.icon { display: inline-block; flex: none; }
   border: 1px solid var(--line);
   box-shadow: 0 0 0 1px rgba(0,0,0,.6), 0 8px 24px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,235,190,.08);
   border-radius: 6px;
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
+  /* No backdrop-filter: the background is 98% opaque, so a blur was invisible but re-ran on every map frame. */
 }
 
 .icon-btn {
