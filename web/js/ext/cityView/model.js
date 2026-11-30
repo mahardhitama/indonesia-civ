@@ -1,55 +1,51 @@
 // City View data model: everything the city screen and its map layer show, derived from cities.json,
-// nation.json, lenses.json, world.json and resources.json. Pure functions over app.data / app.w (no DOM).
+// nation.json, states.json, lenses.json, world.json and resources.json. Pure functions over app.data / app.w (no DOM).
 
-// Industry → short label, district colour (the medallion behind its icon) and icon id (icons.js i-<key>).
+// BPS lapangan usaha → short label and medallion colour; the icon is icons.js i-<key>.
 export const INDUSTRY = {
-  agriculture: { short: "Agriculture", color: "#4f7a2a" },
-  mining: { short: "Mining", color: "#6a5038" },
-  construction: { short: "Construction", color: "#8a5426" },
-  manufacturing: { short: "Manufacturing", color: "#9a5a22" },
-  wholesale: { short: "Wholesale", color: "#7a6420" },
-  retail: { short: "Retail", color: "#8a6a1e" },
-  transportation: { short: "Logistics", color: "#3d5f73" },
-  utilities: { short: "Utilities", color: "#2a5f86" },
-  information: { short: "Information", color: "#25557e" },
-  finance: { short: "Finance", color: "#7a6420" },
-  real_estate: { short: "Real estate", color: "#6b4a2f" },
-  professional: { short: "Professional", color: "#2b4f8a" },
-  management: { short: "Management", color: "#4a4a7a" },
-  admin: { short: "Admin services", color: "#4b5a68" },
-  education: { short: "Education", color: "#2a3f7a" },
-  health: { short: "Health care", color: "#7a2f2f" },
-  arts: { short: "Arts", color: "#5b3a7e" },
-  accommodation: { short: "Hospitality", color: "#6e3a5e" },
-  other: { short: "Other services", color: "#4b4b4b" },
-  public_admin: { short: "Government", color: "#3a5a4a" },
-  government: { short: "Government", color: "#3a5a4a" },
+  pertanian: { short: "Pertanian", color: "#4f7a2a" },
+  pertambangan: { short: "Pertambangan", color: "#6a5038" },
+  industri: { short: "Industri", color: "#9a5a22" },
+  listrik_gas: { short: "Listrik & gas", color: "#2a5f86" },
+  air_limbah: { short: "Air & limbah", color: "#2a5f86" },
+  konstruksi: { short: "Konstruksi", color: "#8a5426" },
+  perdagangan: { short: "Perdagangan", color: "#8a6a1e" },
+  transportasi: { short: "Transportasi", color: "#3d5f73" },
+  akomodasi: { short: "Akomodasi & makan", color: "#6e3a5e" },
+  informasi: { short: "Informasi", color: "#25557e" },
+  keuangan: { short: "Keuangan", color: "#7a6420" },
+  real_estat: { short: "Real estat", color: "#6b4a2f" },
+  jasa_perusahaan: { short: "Jasa perusahaan", color: "#2b4f8a" },
+  pemerintahan: { short: "Pemerintahan", color: "#3a5a4a" },
+  pendidikan: { short: "Pendidikan", color: "#2a3f7a" },
+  kesehatan: { short: "Kesehatan", color: "#7a2f2f" },
+  jasa_lainnya: { short: "Jasa lainnya", color: "#5b3a7e" },
+  jasa: { short: "Jasa", color: "#4b5a68" },
 };
-export const industryIcon = (k) => `i-${k === "government" ? "public_admin" : k}`;
+export const industryIcon = (k) => `i-${k}`;
 
 // Land-use groups shown as a hex's "tile yield" (world.json pct keys → group). Cover ids give the map colour.
 export const LAND = [
-  { key: "built", label: "Built-up", icon: "l-developed", cover: 9, keys: ["developed"] },
-  { key: "farm", label: "Farmland", icon: "l-farmland", cover: 7, keys: ["crop", "pasture"] },
-  { key: "forest", label: "Forest", icon: "l-forest", cover: 3, keys: ["forest"] },
-  { key: "open", label: "Open land", icon: null, cover: 4, keys: ["grass", "shrub", "wetland"] },
+  { key: "built", label: "Permukiman", icon: "l-developed", cover: 9, keys: ["developed"] },
+  { key: "farm", label: "Lahan pertanian", icon: "l-farmland", cover: 7, keys: ["crop", "pasture"] },
+  { key: "forest", label: "Hutan", icon: "l-forest", cover: 3, keys: ["forest"] },
+  { key: "open", label: "Lahan terbuka", icon: null, cover: 4, keys: ["grass", "shrub", "wetland"] },
 ];
 
 const sum = (o) => Object.values(o || {}).reduce((a, v) => a + (Number.isFinite(v) ? v : 0), 0);
 const HEX_AREA = (R) => (3 * Math.sqrt(3) / 2) * R * R; // km² of one hex
 
-/** Industries by jobs (ACS C24030, where residents work) with location quotients vs the nation. */
-export function jobIndustries(city, nation) {
-  const n = nation.nation;
+/** Workers by field (BPS Sakernas: pertanian / industri / jasa) with location quotients vs the province. */
+export function jobIndustries(city, nation, prov) {
   const total = city.employed || sum(city.jobs) || 1;
-  const nTotal = n.employed || sum(n.jobs) || 1;
+  const pTotal = prov?.employed || sum(prov?.jobs) || 0;
   return Object.entries(city.jobs || {})
     .filter(([, v]) => Number.isFinite(v) && v > 0)
     .map(([key, jobs]) => {
       const share = jobs / total;
-      const natShare = (n.jobs?.[key] || 0) / nTotal;
+      const refShare = pTotal ? (prov.jobs?.[key] || 0) / pTotal : 0;
       return {
-        key, jobs, share, natShare, lq: natShare > 0 ? share / natShare : null,
+        key, jobs, share, refShare, lq: refShare > 0 ? share / refShare : null,
         label: nation.industries?.[key] || key, short: INDUSTRY[key]?.short || key,
         color: INDUSTRY[key]?.color || "#3a4a5e", icon: industryIcon(key),
       };
@@ -57,38 +53,25 @@ export function jobIndustries(city, nation) {
     .sort((a, b) => b.jobs - a.jobs);
 }
 
-/** GDP by industry (BEA CAGDP2) with shares and location quotients vs U.S. GDP shares. */
-export function gdpIndustries(city, nation) {
+/** PDRB by lapangan usaha (BPS, ADHB) with shares and location quotients vs the province's PDRB shares. */
+export function gdpIndustries(city, nation, prov) {
   const g = city.gdp_by_industry;
-  const ng = nation.nation.gdp_by_industry || {};
   if (!g) return [];
-  // Shares of the metro's whole GDP (not of the disclosed industries only), so a withheld sector cannot inflate
-  // the others.
+  const pg = prov?.gdp_by_industry || {};
+  // Shares of the whole PDRB (BPS's published total), not of the listed sectors only.
   const total = Number.isFinite(city.gdp) && city.gdp > 0 ? city.gdp : sum(g) || 1;
-  const nTotal = Number.isFinite(nation.nation.gdp) && nation.nation.gdp > 0 ? nation.nation.gdp : sum(ng) || 1;
-  const est = new Set(city.gdp_estimated || []);
-  const rows = Object.entries(g)
+  const pTotal = Number.isFinite(prov?.gdp) && prov.gdp > 0 ? prov.gdp : 0;
+  return Object.entries(g)
     .filter(([, v]) => Number.isFinite(v) && v > 0)
     .map(([key, value]) => {
-      const share = value / total, natShare = (ng[key] || 0) / nTotal;
+      const share = value / total, refShare = pTotal ? (pg[key] || 0) / pTotal : 0;
       return {
-        key, value, share, natShare, lq: natShare > 0 ? share / natShare : null, estimated: est.has(key),
-        label: key === "government" ? "Government" : nation.industries?.[key] || key,
+        key, value, share, refShare, lq: refShare > 0 ? share / refShare : null,
+        label: nation.gdp_industries?.[key] || key, letter: nation.gdp_letters?.[key] || "",
         short: INDUSTRY[key]?.short || key, color: INDUSTRY[key]?.color || "#3a4a5e", icon: industryIcon(key),
       };
     })
     .sort((a, b) => b.value - a.value);
-  // What BEA still withholds after recovery, as its own grey row.
-  const und = Number.isFinite(city.gdp_undisclosed) ? city.gdp_undisclosed
-    : Object.values(g).some((v) => v == null) && Number.isFinite(city.gdp) ? Math.max(0, city.gdp - sum(g)) : 0;
-  if (und > 0) {
-    const missing = Object.entries(g).filter(([, v]) => v == null).map(([k]) => k);
-    rows.push({
-      key: "undisclosed", value: und, share: und / total, natShare: 0, lq: null, undisclosed: true, missing,
-      label: "Undisclosed by BEA", short: "Undisclosed", color: "#4a5260", icon: "lock",
-    });
-  }
-  return rows;
 }
 
 function landOf(w, cell) {
@@ -121,7 +104,7 @@ export function buildModel(app, city) {
     .filter((c) => c != null && c >= 0);
   const mask = new Set(footprint);
 
-  // Resource sites of the metro (resources.json items tagged with this cbsa), biggest first per type.
+  // Power plants of the kab/kota (resources.json items whose cbsa is this kab/kota id), biggest first per type.
   const items = resources?.items || [];
   const typeById = new Map((resources?.types || []).map((t) => [t.id, t]));
   const sites = [];
@@ -151,22 +134,10 @@ export function buildModel(app, city) {
     };
   });
 
-  // Industries (ACS) and GDP by industry (BEA). The map's districts are the real ones from districts.json (BLS
-  // QCEW), placed by placeDistricts() once that file arrives; until then there are none.
-  const inds = jobIndustries(city, nation);
-  const gdpInds = gdpIndustries(city, nation);
-  // District plaques go on footprint hexes near the centre that have no resource site and no other city; the rest
-  // (small metros) sit in a row inside the city's own hex.
-  const cx = grid.cx(city.cell), cy = grid.cy(city.cell);
-  // The city's banner stands over the hexes just north of it, so those come after the other near hexes.
-  const R = grid.R;
-  const cost = (c) => {
-    const dx = grid.cx(c) - cx, dy = grid.cy(c) - cy;
-    return Math.hypot(dx, dy) + (dy < -0.5 * R && dy > -3.2 * R && Math.abs(dx) < 3 * R ? 3 * R : 0);
-  };
-  const free = footprint
-    .filter((c) => c !== city.cell && !siteCells.has(c) && !w.cityByCell.has(c))
-    .sort((a, b) => cost(a) - cost(b) || a - b);
+  // Workers by field and PDRB by lapangan usaha, compared with the province (BPS publishes no national total).
+  const prov = stateIdx >= 0 ? app.data.states?.[stateIdx] || null : null;
+  const inds = jobIndustries(city, nation, prov);
+  const gdpInds = gdpIndustries(city, nation, prov);
 
   // Bounding box of the footprint (km).
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
@@ -185,36 +156,10 @@ export function buildModel(app, city) {
 
   return {
     city, N, nation, stateIdx, hexArea: area, stateRGB, states, footprint, mask, tiles, residentsSum,
-    sites, siteCells, inds, gdpInds, free, districts: [], placed: [], inCity: [],
+    sites, siteCells, inds, gdpInds, prov, placed: [], inCity: [], // placed / inCity: no district plaques here
     bbox: Number.isFinite(x0) ? { x0, y0, x1, y1 } : null,
     peers,
   };
-}
-
-/**
- * Put the metro's districts on the map (schematic positions): the first ones on the free footprint hexes nearest
- * the city, the rest in a row inside the city's own hex. list = [{id, short, mapLq, color, icon, …}] (districts.js
- * cityDistricts). Sets m.districts, m.placed and m.inCity; the map layer reads them on its next frame.
- */
-export function placeDistricts(m, list) {
-  const ds = (list || []).map((d) => ({ ...d, lq: d.mapLq ?? null }));
-  m.districts = ds;
-  m.placed = [];
-  m.inCity = [];
-  ds.forEach((d, k) => {
-    if (k < m.free.length) m.placed.push({ ...d, cell: m.free[k] });
-    else m.inCity.push(d);
-  });
-}
-
-/** Population series [{year, value}] from pop_series (null years dropped). */
-export function popSeries(city) {
-  const s = city.pop_series;
-  if (!s || typeof s !== "object") return [];
-  return Object.entries(s)
-    .filter(([, v]) => Number.isFinite(v))
-    .map(([y, v]) => ({ year: +y, value: v }))
-    .sort((a, b) => a.year - b.year);
 }
 
 /** How many cities have a non-null rank for this key (the "of N"). */
@@ -224,14 +169,11 @@ export function rankCount(cities, key) {
   return n;
 }
 
-/** A resource value with its unit, short ("3.9 GW", "878 jobs"). */
+/** A resource value with its unit, short ("3,9 GW", "660 MW"). */
 export function resourceValue(item, type, compact) {
   const v = item.value;
   if (!Number.isFinite(v)) return "";
   const u = type?.unit || "";
-  if (u === "MW") return v >= 1000 ? `${(v / 1000).toFixed(v >= 10000 ? 0 : 1)} GW` : `${Math.round(v)} MW`;
-  if (u === "employees") return `${compact(v)} workers`;
-  if (/tons/.test(u)) return `${compact(v)} t/yr`;
-  if (/km²/.test(u)) return `${compact(v)} km² play`;
+  if (u === "MW") return v >= 1000 ? `${(v / 1000).toLocaleString("id-ID", { maximumFractionDigits: v >= 10000 ? 0 : 1 })} GW` : `${Math.round(v)} MW`;
   return `${compact(v)} ${u}`.trim();
 }

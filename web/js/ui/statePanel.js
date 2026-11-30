@@ -1,7 +1,7 @@
 import { css } from "../color.js";
 import { esc, popShort } from "../format.js";
 import { isCapital } from "../world.js";
-import { yieldGrid, amenities, industries, gdpRow, popLine, growthSpan, showPanel } from "./infoPanel.js";
+import { yieldGrid, welfare, industries, gdpRow, popLine, growthSpan, showPanel } from "./infoPanel.js";
 
 /**
  * Opens the panel for state `idx` (index into world.json states / states.json).
@@ -15,11 +15,12 @@ export function openStatePanel(idx, ctx) {
   let st = ctx.states?.[idx];
   if (st && geo.fips && st.fips && st.fips !== geo.fips) st = ctx.states.find((s) => s.fips === geo.fips);
   st = st || { ...geo };
-  const name = st.name || geo.name || "State";
+  const name = st.name || geo.name || "Provinsi";
   const abbr = st.abbr || geo.abbr || "";
   const count = ctx.states?.length || w.raw.states.length;
 
-  const cities = (ctx.cities || []).filter((c) => (c.states || []).includes(abbr)).slice(0, 8);
+  const all = (ctx.cities || []).filter((c) => (c.states || []).includes(abbr));
+  const cities = all.slice(0, 8);
   const cityRows = cities.length
     ? `<div class="city-list">${cities
         .map((c) => {
@@ -29,7 +30,7 @@ export function openStatePanel(idx, ctx) {
             <span class="cr-pop">${popShort(c.population)}</span><span class="cr-go" aria-hidden="true">›</span></button>`;
         })
         .join("")}</div>`
-    : `<p class="muted">No metro or micro areas in this state's data.</p>`;
+    : `<p class="muted">Tidak ada kab/kota untuk provinsi ini.</p>`;
 
   const hasEcon = st.population != null || st.yields;
   showPanel({
@@ -37,15 +38,15 @@ export function openStatePanel(idx, ctx) {
     stripe: css(w.stateColor[idx] || [190, 190, 190]),
     title: name,
     sub: `${esc(abbr)}${geo.fips ? ` · kode ${esc(geo.fips)}` : ""}`,
-    headExtra: hasEcon ? popLine(st, growthSpan(st, n)) : "",
+    headExtra: hasEcon ? popLine(st, growthSpan(st)) : "",
     sections: [
-      st.yields && { title: "Yields · rank among states", html: `<div class="yield-grid">${yieldGrid(nation, st.yields, st.ranks, count)}</div>` },
-      hasEcon && { title: "Amenities &amp; Housing", html: amenities(st, n) + gdpRow(st) },
-      st.jobs && { title: "Top industries · where people work", html: industries(st, nation, 8) },
-      { title: "Biggest cities", html: cityRows },
-      !hasEcon && { title: "Data", html: `<p class="muted">State statistics are not in this data build (states.json is missing).</p>` },
+      st.yields && { title: "Hasil · peringkat antarprovinsi", html: `<div class="yield-grid">${yieldGrid(nation, st.yields, st.ranks, count)}</div>` },
+      hasEcon && { title: "Ekonomi &amp; pekerjaan", html: gdpRow(st) + welfare(st, n) },
+      st.jobs && { title: "Pekerja menurut lapangan usaha", html: industries(st, nation, 8) },
+      { title: `Kab/kota terbesar <span class="muted">(${cities.length} dari ${all.length})</span>`, html: cityRows },
+      !hasEcon && { title: "Data", html: `<p class="muted">Statistik provinsi tidak ada di data ini (states.json tidak ada).</p>` },
     ],
-    foot: `Source: ${esc(nation.vintage)}${nation.gdp_vintage ? `; GDP: ${esc(nation.gdp_vintage)}` : ""}. Ranks are among the ${count} mapped states + DC (1 = largest).`,
+    foot: `Sumber: BPS (${esc(nation.vintage)})${nation.gdp_vintage ? `; PDRB: ${esc(nation.gdp_vintage)}` : ""}. Peringkat di antara ${count} provinsi (1 = terbesar).`,
     onClose: ctx.onClose,
     onPedia: ctx.onPedia,
     wire(panel) {

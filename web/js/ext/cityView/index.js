@@ -1,17 +1,12 @@
-// City View: a Civ-style city screen as an app mode ("city").
+// City View ("Tampilan Kota"): a strategy-game style city screen for one kab/kota, as an app mode ("city").
 //
-//   * Clicking a city on the map opens it directly; the quick city panel (search, reports, state lists) gets an
-//     "Open City View" button. Esc or the ✕ leaves it and flies back to the camera from before.
+//   * Clicking a city on the map opens it directly; the quick city panel (search, reports, province lists) gets an
+//     "Buka Tampilan Kota" button. Esc or the ✕ leaves it and flies back to the camera from before.
 //   * URL: #city=<id>&view=city round-trips (the "view" hash key); Back leaves the view.
-//   * Map: the metro footprint is outlined in its state colour with a glow, the rest is dimmed; each hex shows
-//     estimated residents and its main land use; the metro's resource sites are labelled; its real districts
-//     (districts.json, BLS QCEW, plus military.json's Encampment) stand on nearby hexes at schematic positions.
+//   * Map: the kab/kota footprint is outlined in its province colour with a glow, the rest is dimmed; each hex shows
+//     estimated residents and its main land use; the kab/kota's power plants are labelled.
 //   * Screen: a right-hand dock (a bottom sheet on phones), see screen.js.
-//   * Banners: zoomed in, the banners that show their yield row also carry the city-type badge (districts.json),
-//     handed to render/banners.js as app.state.cityBadges; districts.json loads the first time the map is zoomed in
-//     that far (or a City View opens).
-import { buildModel, placeDistricts } from "./model.js";
-import { badgeOf } from "./districts.js";
+import { buildModel } from "./model.js";
 import { createMapLayer } from "./mapLayer.js";
 import { createBannerFocus } from "./bannerFocus.js";
 import { render, goToSection } from "./screen.js";
@@ -56,23 +51,10 @@ export async function install(app) {
     const b = document.createElement("button");
     b.type = "button";
     b.className = "cv-open";
-    b.innerHTML = `<span class="cv-open-ic" aria-hidden="true">${icon("layers", "▦", { size: 15 })}</span><span>Open City View</span><span class="cv-open-go" aria-hidden="true">›</span>`;
-    b.title = `Open ${city.name} in the City View: its metro on the map, citizens, economy, workforce, resources and peers`;
+    b.innerHTML = `<span class="cv-open-ic" aria-hidden="true">${icon("layers", "▦", { size: 15 })}</span><span>Buka Tampilan Kota</span><span class="cv-open-go" aria-hidden="true">›</span>`;
+    b.title = `Buka ${city.name} di Tampilan Kota: wilayahnya di peta, penduduk, ekonomi, tenaga kerja, sumber daya, dan pembanding`;
     b.onclick = () => openCityView(city);
     head.appendChild(b);
-    addDistrictsLink(panel, city);
-  }
-
-  // The quick panel's industry list (ACS C24030: where residents work) is not the City View's Districts (BLS QCEW:
-  // industries concentrated in the metro's own jobs). A line under it says so and opens the Districts tab.
-  function addDistrictsLink(panel, city) {
-    const sec = [...panel.querySelectorAll(".cp-section")].find((s) => /where (people|residents) work/i.test(s.querySelector("h3")?.textContent || ""));
-    if (!sec || sec.querySelector(".cv-plink")) return;
-    const p = document.createElement("p");
-    p.className = "cv-plink";
-    p.innerHTML = `These are residents' industries (ACS). The metro's specialised districts, from jobs counted at employers (BLS QCEW), are in the City View. <button type="button">Districts ›</button>`;
-    p.querySelector("button").onclick = () => openCityView(city, { section: "districts" });
-    sec.appendChild(p);
   }
   app.panels.city = (city, ctx) => {
     lastCtx = ctx;
@@ -94,7 +76,7 @@ export async function install(app) {
     onCity: (c) => app.selectCity(c, { fly: true }),
   });
 
-  // opts.section (citizens, districts, economy, workforce, resources, compare) scrolls the dock to that section.
+  // opts.section (people, economy, workforce, resources, compare) scrolls the dock to that section.
   function openCityView(city, opts = {}) {
     if (!city) return;
     cv.section = opts.section || null;
@@ -121,7 +103,7 @@ export async function install(app) {
     cv.pinned = -1;
     layer.focus(-1);
 
-    cv.dock = app.ui.dock("right", { width: dockWidth(), label: `City View: ${city.name}` });
+    cv.dock = app.ui.dock("right", { width: dockWidth(), label: `Tampilan Kota: ${city.name}` });
     if (!same) {
       render(cv.dock, m, {
         onClose: () => leave(true),
@@ -130,13 +112,6 @@ export async function install(app) {
         onSite: (s) => flyToSite(s),
         onSiteHover: (s) => layer.focus(s ? s.item.cell ?? -1 : cv.pinned),
         onPedia: () => app.pedia?.open?.("Yields"),
-        loadCounties: () => app.loadCounties(),
-        loadData: (name) => app.loadData(name),
-        onDistricts: (list) => {
-          if (cv.model !== m) return;
-          placeDistricts(m, list);
-          app.requestDraw();
-        },
       });
       installSwipe(cv.dock);
     }
@@ -185,9 +160,8 @@ export async function install(app) {
     layer.focus(cv.pinned);
   }
 
-  // --- map legend (schematic note) --------------------------------------------------------------------------------
-  // One line (swatch · NAME · N hexes · ⓘ); the ⓘ opens the key and the note on the schematic districts. On
-  // desktop the "districts are schematic" line stays visible while folded; on phones only the one line shows.
+  // --- map legend ---------------------------------------------------------------------------------------------------
+  // One line (swatch · NAME · N hexes · ⓘ); the ⓘ opens the key.
   const LEGEND_KEY = "cityview.legendOpen";
   let legendOpen = null; // null: not chosen by the viewer yet
   try {
@@ -210,15 +184,12 @@ export async function install(app) {
     }
     const col = `rgb(${m.stateRGB.map((v) => v | 0).join(",")})`;
     const n = m.footprint.length;
-    cv.legend.setAttribute("aria-label", `${m.city.name} metro on the map`);
+    cv.legend.setAttribute("aria-label", `${m.city.name} di peta`);
     cv.legend.innerHTML = `
-      <div class="cv-ml-t"><i class="cv-ml-sw" style="--sc:${col}"></i><b title="${esc(m.city.full || m.city.name)}">${esc(m.city.name)}</b><span class="cv-ml-k">· ${n} hex${n === 1 ? "" : "es"}</span><button type="button" class="cv-ml-i" aria-controls="cv-ml-body" title="Map key">i</button></div>
-      <div class="cv-ml-sch">${icon("layers", "▦", { size: 11 })}District positions are schematic</div>
+      <div class="cv-ml-t"><i class="cv-ml-sw" style="--sc:${col}"></i><b title="${esc(m.city.full || m.city.name)}">${esc(m.city.name)}</b><span class="cv-ml-k">· ${n} heksagon</span><button type="button" class="cv-ml-i" aria-controls="cv-ml-body" title="Keterangan peta">i</button></div>
       <div class="cv-ml-body" id="cv-ml-body">
-        <div class="cv-ml-r"><span class="cv-ml-pill">${icon("pop", "👥", { size: 11 })}≈</span>residents per hex <small>(density × area)</small></div>
-        <div class="cv-ml-r"><span class="cv-ml-pill">${icon("l-developed", "▦", { size: 11 })}%</span>main land use</div>
-        <div class="cv-ml-r"><span class="cv-ml-hex" aria-hidden="true"></span>districts: real specialisations <small>(BLS QCEW)</small></div>
-        <p class="cv-ml-n">The districts are real (industries with a high share of the metro's jobs), but their positions are schematic: they are not where the jobs are.</p>
+        <div class="cv-ml-r"><span class="cv-ml-pill">${icon("pop", "👥", { size: 11 })}≈</span>penduduk per heksagon <small>(kepadatan × luas, perkiraan)</small></div>
+        <div class="cv-ml-r"><span class="cv-ml-pill">${icon("l-developed", "▦", { size: 11 })}%</span>tutupan lahan utama</div>
       </div>`;
     setLegendOpen(legendOpen ?? false);
   }
@@ -228,7 +199,7 @@ export async function install(app) {
     const b = cv.legend.querySelector(".cv-ml-i");
     if (b) {
       b.setAttribute("aria-expanded", open ? "true" : "false");
-      b.setAttribute("aria-label", open ? "Hide the map key" : "Show the map key");
+      b.setAttribute("aria-label", open ? "Sembunyikan keterangan peta" : "Tampilkan keterangan peta");
     }
   }
 
@@ -278,7 +249,7 @@ export async function install(app) {
     cv.timer = 0;
   }
 
-  // The hover tooltip says "Click to open the city"; inside the City View that is wrong for the open city (it is
+  // The hover tooltip says "Klik untuk membuka kab/kota"; inside the City View that is wrong for the open city (it is
   // already open: the line goes) and for its neighbours (a click switches the view). The tooltip belongs to the
   // core, so this rewrites its line after the core has drawn it.
   let hoverCity = null;
@@ -288,13 +259,13 @@ export async function install(app) {
     const tip = document.getElementById("tooltip");
     if (!tip) return;
     for (const s of tip.querySelectorAll("span.muted")) {
-      if (s.textContent !== "Click to open the city") continue;
+      if (s.textContent !== "Klik untuk membuka kab/kota") continue;
       if (hoverCity === cv.city) {
         const br = s.previousSibling;
         if (br && br.nodeName === "BR") br.remove();
         s.remove();
       } else {
-        s.textContent = "Click to open its City View";
+        s.textContent = "Klik untuk membuka Tampilan Kota-nya";
       }
     }
   });
@@ -440,7 +411,7 @@ export async function install(app) {
   addEventListener("resize", () => {
     clearTimeout(rz);
     rz = setTimeout(() => {
-      if (app.mode === MODE && cv.dock && !app.isMobile()) app.ui.dock("right", { width: dockWidth(), label: `City View: ${cv.city?.name || ""}` });
+      if (app.mode === MODE && cv.dock && !app.isMobile()) app.ui.dock("right", { width: dockWidth(), label: `Tampilan Kota: ${cv.city?.name || ""}` });
     }, 150);
   });
 
@@ -448,28 +419,6 @@ export async function install(app) {
   if (app.state.selectedCity && app.panels.element && !app.panels.element.hidden && app.panels.element.dataset.kind === "city") {
     addOpenButton(app.state.selectedCity);
   }
-
-  // --- city-type badges on the map banners ------------------------------------------------------------------------
-  // render/banners.js draws a badge on banners that show their yield row (zoomed in) when app.state.cityBadges
-  // (Map id → {label, color}) has one. districts.json is big, so it loads only once the map is zoomed in that far.
-  const BADGE_RPX = 24; // banners.js shows yield rows above this hex radius
-  function setBadges(dd) {
-    if (!dd?.cities) return;
-    const map = new Map();
-    for (const c of app.data.cities) {
-      const b = badgeOf(dd, c.id);
-      if (b?.district) map.set(c.id, { label: b.label, color: b.color });
-    }
-    app.state.cityBadges = map;
-    app.requestDraw();
-  }
-  const wantBadges = (Rpx) => {
-    if (Rpx > BADGE_RPX && app.data.districts === undefined) app.loadData("districts").catch(() => {});
-  };
-  app.on("data", (e) => { if (e?.name === "districts") setBadges(e.data); });
-  app.on("camera", (e) => wantBadges(e?.Rpx ?? 0));
-  if (app.data.districts) setBadges(app.data.districts);
-  else wantBadges(app.w.grid.R * app.cam.scale);
 
   app.cityView = { open: openCityView, close: () => leave(true), get city() { return cv.city; }, get model() { return cv.model; } };
 }

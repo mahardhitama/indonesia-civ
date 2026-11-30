@@ -5,24 +5,24 @@ const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent |
 const MOD = isMac ? "⌘" : "Ctrl";
 
 const ROWS = [
-  ["Move", [
-    [["Drag", "←↑→↓", "WASD"], "Pan the map"],
-    [["Scroll", "+", "–"], "Zoom in and out"],
-    [["Double-click"], "Zoom in on a spot"],
-    [["Two fingers"], "Pinch to zoom, drag to pan (touch)"],
-    [["Minimap"], "Click or drag to jump"],
+  ["Bergerak", [
+    [["Seret", "←↑→↓", "WASD"], "Geser peta"],
+    [["Gulir", "+", "–"], "Perbesar dan perkecil"],
+    [["Klik ganda"], "Perbesar satu titik"],
+    [["Dua jari"], "Cubit untuk zoom, seret untuk geser (layar sentuh)"],
+    [["Peta mini"], "Klik atau seret untuk melompat"],
   ]],
-  ["Explore", [
-    [["Click city"], "Open the city screen"],
-    [["Click land"], "Open that state"],
-    [["/", `${MOD} K`], "Search cities and states"],
-    [["L", "Shift L"], "Next / previous lens"],
-    [["Legend"], "Hover or drag the scale to show only that range"],
-    [["R"], "Show or hide resources"],
+  ["Jelajahi", [
+    [["Klik kab/kota"], "Buka panel kab/kota"],
+    [["Klik daratan"], "Buka provinsinya"],
+    [["/", `${MOD} K`], "Cari kab/kota dan provinsi"],
+    [["L", "Shift L"], "Lensa berikutnya / sebelumnya"],
+    [["Legenda"], "Arahkan atau seret skala untuk hanya menampilkan rentang itu"],
+    [["R"], "Tampilkan atau sembunyikan sumber daya"],
   ]],
-  ["Panels", [
-    [["?"], "This help"],
-    [["Esc"], "Close help, search, Almanac, then the panel"],
+  ["Panel", [
+    [["?"], "Bantuan ini"],
+    [["Esc"], "Tutup bantuan, pencarian, Almanak, lalu panel"],
   ]],
 ];
 
@@ -32,15 +32,15 @@ export function initHelp() {
   const card = modal.querySelector(".help-card");
   let restore = null;
   card.innerHTML = `
-    <button class="icon-btn help-close" data-close aria-label="Close help">${icon("close", "✕", { size: 13 })}</button>
-    <h2 id="help-title">${icon("help", "?", { size: 22 })}<span>Controls</span></h2>
+    <button class="icon-btn help-close" data-close aria-label="Tutup bantuan">${icon("close", "✕", { size: 13 })}</button>
+    <h2 id="help-title">${icon("help", "?", { size: 22 })}<span>Kontrol</span></h2>
     <div class="help-cols">${ROWS.map(([title, rows]) => `
       <section><h3>${title}</h3>${rows.map(([keys, what]) => `
         <div class="help-row"><span class="keys">${keys.map((k) => `<kbd>${k}</kbd>`).join("")}</span><span>${what}</span></div>`).join("")}
       </section>`).join("")}</div>
-    <p class="help-foot">Every number traces back to public data: open the <b>Almanac</b> for sources.
-      The link in the address bar always reopens this exact view.
-      Source code: <a href="usaciv-source.zip" download>usaciv-source.zip</a> (MIT; run it with uv, see its README).</p>`;
+    <p class="help-foot">Setiap angka berasal dari data publik: buka <b>Almanak</b> untuk sumbernya.
+      Tautan di bilah alamat selalu membuka kembali tampilan ini.
+      Kode sumber: <a href="usaciv-source.zip" download>usaciv-source.zip</a> (MIT; jalankan dengan uv, lihat README-nya).</p>`;
 
   const close = () => {
     if (modal.hidden) return;

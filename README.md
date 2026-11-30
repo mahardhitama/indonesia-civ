@@ -1,235 +1,150 @@
-# usaciv: the United States as a strategy game, built from real data
+# indonesia-civ: Indonesia sebagai peta strategi, dari data nyata
 
-**Live: [karpathy.ai/usaciv](https://karpathy.ai/usaciv)** · Source code:
-[usaciv-source.zip](https://karpathy.ai/usaciv/usaciv-source.zip) (also linked from the in-app help, `?`)
+Visualisasi (bukan gim) yang menggambar Indonesia **nyata** seperti peta strategi giliran. Medan heksagon berasal dari
+data ketinggian dan tutupan lahan. Setiap kabupaten/kota punya spanduk hasil yang dihitung dari PDRB menurut lapangan
+usaha. Sumber daya adalah pembangkit listrik nyata. Ada lensa, Tampilan Kota, laporan dengan peringkat, dan setiap angka
+dapat ditelusuri ke sumber publiknya di **Almanak** dalam aplikasi.
 
-![The lower 48 drawn as a 4X strategy map: painted hex terrain, rivers, state names and bronze city banners](docs/images/hero.jpg)
+Proyek ini adalah fork dari [usaciv](https://karpathy.ai/usaciv) karya Andrej Karpathy (MIT). Ini situs statis: modul
+ES biasa dan Canvas 2D, tanpa framework, tanpa npm, tanpa langkah build. Datanya dibangun oleh pipeline Python kecil
+yang hanya memakai pustaka standar.
 
-A visualizer (not a game) that draws the **real** United States like a turn-based strategy map. Hex terrain comes
-from elevation and land-cover data. Cities have yield banners built from GDP and job counts. Resources are real
-power plants, mines and shale plays. Roads, railroads, ports, forts and wonders sit on the tiles. There are lenses,
-a City View with citizens and districts, and a council of Advisors for slicing the data. Every number traces back
-to a public source in the in-app **Almanac**.
+## Isinya
 
-It is a static site: plain ES modules and Canvas 2D, with no framework, no npm and no build step. The data is built
-by a small Python pipeline that uses only the standard library, from public downloads that need no API keys.
+- **Peta.** 514 kabupaten/kota dan 38 provinsi (kode BPS terkini, setelah pemekaran Papua 2022) di atas grid heksagon
+  30 km pada proyeksi silinder sama-luas (CEA, meridian tengah 118°BT). Hutan, sawah, rawa, perbukitan, pegunungan,
+  Puncak Jaya bersalju, sungai dan danau. Semua gambar dibuat dengan kode.
+- **Hasil.** Bilah atas dan spanduk kab/kota menampilkan Pangan, Produksi, Emas, Sains dan Budaya. Semuanya porsi PDRB
+  atas dasar harga berlaku (BPS): Pangan = A, Produksi = B+C+F, Emas = total PDRB, Sains = J+M+N, Budaya = R+S+T+U.
+  Klik satu hasil untuk laporan dengan peringkat provinsi dan kab/kota.
+- **Lensa.** Kepadatan, PDRB per kapita, pertumbuhan ekonomi, kemiskinan, pengangguran (TPT), upah minimum, IPM, rata-rata
+  dan harapan lama sekolah, akses internet. Legendanya histogram yang bisa disorot, dan setiap lensa menyebut tahunnya.
+- **Panel kab/kota dan provinsi.** Hasil dan peringkat, PDRB, pertumbuhan, TPT, IPM, kemiskinan, upah minimum (UMK, atau
+  UMP provinsi bila tidak ada UMK), pendidikan (RLS, HLS, APS 16–18, melek huruf, internet) dan pekerja menurut lapangan
+  usaha.
+- **Tampilan Kota.** Klik kab/kota lalu *Buka Tampilan Kota*: penduduk, ekonomi dibandingkan dengan provinsinya, tenaga
+  kerja, pembangkit listrik, dan perbandingan dengan kab/kota sejenis.
+- **Sumber daya.** Pembangkit listrik dari WRI Global Power Plant Database di atas ambang ukuran (tekan `R`).
+- **Berbagi dan navigasi.** Setiap tampilan punya tautan (di hash URL), gambar bagikan 1600×900, pencarian dengan `/`,
+  bantuan dengan `?`. Berfungsi di ponsel.
 
-<table>
-  <tr>
-    <td><img src="docs/images/east-coast.jpg" alt="The Northeast at mid zoom: Interstates and railroads between city tiles, ports, universities and the city banners of New York, Philadelphia, Baltimore and Washington"></td>
-    <td><img src="docs/images/california.jpg" alt="Central California up close: the snowy Sierra, Central Valley farmland and the coast from San Luis Obispo to Los Angeles"></td>
-  </tr>
-  <tr>
-    <td><img src="docs/images/rockies.jpg" alt="The Rockies and the Colorado Plateau: snow-capped ranges, mesas, the Great Basin, Denver and Salt Lake City"></td>
-    <td><img src="docs/images/lens-income.jpg" alt="The income lens: every county coloured by median household income"></td>
-  </tr>
-</table>
+## Mulai cepat
 
-## What's in it
-
-- **The map.** Painted hex terrain: forests, crop patchwork, wooded hills, snowy ranges, Great Basin ranges and
-  playas, Colorado Plateau mesas, marsh and suburbs. Coasts and lakes are smoothed. There are rivers and state
-  colours. Cities grow from villages into skylines across several hexes. All art is drawn in code.
-- **Yields.** The top bar and the city banners show Food, Production, Gold, Science and Culture. Gold is GDP from BEA.
-  The others are job counts by industry from the ACS. Click a yield for a report with leaderboards.
-- **Tile improvements.** Interstates and major highways, railroads, the principal ports (ranked by tonnage) and the
-  busiest airports. Turn them on and off from the **Map** menu.
-- **Military.** DoD installations are drawn as forts, one glyph per service, and the largest ranges as restricted
-  ground. The Military advisor has troops and defense dollars by state.
-- **Wonders.** 52 wonders, each chosen by a published rule: the most-visited national parks, the R1 universities
-  with the most R&D, and a set of landmarks.
-- **Trade routes.** The largest interstate freight flows between metro areas (FAF5) are drawn as caravan arcs.
-- **Lenses.** Colour every county by income, degrees, poverty, growth, broadband, homeownership, land cover, faith,
-  wellbeing, disasters, veterans and more. The legend is a histogram you can brush, and it states the caveats.
-- **City View.** Click a city:
-  - Its **citizens** appear as rows of little figures by occupation, age, commute, education and origin, so
-    San Jose's row looks different from Elkhart's.
-  - Its **districts** come from real industry specialisation (BLS QCEW location quotients): Campus, Commercial hub,
-    Industrial zone, Harbor, Theater square, Aerodrome and others. It gets a city-type badge such as
-    "Tech city" or "Motor city".
-  - It also shows GDP by industry, the workforce, resource sites, peer cities and the metro's hexes on the map.
-- **Advisors.** Docked dashboards for Energy & Resources, Economy, People, Prosperity & Housing, Knowledge, Land,
-  Military, Commerce and Culture, each linked both ways with the map. The **Explorer** turns any column of
-  states, metros or 3,100+ counties into a table and a scatter plot, and highlights your selection on the map.
-- **Sharing and navigation.**
-  - Every view has a link (the URL hash holds it), and share images are rendered off-screen.
-  - Search with `/`; press `?` for keyboard help.
-  - Works on phones.
-- **Art gallery** at `/dev/art.html`: every terrain, city, water, icon, banner and map-layer specimen at four zoom
-  levels, for working on the art.
-- **Trailer maker** at `/dev/trailer.html`: renders a 30-second 1080p MP4 trailer of the map frame by frame,
-  entirely in the browser (WebCodecs H.264 and AAC, and a small hand-written MP4 writer, with no tools to install).
-  Its soundtrack is an original score synthesised in code with the Web Audio API and timed to the cuts
-  (`web/dev/trailer/score.js`). The shots, captions, title and URL are in `web/dev/trailer/storyboard.js`.
-
-## Quick start
-
-You need [uv](https://docs.astral.sh/uv/), which fetches a suitable Python for you (3.11+). Nothing else needs
-installing.
+Perlu [uv](https://docs.astral.sh/uv/), yang mengambil Python yang cocok (3.11+). Tidak ada yang lain untuk dipasang.
 
 ```bash
 uv run python -m pipeline serve        # http://127.0.0.1:8765
 ```
 
-The built data (`web/data/`, about 6 MB) is included, so that is all it takes to run it. `web/` is a self-contained
-static site that you can upload to any static host (Netlify, S3, GitHub Pages…).
+Data yang sudah dibangun (`web/data/`) ikut di repositori, jadi itu saja cukup. `web/` adalah situs statis mandiri
+yang bisa diunggah ke hosting statis mana pun.
 
-To make a deploy package:
-
-```bash
-uv run python -m pipeline package      # → usaciv.zip: one file to upload
-```
-
-`usaciv.zip` unzips to a `usaciv/` folder: `web/` without the dev pages, plus `usaciv-source.zip`: this whole project, minus downloads and
-caches, which the in-app help links to. If you publish your own copy, change the address `karpathy.ai/usaciv` in
-`web/index.html` (the social-card tags), in `SITE_URL` in `web/js/app/share.js` (printed on share images) and in
-`web/dev/trailer/storyboard.js`.
-
-To rebuild the data from the original publishers:
+Paket untuk diunggah:
 
 ```bash
-uv run python -m pipeline all          # download (cached) → process → build web/data/*.json → check
+uv run python -m pipeline package      # → usaciv.zip: situs, ditambah usaciv-source.zip (kode sumber)
 ```
 
-The first full run downloads about 500 MB into `data/raw/` (not included in the source zip). Later runs reuse the cache.
+Sebelum menerbitkan, ganti alamat placeholder di `web/index.html` (tag kartu sosial) dan `SITE_URL` di
+`web/js/app/share.js`.
 
-## How it works
+## Membangun ulang data
+
+```bash
+uv run python -m pipeline all          # unduh (di-cache) → proses → build web/data/*.json → check
+```
+
+Unduhan disimpan di `data/raw/` (tidak ikut repositori). Indikator BPS WebAPI memerlukan `BPS_API_KEY` di lingkungan
+atau di berkas `.env` di akar repo (jangan pernah di-commit); tanpa kunci, pipeline memakai
+`data/interim/bps_api.json` yang sudah di-commit. PDRB kab/kota diekstrak sekali dari buku BPS dengan
+`tools/extract/` (grup dependensi `extract`) ke CSV di `data/manual/`.
+
+## Cara kerja
 
 ```
 pipeline/
-  core/       shared plumbing: cached downloads with a provenance manifest (fetch.py), the Source base class,
-              projection (geo.py), hex grid (hexgrid.py), atomic JSON IO (store.py)
-  sources/    one module per data source: fetch() raw files, process() → data/interim/<id>.json
-  build/      builders that put the sources onto the hex map → web/data/*.json
-  check.py    validates web/data against docs/DATA_CONTRACTS.md and prints a data-quality report
-tests/        unittest suite (standard library only)
+  core/       unduhan ber-cache dengan manifest asal-usul, kelas Source, proyeksi, grid heksagon, IO JSON atomik
+  sources/    satu modul per sumber data: fetch() berkas mentah, process() → data/interim/<id>.json
+  build/      builder yang menaruh sumber ke peta heksagon → web/data/*.json
+  check.py    memvalidasi web/data terhadap docs/DATA_CONTRACTS.md dan mencetak laporan mutu data
+tests/        unittest (pustaka standar saja)
 web/
-  js/         main.js (app shell), camera, hex grid (mirrors pipeline/core/hexgrid.py),
-              render/ (map layers, banners, off-screen snapshots) and render/art/ (all the tile art),
-              ui/ (panels, lenses, Almanac, minimap), app/ (app API, search, sharing, URL state),
-              ext/ (extensions: City View, Advisors, map layers)
-  data/       the generated JSON the browser loads
-  dev/        the art gallery
-docs/         DATA_CONTRACTS.md: the shape of every web/data file, shared by pipeline and browser
+  js/         main.js, kamera, grid heksagon, render/ (lapisan peta, spanduk), ui/ (panel, lensa, Almanak, peta mini),
+              app/ (API aplikasi, pencarian, berbagi, status URL), ext/ (ekstensi: Tampilan Kota)
+  data/       JSON hasil build yang dimuat peramban
+docs/         DATA_CONTRACTS.md: bentuk setiap berkas web/data, dipakai bersama pipeline dan peramban
 ```
 
-The flow is always **source → interim → builder → web/data**:
+Alurnya selalu **sumber → interim → builder → web/data**. `catalog` menulis `sources.json` dari registri sumber dan
+manifest unduhan (URL, sha256, ukuran, tanggal); itulah daftar pustaka Almanak. `check` adalah gerbangnya: setiap
+baris PASS, NOTE, WARN atau FAIL, dan FAIL apa pun keluar dengan kode 1.
 
-- **Sources** know nothing about hexes or the UI. Each one turns a publisher's files into tidy JSON. Any `Source`
-  subclass with a `SourceInfo` is discovered automatically.
-- **Builders** put that data onto the shared 25 km hex grid (an Albers equal-area projection). They declare
-  `REQUIRES` and `PRODUCES`, run in dependency order and are skipped when they are up to date. A builder may define
-  `check(web_dir)` to add its own lines to the data-quality report.
-- **`catalog`** writes `sources.json` from the source registry and the download manifests (URL, sha256, size and
-  date of every file). That is the Almanac's bibliography, so provenance stays accurate automatically.
-- **`check`** is the gate: every line is PASS, NOTE, WARN or FAIL, and any FAIL exits 1.
-
-The browser side has a small app API (`web/js/app/api.js`, documented in `docs/DATA_CONTRACTS.md`). The City View,
-the Advisors and the map layers are all **extensions** built on it, and so can anything you add:
-- `registerStaticLayer` draws into the cached map.
-- `registerOverlay` draws per frame.
-- `registerMode` and `ui.dock` give you a docked screen.
-- `addMapToggle` adds a switch to the Map menu.
-- `loadData` lazy-loads a data file.
-- `setHighlight` links a view to the map.
-
-### Commands
+### Perintah
 
 ```bash
-uv run python -m pipeline list                        # sources and builders (in build order)
-uv run python -m pipeline fetch [source …]            # download raw files (cached; --force re-downloads)
-uv run python -m pipeline process [source …]          # raw → data/interim/<source>.json
-uv run python -m pipeline build [builder …]           # interim → web/data; up-to-date builders are skipped
-uv run python -m pipeline build cities --deps         # …also run the builders `cities` depends on
-uv run python -m pipeline build --force               # rebuild everything
-uv run python -m pipeline check                       # validate web/data + data-quality report (exit 1 on FAIL)
+uv run python -m pipeline list                        # sumber dan builder (urutan build)
+uv run python -m pipeline fetch [sumber …]            # unduh berkas mentah (di-cache; --force mengunduh ulang)
+uv run python -m pipeline process [sumber …]          # mentah → data/interim/<sumber>.json
+uv run python -m pipeline build [builder …]           # interim → web/data; builder yang mutakhir dilewati
+uv run python -m pipeline check                       # validasi web/data + laporan mutu data
 uv run python -m pipeline all [--offline]             # fetch + process + build + check
-uv run python -m pipeline serve [--port 8765]         # serve web/
-uv run python -m pipeline package                     # usaciv.zip: the site to upload, with the source inside
-uv run python -m unittest discover -s tests           # tests
+uv run python -m pipeline serve [--port 8765]         # sajikan web/
+uv run python -m unittest discover -s tests           # tes
 ```
 
-`--offline` never touches the network: it uses the newest complete cached release of each source.
+## Sumber data
 
-### Adding a data source
+Daftar lengkap berkas, URL, checksum dan catatan ada di Almanak (tombol di bilah atas), bagian *Sumber*.
 
-1. Create `pipeline/sources/<name>.py` with a `Source` subclass. Give it a `SourceInfo` (title, publisher,
-   license, description, what it's used for), a `fetch()` that calls `self.download(url, filename)`, and a
-   `process()` that returns a dict.
-2. Use it from a builder: extend an existing one or add a module to `pipeline/build/` with `REQUIRES`, `PRODUCES`
-   and `build()`. A new lens is just another entry in `lenses.json`. Document any new file shape in
-   `docs/DATA_CONTRACTS.md`.
-3. Run `uv run python -m pipeline fetch <name> && uv run python -m pipeline process <name> && uv run python -m pipeline build --deps <builder> && uv run python -m pipeline check`.
+| Sumber | Penerbit | Lisensi | Dipakai untuk |
+|---|---|---|---|
+| Indikator BPS WebAPI per kab/kota | Badan Pusat Statistik (BPS) | Data terbuka BPS, wajib menyebut sumber | Penduduk, TPT, pekerja, IPM, kemiskinan, RLS, HLS |
+| PDRB menurut lapangan usaha (kab/kota dan provinsi) | BPS | Data terbuka BPS | Hasil, PDRB, pertumbuhan |
+| Kode provinsi dan kab/kota | BPS | Data terbuka BPS | Kode dan nama wilayah |
+| Indikator pendidikan (Susenas) | BPS provinsi | Data terbuka BPS | Internet, APS 16–18, melek huruf |
+| Upah minimum 2026 | Keputusan gubernur, Kemnaker, BPS | Keputusan publik / data terbuka BPS | Upah minimum (UMK/UMP) |
+| geoBoundaries IDN ADM2 | geoBoundaries (William & Mary) | CC BY 3.0 IGO | Batas dan luas kab/kota |
+| Global Power Plant Database v1.3 | World Resources Institute (WRI) | CC BY 4.0 | Pembangkit listrik |
+| Natural Earth 1:50m | Natural Earth | Domain publik | Negara tetangga, danau, sungai |
+| ETOPO1 | NOAA NCEI | Domain publik | Relief, bayangan bukit, kedalaman laut |
+| MODIS MCD12Q1 tutupan lahan, lewat NASA GIBS | NASA | Kebijakan data terbuka EOSDIS | Tutupan lahan heksagon |
+| Padanan nama geoBoundaries → kode BPS | proyek ini | CC BY 3.0 IGO (nama), data terbuka BPS (kode) | Menghubungkan batas ke data BPS |
 
-## Data sources
+### Membaca peta dengan jujur
 
-All are public and none needs an API key: 31 sources in all. The Almanac (open it from the top bar) lists the exact
-files, URLs, checksums and caveats.
+Peta ini digambar agar menyenangkan, tetapi angkanya nyata, jadi perlu tahu di mana metafora permainan berhenti:
 
-| Source | Publisher | Used for |
-|---|---|---|
-| Cartographic boundaries 2023, 1:20M | U.S. Census Bureau | Land vs. water, state borders, county lookup |
-| Gazetteer 2024 | U.S. Census Bureau | City locations, county land area |
-| CBSA delineation files, July 2023 | Census / OMB | Metro member counties, principal cities |
-| American Community Survey 1-year (2025) | U.S. Census Bureau | City and state yields and panels, citizens, the national top bar |
-| American Community Survey 5-year (2024) | U.S. Census Bureau | County lenses, veterans |
-| Population estimates (vintage 2025) | U.S. Census Bureau | Population growth, yearly metro population |
-| CAGDP2, GDP by county and industry | Bureau of Economic Analysis | Gold yield (GDP), GDP by industry |
-| ETOPO1 via ERDDAP | NOAA NCEI | Relief, hill-shading, ocean depth |
-| NLCD 2021 | USGS / MRLC | Land cover |
-| Natural Earth 1:50m and 1:10m | Natural Earth | Neighbouring countries, lakes, rivers, roads, railroads |
-| EIA-860M generator inventory | Energy Information Administration | Power plants |
-| Mine-level coal production | Energy Information Administration | Coal mines |
-| Mines data set | Mine Safety and Health Administration | Mine locations, metal mines |
-| Tight oil & shale gas plays | Energy Information Administration | Oil and gas resources |
-| QCEW annual averages by county | Bureau of Labor Statistics | Districts and city-type badges |
-| Principal Ports of the United States | U.S. Army Corps of Engineers | Ports |
-| Enplanements, all-cargo data, NASR | Federal Aviation Administration | Airports |
-| Freight Analysis Framework FAF5 | FHWA / BTS | Trade routes |
-| MIRTA installations and ranges, FY2025 | Department of Defense | Forts, restricted ground |
-| Personnel by duty state | Defense Manpower Data Center | Troops by state |
-| Defense Spending by State | DoD Office of Local Defense Community Cooperation | Defense dollars by state |
-| Park boundaries; Visitor Use Statistics | National Park Service | Park wonders, protected land |
-| National Historic Landmarks | National Park Service | Landmark wonders |
-| IPEDS directory and enrollment | NCES, Department of Education | Universities |
-| HERD Survey | National Science Foundation (NCSES) | Universities ranked by R&D |
-| 2020 U.S. Religion Census | ASARB, distributed by ARDA | Faith lenses |
-| PLACES county data | CDC | Wellbeing lens |
-| Disaster Declarations Summaries | FEMA (OpenFEMA) | Disasters lens |
-| Billion-Dollar Weather and Climate Disasters | NOAA NCEI | Billion-dollar disasters by state |
+- **Hasil adalah porsi PDRB.** Pangan, Produksi, Emas, Sains dan Budaya adalah PDRB lapangan usaha tertentu, dalam
+  rupiah, dihitung di tempat produksi. Bukan jumlah pekerja.
+- **Posisi bersifat skematis.** Satu heksagon sekitar 585 km² dan mewakili wilayah yang ditutupinya.
+- **Spanduk kota kecil dipindahkan.** Setiap kab/kota butuh heksagon sendiri; kab/kota besar memilih lebih dulu, dan kota
+  kecil yang heksagonnya sudah terpakai pindah ke heksagon bebas terdekat.
+- **Data yang hilang tetap hilang:** kosong, tidak pernah 0. BPS tidak menerbitkan total nasional pada tabel PDRB
+  kab/kota, jadi PDRB dan pertumbuhan nasional tertulis "tidak ada total resmi" dan tidak dijumlahkan sendiri.
+- **Tahunnya campuran.** Setiap indikator memakai tahun terbaru yang tersedia (PDRB 2025, penduduk 2026, upah minimum
+  2026, dan sebagainya). PDRB 2024 angka sementara dan 2025 angka sangat sementara. Almanak mencantumkan tahun setiap
+  indikator.
+- **Upah minimum bukan upah rata-rata.** Nilainya UMK 2026 untuk pekerja baru; kab/kota tanpa UMK memakai UMP provinsi,
+  berlabel "UMP".
+- **APS 16–18 dan melek huruf** hanya tampil di panel kab/kota, bukan sebagai lensa, karena cakupannya di bawah 90%.
 
-### Reading the map honestly
+### Pekerjaan berikutnya
 
-The map is drawn to be fun, but the numbers are real, so it is worth knowing where the game metaphor stops:
+- Tambang (batubara, nikel, emas, tembaga) serta ladang minyak dan gas.
+- Pembangkit yang lebih lengkap: GPPD hanya memuat pembangkit di atas ambang ukuran, tidak memuat surya atau angin di
+  Indonesia, dan satu baris bisa berarti satu kompleks (PLTU Paiton tercatat satu baris 5.355 MW).
 
-- **Yields are names given to real figures.** Gold is GDP. Food, Production, Science and Culture are job counts by
-  industry, counted where people live.
-- **Positions are schematic.** Each hex is about 1,600 km² and shows the place it covers. District plaques show
-  what a metro specialises in, not where in the metro those jobs are. Roads and rail are generalised line work.
-- **Missing data stays missing:** it is null, never 0. Where a publisher suppresses a figure, the map says so or
-  marks the estimate (≈).
-- **Selections are rules, not opinions.** Wonders, forts and trade routes are picked by rules that are published
-  inside the data files and shown in the app.
-- **Every lens states its caveat.** For example, the Religion Census counts congregations' adherents, not what
-  residents believe, and covers about half the population.
+## Kredit dan ketentuan
 
-### Credits and terms
+Kode berlisensi MIT (lihat [LICENSE](LICENSE)); pemberitahuan MIT asli Andrej Karpathy untuk usaciv tetap di atas
+pemberitahuan kami. Lisensi itu hanya mencakup kode, bukan data. Kredit data:
 
-The code is MIT-licensed (see [LICENSE](LICENSE)). That licence covers the code only, not the data. Most of the
-data comes from U.S. federal agencies and is in the public domain. Natural Earth is public domain. The faith lenses
-are figures derived from the 2020 U.S. Religion Census (© 2022 ASARB). They are used under the ARDA usage terms,
-which ask for credit to the Association of Statisticians of American Religious Bodies and the Association of
-Religion Data Archives. Please keep that credit if you reuse them.
+- **Badan Pusat Statistik (BPS)**: PDRB, penduduk, ketenagakerjaan, IPM, kemiskinan, pendidikan, kode wilayah.
+- **geoBoundaries** (CC BY 3.0 IGO): batas kabupaten/kota.
+- **WRI Global Power Plant Database** (CC BY 4.0): pembangkit listrik.
+- **Natural Earth** (domain publik): negara tetangga, danau, sungai.
+- **NOAA ETOPO1** (domain publik): ketinggian dan kedalaman laut.
+- **NASA GIBS, MODIS MCD12Q1** tutupan lahan.
 
-The look is inspired by turn-based 4X strategy games, but every glyph, icon and texture here is original and drawn
-in code. This project is not affiliated with or endorsed by any game publisher.
-
-## Ideas
-
-- A county-level elections lens.
-- Alaska and Hawaii insets, so the whole country is on the map.
-- USDA crops as agricultural resources.
-- A county "Specialisation" lens from `districts.json`.
-- A time slider: yearly population (2020 onwards) is already in `cities.json`, and BEA has GDP history.
-
-Forks and experiments are welcome.
+Tampilannya terinspirasi gim strategi 4X giliran, tetapi setiap glif, ikon dan tekstur di sini orisinal dan dibuat
+dengan kode. Proyek ini tidak berafiliasi dengan atau didukung oleh penerbit gim mana pun.

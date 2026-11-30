@@ -1,5 +1,5 @@
-// Top-bar reports: click a national stat (population, a yield, unemployment) for a Civ-style dropdown with its
-// definition, what makes it up, and state / metro leaderboards.
+// Top-bar reports: click a national stat (population, a yield, unemployment) for a dropdown with its definition,
+// what makes it up, and province / kab-kota leaderboards.
 //
 // The first half is pure data (statDefs, buildReport): plain objects from nation.json, states.json, cities.json and
 // lenses.json, no DOM, so it is easy to check from the console (`window.__app.reports`). The second half renders.
@@ -8,45 +8,36 @@ import { hasIcon } from "../icons.js";
 import { icon, glyph } from "./icon.js";
 import { DISTRICT_ICON } from "./infoPanel.js";
 
-export const METRO_MIN = 250000; // metros in growth / specialisation / per-person rankings
-export const BIG_METRO_MIN = 500000; // metros in the unemployment rankings
+export const METRO_MIN = 250000; // kab/kota in the per-person rankings
 const TOP = 8;
-const GDP_ROWS = 8; // industries shown before "Show all"
+const GDP_ROWS = 8; // industries shown before "Tampilkan semua"
 // A related map lens for some reports (shown only when lenses.json has it). These are related measures, not the
 // report's own total, and the button says so.
-const LENS_FOR = { population: "density", gold: "income", food: "farmland", unemployment: "poverty" };
-// The advisor dashboard (ext/advisors) that explores each report further; `industry` preselects the Economy
-// advisor's specialisation ranking. Buttons show only when the advisors extension is installed.
-const ADVISOR_FOR = {
-  population: [{ id: "people", label: "People" }],
-  gold: [{ id: "economy", label: "Economy" }],
-  food: [{ id: "land", label: "Land" }, { id: "economy", label: "Economy (farming)", industry: "agriculture" }],
-  production: [{ id: "economy", label: "Economy (manufacturing)", industry: "manufacturing" }, { id: "energy", label: "Energy & Resources" }],
-  science: [{ id: "knowledge", label: "Knowledge" }],
-  culture: [{ id: "economy", label: "Economy (arts)", industry: "arts" }],
-  unemployment: [{ id: "prosperity", label: "Prosperity" }],
-};
-const advisorApp = () => (typeof window !== "undefined" && window.__app?.hasMode?.("advisor") ? window.__app : null);
+const LENS_FOR = { population: "density", gold: "pdrb_per_capita", unemployment: "tpt" };
+export const NO_TOTAL = "tidak ada total resmi";
 
 const fin = Number.isFinite;
 const ratio = (a, b) => (fin(a) && fin(b) && b > 0 ? a / b : null);
-export const signedPct = (g, d = 1) => (fin(g) ? `${g >= 0 ? "+" : "−"}${Math.abs(g * 100).toFixed(d)}%` : "–");
+export const signedPct = (g, d = 1) => (fin(g) ? `${g >= 0 ? "+" : "−"}${pct(Math.abs(g), d)}` : "—");
 
-// Counts to three significant figures (leaderboards: 1.12M vs 1.11M rather than 1.1M twice).
+// Counts to three significant figures (leaderboards: 1,12 jt vs 1,11 jt rather than 1,1 jt twice).
+const UNITS3 = [[1e12, "T"], [1e9, "M"], [1e6, "jt"], [1e4, "rb"]];
 export function count3(n) {
-  if (!fin(n)) return "–";
+  if (!fin(n)) return "—";
   const a = Math.abs(n);
-  const sig = (d, unit) => (n / d).toFixed(a / d >= 100 ? 0 : a / d >= 10 ? 1 : 2) + unit;
-  if (a >= 1e12) return sig(1e12, "T");
-  if (a >= 1e9) return sig(1e9, "B");
-  if (a >= 1e6) return sig(1e6, "M");
-  if (a >= 1e4) return sig(1e3, "K");
+  for (let i = 0; i < UNITS3.length; i++) {
+    const [d, unit] = UNITS3[i];
+    if (a < d) continue;
+    const r = Number((a / d).toPrecision(3));
+    if (r >= 1000 && i > 0) return `${n < 0 ? "-" : ""}1 ${UNITS3[i - 1][1]}`; // 999,6 jt reads 1 M
+    return `${n < 0 ? "-" : ""}${r.toLocaleString("id-ID")} ${unit}`;
+  }
   return int(n);
 }
 
-// Formats a value of a stat ("idr" → Rp, "rate" → %, anything else → compact count).
+// Formats a value of a stat ("idr" → Rp, "rate" → %, anything else → compact count). Null: no official total.
 export function fmtStat(def, v) {
-  if (!fin(v)) return "–";
+  if (!fin(v)) return "—";
   if (def.unit === "idr") return money(v);
   if (def.unit === "rate") return pct(v);
   return compact(v);
@@ -55,43 +46,47 @@ export function fmtStat(def, v) {
 // Every top-bar stat in display order: population, the yields from nation.json, unemployment.
 export function statDefs(nation) {
   const n = nation?.nation || {};
+  const years = nation?.years || {};
   const yields = (nation?.yields || []).map((y) => ({
     key: y.key,
     label: y.label,
-    name: y.key === "gold" ? `${y.label} (GDP)` : y.label,
+    name: y.key === "gold" ? `${y.label} (PDRB)` : y.label,
     color: y.color,
     yield: y,
     unit: y.unit,
     description: y.description || "",
-    source: y.key === "gold" ? nation.gdp_vintage || nation.vintage || "" : nation.vintage || "",
+    source: nation.gdp_vintage || nation.vintage || "",
     value: y.key === "gold" ? n.gdp ?? n.yields?.gold ?? null : n.yields?.[y.key] ?? null,
   }));
   return [
     {
-      key: "population", label: "Population", name: "Population", color: "#e8dcc0", iconId: "pop", emoji: "👥", unit: "people",
-      description: "Residents (ACS B01003).", source: nation?.vintage || "", value: n.population ?? null,
+      key: "population", label: "Penduduk", name: "Penduduk", color: "#e8dcc0", iconId: "pop", emoji: "👥", unit: "people",
+      description: `Jumlah penduduk${years.population ? ` ${years.population}` : ""} (BPS, jumlah penduduk menurut kab/kota dan kelompok umur).`,
+      source: nation?.vintage || "", value: n.population ?? null,
     },
     ...yields,
     {
-      key: "unemployment", label: "Unemployment", name: "Unemployment rate", color: "#e8dcc0", iconId: "unemployment", emoji: "😐",
-      unit: "rate", description: "Unemployed ÷ civilian labour force (ACS B23025).", source: nation?.vintage || "", value: n.unemployment ?? null,
+      key: "unemployment", label: "Pengangguran", name: "Tingkat pengangguran terbuka", color: "#e8dcc0", iconId: "unemployment", emoji: "😐",
+      unit: "rate", description: `Penganggur ÷ angkatan kerja${years.unemployment ? `, ${years.unemployment}` : ""} (BPS, Sakernas).`,
+      source: nation?.vintage || "", value: n.unemployment ?? null,
     },
   ];
 }
 
-const industryLabel = (nation, k, gdp = false) => {
-  const full = (gdp ? nation.gdp_industries?.[k] : null) || nation.industries?.[k] || (k === "government" ? "Government" : k);
-  return { label: full.replace(/\s*\(.*\)\s*$/, ""), full };
+const industryLabel = (nation, k) => {
+  const full = nation.gdp_industries?.[k] || nation.industries?.[k] || k;
+  const letter = nation.gdp_letters?.[k];
+  return { label: full.length > 34 ? full.replace(/,.*$|;.*$/, "") : full, full: letter ? `${letter}. ${full}` : full };
 };
-const industryIcon = (k) => (hasIcon(`i-${k}`) ? `i-${k}` : k === "government" && hasIcon("i-public_admin") ? "i-public_admin" : null);
+const industryIcon = (k) => (hasIcon(`i-${k}`) ? `i-${k}` : null);
 
-// Areas the leaderboards rank: states (index into states.json = world.json states) and metro areas.
+// Areas the leaderboards rank: provinces (index into states.json = world.json states) and every kab/kota.
 function areas(states, cities) {
   const st = (Array.isArray(states) ? states : [])
     .map((o, i) => (o ? { kind: "state", ref: i, name: o.name || o.abbr || "?", sub: o.abbr || "", o } : null))
     .filter(Boolean);
   const metros = (Array.isArray(cities) ? cities : [])
-    .filter((c) => c && c.metro !== false)
+    .filter(Boolean)
     .map((c) => ({ kind: "city", ref: c.id, name: c.name, sub: (c.states || []).join("–"), o: c }));
   return { st, metros };
 }
@@ -106,24 +101,6 @@ function rank(list, valueOf, { asc = false, min = 0, fmt = count3, exact = int, 
     .sort((a, b) => (asc ? a.v - b.v : b.v - a.v))
     .slice(0, TOP)
     .map(({ r, v }, i) => ({ rank: i + 1, kind: r.kind, ref: r.ref, name: r.name, sub: subOf ? subOf(r.o) : r.sub, value: v, text: fmt(v), exact: exact ? exact(v) : "" }));
-}
-
-// Which states the "States" rankings cover. states.json holds the states drawn on the map; when the U.S. total
-// includes people outside them (Alaska and Hawaii are not on the map), say so rather than imply all 50 are ranked.
-function stateScope(n, st) {
-  const abbrs = new Set(st.map((r) => r.o.abbr).filter(Boolean));
-  const hasDC = abbrs.has("DC");
-  const sum = st.reduce((a, r) => a + (fin(r.o.population) ? r.o.population : 0), 0);
-  const gap = fin(n.population) && n.population > 0 ? (n.population - sum) / n.population : 0;
-  const label = hasDC ? "States & DC" : "States";
-  if (!st.length || gap < 0.001) return { label, note: "" };
-  const missing = [["AK", "Alaska"], ["HI", "Hawaii"]].filter(([a]) => !abbrs.has(a)).map(([, name]) => name);
-  const outside = missing.length ? missing.join(" and ") : `${compact(n.population - sum)} residents`;
-  const what = `${st.length - (hasDC ? 1 : 0)} states on the map${hasDC ? " + DC" : ""}`;
-  return {
-    label, inMap: `${hasDC ? "Map states & DC" : "Map states"}`,
-    note: `Ranks the ${what}; ${outside} ${missing.length > 1 ? "are" : "is"} in the U.S. total but not ranked.`,
-  };
 }
 
 // Sorted [{r, v}] of every area with a value (for extremes and medians).
@@ -148,159 +125,86 @@ export function buildReport(key, { nation, states, cities, lenses, lensVintage }
   if (!def) return null;
   const n = nation.nation || {};
   const { st, metros } = areas(states, cities);
-  const scope = stateScope(n, st);
   const fmt = (v) => fmtStat(def, v);
   const rep = {
-    key, def, total: def.value, totalText: fmt(def.value), context: [], definition: def.description, source: def.source,
-    breakdown: null, boards: { note: "", statesNote: scope.note, modes: [] }, lens: null, scope,
+    key, def, total: def.value, totalText: fin(def.value) ? fmt(def.value) : NO_TOTAL, context: [], definition: def.description, source: def.source,
+    breakdown: null, boards: { note: "", modes: [] }, lens: null,
   };
   const lensId = LENS_FOR[key];
   const lens = lensId && Array.isArray(lenses) ? lenses.find((l) => l.id === lensId) : null;
-  if (lens) {
-    const vintage = lens.source && /^acs/i.test(lens.source) && typeof lensVintage === "string" ? lensVintage : "";
-    rep.lens = { id: lens.id, name: lens.name || lens.id, unit: lens.unit || "", vintage };
-  }
+  if (lens) rep.lens = { id: lens.id, name: lens.name || lens.id, unit: lens.unit || "", vintage: typeof lensVintage === "string" ? lensVintage : "" };
 
   if (key === "population") reportPopulation(rep, n, st, metros);
   else if (key === "unemployment") reportUnemployment(rep, n, st, metros);
-  else if (def.unit === "usd") reportGold(rep, nation, n, st, metros);
-  else reportJobs(rep, def, nation, n, st, metros);
+  else if (def.unit === "idr") reportYield(rep, def, nation, n, st, metros);
   return rep;
 }
 
 function reportPopulation(rep, n, st, metros) {
-  const yrs = Array.isArray(n.growth_years) && n.growth_years.length === 2 ? n.growth_years : null;
-  const since = yrs ? ` since ${yrs[0]}` : "";
-  if (fin(n.growth)) rep.context.push(`${signedPct(n.growth)}${since} (Census population estimates)`);
   const emp = ratio(n.employed, n.population);
-  if (emp != null) rep.context.push(`${compact(n.employed)} employed, ${pct(emp)} of residents`);
-
-  const g = (o) => o.growth;
-  const row = (x, prefix = "") => ({
-    label: `${prefix}${x.r.name}`, sub: x.r.kind === "city" ? x.r.sub : "", value: x.v, text: signedPct(x.v), tone: x.v >= 0 ? "good" : "bad",
-  });
-  const groups = [];
-  if (fin(n.growth)) groups.push({ rows: [{ label: "United States", value: n.growth, text: signedPct(n.growth), tone: n.growth >= 0 ? "good" : "bad", strong: true }] });
-  const extremes = (list, what) => {
-    if (list.length < 2) return;
-    const k = Math.min(3, Math.floor(list.length / 2));
-    const top = list.slice(0, k), bottom = list.slice(-k).reverse();
-    groups.push({ title: `Fastest-growing ${what}`, rows: top.map((x) => row(x)) });
-    groups.push({ title: bottom.every((x) => x.v < 0) ? `Shrinking ${what}` : `Slowest-growing ${what}`, rows: bottom.map((x) => row(x)) });
-  };
-  extremes(sorted(st, g), "states");
-  extremes(sorted(metros, g, METRO_MIN), `metros (${compact(METRO_MIN)}+)`);
-  if (groups.length) rep.breakdown = { title: yrs ? `Population change ${yrs[0]}–${yrs[1]}` : "Population change", note: rep.scope.note, groups };
-
+  if (emp != null) rep.context.push(`${compact(n.employed)} bekerja, ${pct(emp)} penduduk`);
   rep.boards.modes = [
-    { id: "abs", label: "Largest", states: rank(st, (o) => o.population), metros: rank(metros, (o) => o.population) },
-    {
-      id: "rel", label: "Fastest growing", hint: `Population change${since}; metros of ${compact(METRO_MIN)}+ people.`,
-      states: rank(st, g, { fmt: signedPct, exact: (v) => signedPct(v, 2) }), metros: rank(metros, g, { fmt: signedPct, exact: (v) => signedPct(v, 2), min: METRO_MIN }),
-    },
+    { id: "abs", label: "Terbanyak", states: rank(st, (o) => o.population), metros: rank(metros, (o) => o.population) },
+    { id: "rel", label: "Paling sedikit", states: rank(st, (o) => o.population, { asc: true }), metros: rank(metros, (o) => o.population, { asc: true }) },
   ];
 }
 
 function reportUnemployment(rep, n, st, metros) {
   const u = (o) => o.unemployment;
-  if (fin(n.unemployment) && n.unemployment > 0) rep.context.push(`About 1 in ${Math.round(1 / n.unemployment)} people in the labour force is out of work`);
+  if (fin(n.unemployment) && n.unemployment > 0) rep.context.push(`Sekitar 1 dari ${Math.round(1 / n.unemployment)} orang di angkatan kerja menganggur`);
   const ss = sorted(st, u);
-  if (ss.length >= 2) rep.context.push(`${rep.scope.note ? rep.scope.inMap : rep.scope.label} range from ${pct(ss.at(-1).v)} to ${pct(ss[0].v)}`);
+  if (ss.length >= 2) rep.context.push(`Antarprovinsi berkisar ${pct(ss.at(-1).v)} hingga ${pct(ss[0].v)}`);
 
   const tone = (v) => (!fin(n.unemployment) || Math.abs(v / n.unemployment - 1) < 0.03 ? null : v > n.unemployment ? "bad" : "good");
   const row = (label, x) => ({ label: `${label}: ${x.r.name}`, sub: x.r.kind === "city" ? x.r.sub : "", value: x.v, text: pct(x.v), tone: tone(x.v) });
-  const spread = (list) => (list.length >= 3 ? [row("Highest", list[0]), row("Median", list[Math.floor(list.length / 2)]), row("Lowest", list.at(-1))] : []);
+  const spread = (list) => (list.length >= 3 ? [row("Tertinggi", list[0]), row("Median", list[Math.floor(list.length / 2)]), row("Terendah", list.at(-1))] : []);
   const groups = [];
-  if (fin(n.unemployment)) groups.push({ rows: [{ label: "United States", value: n.unemployment, text: pct(n.unemployment), strong: true }] });
-  const sRows = spread(ss), mRows = spread(sorted(metros, u, BIG_METRO_MIN));
-  if (sRows.length) groups.push({ title: rep.scope.label, rows: sRows });
-  if (mRows.length) groups.push({ title: `Large metros (${compact(BIG_METRO_MIN)}+)`, rows: mRows });
-  if (groups.length) rep.breakdown = { title: "Spread", note: rep.scope.note, groups };
+  if (fin(n.unemployment)) groups.push({ rows: [{ label: "Indonesia", value: n.unemployment, text: pct(n.unemployment), strong: true }] });
+  const sRows = spread(ss), mRows = spread(sorted(metros, u));
+  if (sRows.length) groups.push({ title: "Provinsi", rows: sRows });
+  if (mRows.length) groups.push({ title: "Kab/kota", rows: mRows });
+  if (groups.length) rep.breakdown = { title: "Sebaran", groups };
 
-  const hint = `Metros of ${compact(BIG_METRO_MIN)}+ people.`;
   const o = { fmt: pct, exact: (v) => pct(v, 2) };
   rep.boards.modes = [
-    { id: "abs", label: "Highest", hint, states: rank(st, u, o), metros: rank(metros, u, { ...o, min: BIG_METRO_MIN }) },
-    { id: "rel", label: "Lowest", hint, states: rank(st, u, { ...o, asc: true }), metros: rank(metros, u, { ...o, asc: true, min: BIG_METRO_MIN }) },
+    { id: "abs", label: "Tertinggi", states: rank(st, u, o), metros: rank(metros, u, o) },
+    { id: "rel", label: "Terendah", states: rank(st, u, { ...o, asc: true }), metros: rank(metros, u, { ...o, asc: true }) },
   ];
 }
 
-function reportGold(rep, nation, n, st, metros) {
-  const gdp = (o) => o.gdp ?? o.yields?.gold ?? null;
-  const pp = ratio(rep.total, n.population);
-  // GDP and population can come from different years (BEA GDP lags the ACS by a year): say which.
-  const popYear = fin(nation.year) ? nation.year : null;
-  const years = n.gdp_year && popYear && n.gdp_year !== popYear ? `${n.gdp_year} GDP ÷ ${popYear} residents` : "GDP ÷ residents";
-  if (pp != null) rep.context.push(`${money(pp)} per person (${years})`);
-  if (n.gdp_year) rep.context.push(`Year ${n.gdp_year}, current dollars`);
-
-  const rows = Object.entries(n.gdp_by_industry || {})
+// A yield in rupiah: PDRB (gold) or the PDRB of its lapangan usaha (the other four). BPS publishes no national
+// kab/kota total, so the total stays null and only the leaderboards rank.
+function reportYield(rep, def, nation, n, st, metros) {
+  const key = def.key;
+  const val = (o) => (key === "gold" ? o.gdp ?? o.yields?.gold ?? null : o.yields?.[key] ?? null);
+  if (!fin(rep.total)) rep.context.push("BPS tidak menerbitkan total nasional dari tabel ini; angka tidak dijumlahkan dari provinsi.");
+  if (n.gdp_year) rep.context.push(`Tahun ${n.gdp_year}, atas dasar harga berlaku`);
+  const inds = key === "gold" ? Object.keys(n.gdp_by_industry || {}) : def.yield?.industries || [];
+  const rows = inds
+    .map((k) => [k, n.gdp_by_industry?.[k]])
     .filter(([, v]) => fin(v))
     .sort((a, b) => b[1] - a[1])
     .map(([k, v]) => {
-      const { label, full } = industryLabel(nation, k, true);
+      const { label, full } = industryLabel(nation, k);
       const s = ratio(v, rep.total);
       return { label, full, iconId: industryIcon(k), emoji: DISTRICT_ICON[k] || "•", value: v, text: money(v), sub: s != null ? pct(s) : "" };
     });
-  if (rows.length) rep.breakdown = { title: "GDP by industry", groups: [{ rows }], collapseAfter: GDP_ROWS };
+  if (rows.length) rep.breakdown = { title: "Menurut lapangan usaha", groups: [{ rows }], collapseAfter: GDP_ROWS };
 
-  const perPerson = (o) => ratio(gdp(o), o.population);
+  const perPerson = (o) => ratio(val(o), o.population);
+  const share = (o) => ratio(val(o), o.gdp);
+  const mo = { fmt: money, exact: dollars };
   rep.boards.modes = [
-    { id: "abs", label: "Largest GDP", states: rank(st, gdp, { fmt: money, exact: dollars }), metros: rank(metros, gdp, { fmt: money, exact: dollars }) },
+    { id: "abs", label: "Terbesar", states: rank(st, val, mo), metros: rank(metros, val, mo) },
     {
-      id: "rel", label: "Per person", hint: `${years}; metros of ${compact(METRO_MIN)}+ people.`,
-      states: rank(st, perPerson, { fmt: money, exact: dollars }), metros: rank(metros, perPerson, { fmt: money, exact: dollars, min: METRO_MIN }),
+      id: "rel", label: "Per orang", hint: `Dibagi jumlah penduduk; kab/kota dengan ${compact(METRO_MIN)}+ jiwa.`,
+      states: rank(st, perPerson, mo), metros: rank(metros, perPerson, { ...mo, min: METRO_MIN }),
     },
   ];
-}
-
-function reportJobs(rep, def, nation, n, st, metros) {
-  const key = def.key;
-  const nShare = ratio(rep.total, n.employed);
-  if (nShare != null) rep.context.push(`${pct(nShare)} of the ${compact(n.employed)} employed`);
-  const per1k = ratio(rep.total, n.population);
-  if (per1k != null) rep.context.push(`${Math.round(per1k * 1000)} per 1,000 residents`);
-
-  const inds = Array.isArray(def.yield?.industries) ? def.yield.industries : [];
-  const gdpOf = inds.map((k) => n.gdp_by_industry?.[k]);
-  if (inds.length && gdpOf.every(fin) && fin(n.gdp)) {
-    const sum = gdpOf.reduce((a, b) => a + b, 0);
-    rep.context.push(`${inds.length > 1 ? "These industries produce" : "The industry produces"} ${money(sum)} of GDP (${pct(sum / n.gdp)}${n.gdp_year ? `, ${n.gdp_year}` : ""})`);
+  if (key !== "gold") {
+    const po = { fmt: (v) => pct(v), exact: (v) => pct(v, 2) };
+    rep.boards.modes.push({ id: "share", label: "Pangsa PDRB", hint: "Porsi lapangan usaha ini dalam PDRB daerah itu.", states: rank(st, share, po), metros: rank(metros, share, po) });
   }
-  // Worker counts are ACS (where people live); the GDP figures are BEA (where the work is done): credit both.
-  if (inds.some((k) => fin(n.gdp_by_industry?.[k])) && nation.gdp_vintage && nation.gdp_vintage !== rep.source) {
-    rep.source = `${rep.source ? `${rep.source} (workers); ` : ""}${nation.gdp_vintage} (GDP)`;
-  }
-  const rows = inds
-    .map((k) => {
-      const v = n.jobs?.[k];
-      if (!fin(v)) return null;
-      const { label, full } = industryLabel(nation, k);
-      const s = ratio(v, n.employed);
-      const g = n.gdp_by_industry?.[k];
-      const sub = [s != null ? `${pct(s)} of all jobs` : "", fin(g) ? `GDP ${money(g)}` : ""].filter(Boolean).join(" · ");
-      return { label, full, iconId: industryIcon(k), emoji: DISTRICT_ICON[k] || "•", value: v, text: compact(v), sub };
-    })
-    .filter(Boolean)
-    .sort((a, b) => b.value - a.value);
-  if (rows.length) rep.breakdown = { title: "Workers by industry", note: "Employed residents, where they live.", groups: [{ rows }] };
-
-  const y = (o) => o.yields?.[key];
-  const lq = (o) => (nShare ? ratio(ratio(y(o), o.employed), nShare) : null);
-  const shareSub = (o) => {
-    const s = ratio(y(o), o.employed);
-    return s != null ? `${pct(s)} of jobs` : "";
-  };
-  const fmtLq = (v) => `×${v.toFixed(2)}`;
-  const exactLq = (v) => `×${v.toFixed(3)}`;
-  rep.boards.modes = [
-    { id: "abs", label: "Most workers", states: rank(st, y), metros: rank(metros, y) },
-    {
-      id: "rel", label: "Specialisation",
-      hint: `Share of the area's employed in ${def.label.toLowerCase()} jobs ÷ the U.S. share (${pct(nShare)}); metros of ${compact(METRO_MIN)}+ people.`,
-      states: rank(st, lq, { fmt: fmtLq, exact: exactLq, subOf: shareSub }), metros: rank(metros, lq, { fmt: fmtLq, exact: exactLq, subOf: shareSub, min: METRO_MIN }),
-    },
-  ];
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -332,17 +236,17 @@ function barsHtml(bd, expanded) {
     })
     .join("");
   const more = bd.collapseAfter && all.length > bd.collapseAfter
-    ? `<button class="yr-more" data-more aria-expanded="${expanded}">${expanded ? "Show fewer" : `Show all ${all.length}`}</button>` : "";
+    ? `<button class="yr-more" data-more aria-expanded="${expanded}">${expanded ? "Tampilkan lebih sedikit" : `Tampilkan semua ${all.length}`}</button>` : "";
   return groups + more;
 }
 
 function boardHtml(rows) {
-  if (!rows?.length) return `<p class="muted yr-empty">No data.</p>`;
+  if (!rows?.length) return `<p class="muted yr-empty">Tidak ada data.</p>`;
   const max = Math.max(0, ...rows.map((r) => Math.abs(r.value)));
   return `<ol class="yr-list">${rows
     .map((r) => {
       const w = max > 0 ? (Math.abs(r.value) / max) * 100 : 0;
-      const tip = `Open ${r.name}${r.exact && r.exact !== r.text ? ` (${r.exact})` : ""}`;
+      const tip = `Buka ${r.name}${r.exact && r.exact !== r.text ? ` (${r.exact})` : ""}`;
       return `<li><button class="yr-row" data-kind="${r.kind}" data-ref="${esc(r.ref)}" title="${esc(tip)}">
         <span class="yr-rk">${r.rank}</span>
         <span class="yr-nm">${esc(r.name)}${r.sub ? ` <span class="muted">${esc(r.sub)}</span>` : ""}</span>
@@ -402,46 +306,32 @@ export function initYieldReports(opts) {
     pop.innerHTML = `
       <div class="yr-head">
         <span class="yr-ic" style="color:${esc(def.color)}">${defIcon(def, 26)}</span>
-        <div class="yr-titles"><div class="yr-kind">National report</div><h2 id="yr-title">${esc(def.name)}</h2></div>
-        <button class="icon-btn yr-close" aria-label="Close report (Esc)" title="Close (Esc)">${icon("close", "✕", { size: 12 })}</button>
+        <div class="yr-titles"><div class="yr-kind">Laporan nasional</div><h2 id="yr-title">${esc(def.name)}</h2></div>
+        <button class="icon-btn yr-close" aria-label="Tutup laporan (Esc)" title="Tutup (Esc)">${icon("close", "✕", { size: 12 })}</button>
       </div>
       <div class="yr-total"><b style="color:${esc(def.color)}">${esc(rep.totalText)}</b>
         ${rep.context.length ? `<ul class="yr-ctx">${rep.context.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>` : ""}</div>
       ${rep.definition ? `<p class="yr-def">${esc(rep.definition)}</p>` : ""}
-      ${rep.source ? `<div class="yr-src">Source: ${esc(rep.source)}</div>` : ""}
+      ${rep.source ? `<div class="yr-src">Sumber: ${esc(rep.source)}</div>` : ""}
       ${rep.breakdown ? `<section class="yr-sec"><h3>${esc(rep.breakdown.title)}</h3>
         ${rep.breakdown.note ? `<p class="yr-note">${esc(rep.breakdown.note)}</p>` : ""}
         <div class="yr-bars">${barsHtml(rep.breakdown, expanded)}</div></section>` : ""}
-      ${modes.length ? `<section class="yr-sec"><h3>Leaderboards</h3>
+      ${modes.length ? `<section class="yr-sec"><h3>Peringkat</h3>
         <div class="yr-controls">
-          <div class="yr-tabs" role="tablist" aria-label="Areas">
-            <button role="tab" id="yr-tab-states" data-tab="states" aria-controls="yr-board" aria-selected="${tab === "states"}" tabindex="${tab === "states" ? 0 : -1}" ${hasStates ? "" : "disabled"}>States</button>
-            <button role="tab" id="yr-tab-metros" data-tab="metros" aria-controls="yr-board" aria-selected="${tab === "metros"}" tabindex="${tab === "metros" ? 0 : -1}" ${hasMetros ? "" : "disabled"}>Metros</button>
+          <div class="yr-tabs" role="tablist" aria-label="Wilayah">
+            <button role="tab" id="yr-tab-states" data-tab="states" aria-controls="yr-board" aria-selected="${tab === "states"}" tabindex="${tab === "states" ? 0 : -1}" ${hasStates ? "" : "disabled"}>Provinsi</button>
+            <button role="tab" id="yr-tab-metros" data-tab="metros" aria-controls="yr-board" aria-selected="${tab === "metros"}" tabindex="${tab === "metros" ? 0 : -1}" ${hasMetros ? "" : "disabled"}>Kab/kota</button>
           </div>
-          ${modes.length > 1 ? `<div class="yr-modes" role="group" aria-label="Ranking">${modes
+          ${modes.length > 1 ? `<div class="yr-modes" role="group" aria-label="Urutan">${modes
             .map((x) => `<button data-mode="${x.id}" aria-pressed="${x.id === mode}">${esc(x.label)}</button>`).join("")}</div>` : ""}
         </div>
         <p class="yr-note yr-hint">${esc(hintText(m))}</p>
         <div id="yr-board" role="tabpanel" aria-labelledby="yr-tab-${tab}">${boardHtml(m?.[tab])}</div></section>` : ""}
-      ${rep.lens ? `<div class="yr-foot"><p class="yr-note yr-lens-note">Related measure, not this total: ${esc(rep.lens.unit || rep.lens.name)}${rep.lens.vintage ? ` (${esc(rep.lens.vintage)})` : ""}.</p>
-        <button class="btn yr-lens" data-lens="${esc(rep.lens.id)}">${icon("layers", "🗺️", { size: 14 })}Related map: ${esc(rep.lens.name)} lens</button></div>` : ""}
-      ${advisorButtons(rep.key)}`;
+      ${rep.lens ? `<div class="yr-foot"><p class="yr-note yr-lens-note">Ukuran terkait, bukan total ini: ${esc(rep.lens.unit || rep.lens.name)}${rep.lens.vintage ? ` (${esc(rep.lens.vintage)})` : ""}.</p>
+        <button class="btn yr-lens" data-lens="${esc(rep.lens.id)}">${icon("layers", "🗺️", { size: 14 })}Peta terkait: lensa ${esc(rep.lens.name)}</button></div>` : ""}`;
   }
 
-  // "Open advisor" buttons (ext/advisors): a full dashboard on the report's subject.
-  function advisorButtons(key) {
-    const list = advisorApp() ? ADVISOR_FOR[key] || [] : [];
-    if (!list.length) return "";
-    return `<div class="yr-foot yr-adv">${list.map((a) => `<button class="btn yr-advisor" data-advisor="${esc(a.id)}"${a.industry ? ` data-industry="${esc(a.industry)}"` : ""}
-      title="Open the ${esc(a.label.replace(/ \(.*\)$/, ""))} advisor: charts, tables and the map linked together">${icon("g-people", "👥", { size: 14 })}Open advisor: ${esc(a.label)}</button>`).join("")}</div>`;
-  }
-
-  // The ranking's hint, plus (on the States tab) which states are ranked.
-  function hintText(m) {
-    const parts = [m?.hint || ""];
-    if (tab === "states" && current.rep.boards.statesNote) parts.push(current.rep.boards.statesNote);
-    return parts.filter(Boolean).join(" ");
-  }
+  const hintText = (m) => m?.hint || "";
 
   // Re-render the leaderboard only (keeps focus on the control that changed it).
   function renderBoard() {
@@ -467,7 +357,7 @@ export function initYieldReports(opts) {
     if (current && current.btn !== btn) current.btn.setAttribute("aria-expanded", "false");
     if (!current || current.key !== key) {
       expanded = false;
-      mode = "abs"; // each report opens on its main ranking; the States / Metros tab is remembered
+      mode = "abs"; // each report opens on its main ranking; the Provinsi / Kab/kota tab is remembered
     }
     current = { key, btn, rep };
     for (const b of buttons()) b.classList.toggle("open", b === btn);
@@ -518,12 +408,6 @@ export function initYieldReports(opts) {
       if (bars) bars.innerHTML = barsHtml(current.rep.breakdown, expanded);
       pop.querySelector("[data-more]")?.focus();
       return;
-    }
-    if (t.dataset.advisor) {
-      const app = advisorApp();
-      const params = { id: t.dataset.advisor, ...(t.dataset.industry ? { industry: t.dataset.industry } : {}) };
-      close(false);
-      return app?.setMode("advisor", params);
     }
     if (t.dataset.lens) {
       const id = t.dataset.lens;
