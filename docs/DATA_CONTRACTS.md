@@ -85,7 +85,7 @@ product taxes). It does not compare a lens with an interim, so "no 0 where the s
   "tables": {
     "water":  [{"id": 0, "name": "Land"}, {"id": 1, "name": "Ocean", "color": "#1b4266", "rule": "..."}, ...],
     "relief": [{"id": 0, "name": "Flat", "rule": "..."}, ...],
-    "cover":  [{"id": 1, "key": "forest_deciduous", "name": "Deciduous forest", "color": "#4f7a35", "igbp": [3, 4], "rule": "..."}, ...]
+    "cover":  [{"id": 1, "key": "forest_deciduous", "name": "Hutan", "color": "#4f7a35", "igbp": [3, 4], "rule": "..."}, ...]
   },
   "states":   [{"fips": "11", "abbr": "ACEH", "name": "Aceh"}],            // the 38 provinces, BPS 2-digit code
   "counties": [{"geoid": "1101", "name": "Simeulue"}],                    // the 514 kab/kota, BPS 4-digit code
@@ -95,6 +95,9 @@ product taxes). It does not compare a lens with an interim, so "no 0 where the s
 
 Cover ids (fixed): 0 none · 1 forest_deciduous · 2 forest_evergreen · 3 forest_mixed · 4 scrub (scrub & desert) ·
 5 grassland · 6 pasture · 7 cropland · 8 wetland · 9 urban · 10 barren · 11 ice.
+Display names follow the Kemenhut land-cover classes (SNI 7645-1:2014), merged to what MODIS can tell apart: ids 1-3 all
+read "Hutan" (same rule text; the Almanak shows them as one row), 6 pasture never occurs and is labelled "(tidak dipakai)"
+and hidden from user lists. `tables.notes.cover` carries the general note.
 Dominant cover per cell = the largest group among its land samples (MODIS IGBP classes, see `tables.cover[].rule`). A
 cell is **urban** when built-up (IGBP 13) is at least the threshold share of its land samples.
 

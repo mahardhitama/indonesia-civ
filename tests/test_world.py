@@ -176,5 +176,25 @@ class GridSizeTest(unittest.TestCase):
         self.assertFalse(world.is_glacier(110.0, -7.0, 4500))
 
 
+class CoverNamesTest(unittest.TestCase):
+    """Land-cover display names follow the Kemenhut classes; ids and keys are fixed by docs/DATA_CONTRACTS.md."""
+
+    def test_names(self):
+        names = {key: name for _, key, name, _, _ in world.COVER}
+        self.assertEqual([c[0] for c in world.COVER], list(range(1, 12)))
+        self.assertEqual({names[k] for k in ("forest_deciduous", "forest_evergreen", "forest_mixed")}, {"Hutan"})
+        self.assertEqual(
+            [names[k] for k in ("scrub", "grassland", "cropland", "wetland", "urban", "barren", "ice")],
+            ["Semak belukar", "Savana/padang rumput", "Pertanian", "Rawa", "Permukiman", "Tanah terbuka", "Es & salju"],
+        )
+        self.assertIn("tidak dipakai", names["pasture"])
+
+    def test_notes_say_kemenhut_not_klhk(self):
+        text = world.COVER_NOTE + " ".join(c[2] + c[4] for c in world.COVER)
+        self.assertIn("Kemenhut", world.COVER_NOTE.split("\n\n")[0])
+        self.assertNotIn("KLHK", text)
+        self.assertIn("perkebunan", world.COVER[0][4])
+
+
 if __name__ == "__main__":
     unittest.main()

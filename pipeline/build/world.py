@@ -82,20 +82,31 @@ RELIEF_NOTE = (
 URBAN_MIN_PCT = 30
 # id, key, name, colour, rule. Ids are fixed by docs/DATA_CONTRACTS.md; the IGBP classes per id come from
 # sources/landcover.py.
+FOREST_RULE = (
+    "Gabungan hutan lahan kering primer/sekunder, hutan rawa, hutan mangrove dan hutan tanaman; MODIS juga sering "
+    "membaca perkebunan (mis. sawit) sebagai hutan. Hutan (IGBP 1-5) kelompok terbesar; tiga warna dasarnya menunjukkan "
+    "jenis terbesar: gugur daun (3, 4), selalu hijau (1, 2: sebagian besar hutan hujan tropis) atau campuran (5)."
+)
+# Display names follow the Kemenhut land-cover classes (SNI 7645-1:2014), merged to what MODIS can tell apart. The three
+# forest ids share one name and one rule (the Almanak lists them as one "Hutan" row); pasture never occurs and is hidden
+# from user-facing lists, but its row stays because the contract fixes ids 0-11.
 COVER = [
-    (1, "forest_deciduous", "Hutan gugur daun", "#4f7a35", "Hutan (IGBP 1-5) kelompok terbesar dan hutan gugur daun (3, 4) jenis hutan terbesar."),
-    (2, "forest_evergreen", "Hutan selalu hijau", "#2f5a3a", "Hutan kelompok terbesar dan hutan selalu hijau (1, 2: sebagian besar hutan hujan tropis) jenis hutan terbesar."),
-    (3, "forest_mixed", "Hutan campuran", "#43703f", "Hutan kelompok terbesar dan hutan campuran (5) jenis hutan terbesar."),
+    (1, "forest_deciduous", "Hutan", "#4f7a35", FOREST_RULE),
+    (2, "forest_evergreen", "Hutan", "#2f5a3a", FOREST_RULE),
+    (3, "forest_mixed", "Hutan", "#43703f", FOREST_RULE),
     (4, "scrub", "Semak belukar", "#c9b07a", "Semak rapat atau terbuka (6, 7) kelompok terbesar."),
-    (5, "grassland", "Padang rumput", "#a9b35a", "Sabana berkayu, sabana dan padang rumput (8, 9, 10) kelompok terbesar."),
-    (6, "pasture", "Padang gembala", "#8fb04e", "Padang gembala kelompok terbesar (IGBP tidak punya kelas padang gembala, jadi praktis tidak pernah)."),
-    (7, "cropland", "Lahan pertanian", "#c2b84e", "Lahan pertanian dan mosaik pertanian/vegetasi alami (12, 14) kelompok terbesar."),
-    (8, "wetland", "Lahan basah", "#4f8a6e", "Lahan basah permanen (11) kelompok terbesar."),
-    (9, "urban", "Perkotaan", "#8a8378", f"Perkotaan dan lahan terbangun (13) ≥ {URBAN_MIN_PCT}% daratan heksagon, apa pun isi lainnya."),
-    (10, "barren", "Lahan terbuka", "#bfae95", "Lahan terbuka/tandus (16) kelompok terbesar."),
-    (11, "ice", "Es & salju", "#e8eef2", "Gletser di Puncak Jaya: heksagon daratan di sana yang sampel ETOPO1 tertingginya ≥ 4.400 m."),
+    (5, "grassland", "Savana/padang rumput", "#a9b35a", "Sabana berkayu, sabana dan padang rumput (8, 9, 10) kelompok terbesar."),
+    (6, "pasture", "Padang gembala (tidak dipakai)", "#8fb04e", "Tidak ada di klasifikasi Kemenhut maupun IGBP, jadi tidak pernah muncul dan tidak ditampilkan."),
+    (7, "cropland", "Pertanian", "#c2b84e", "Gabungan sawah, pertanian lahan kering dan pertanian lahan kering campur semak. Lahan pertanian dan mosaik pertanian/vegetasi alami (12, 14) kelompok terbesar."),
+    (8, "wetland", "Rawa", "#4f8a6e", "Lahan basah tanpa hutan; hutan rawa dan mangrove masuk Hutan. Lahan basah permanen (11) kelompok terbesar."),
+    (9, "urban", "Permukiman", "#8a8378", f"Lahan terbangun (13) ≥ {URBAN_MIN_PCT}% daratan heksagon, apa pun isi lainnya."),
+    (10, "barren", "Tanah terbuka", "#bfae95", "Lahan terbuka/tandus (16) kelompok terbesar."),
+    (11, "ice", "Es & salju", "#e8eef2", "Tidak ada kelas Kemenhut; hanya gletser Puncak Jaya: heksagon daratan di sana yang sampel ETOPO1 tertingginya ≥ 4.400 m."),
 ]
+# The part before the blank line is the user-facing note the Almanak shows; the rest documents the method.
 COVER_NOTE = (
+    "Nama kelas mengikuti klasifikasi penutupan lahan Kementerian Kehutanan (SNI 7645-1:2014). Datanya dari citra MODIS "
+    "(piksel ~2 km), yang tidak bisa membedakan semua 23 kelas Kemenhut, jadi beberapa kelas digabung.\n\n"
     "From MODIS MCD12Q1 IGBP land cover (~2 km pixels), sampled on a 2 km lattice inside each Indonesian hex (about "
     "150 points). Water and no-data pixels are ignored; shares are of the remaining land points, rounded to whole "
     "percent, and the urban threshold is applied to the rounded developed share. Foreign hexes have cover 0 (none). "

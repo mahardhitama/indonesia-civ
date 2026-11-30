@@ -27,9 +27,9 @@ export const industryIcon = (k) => `i-${k}`;
 // Land-use groups shown as a hex's "tile yield" (world.json pct keys → group). Cover ids give the map colour.
 export const LAND = [
   { key: "built", label: "Permukiman", icon: "l-developed", cover: 9, keys: ["developed"] },
-  { key: "farm", label: "Lahan pertanian", icon: "l-farmland", cover: 7, keys: ["crop", "pasture"] },
+  { key: "farm", label: "Pertanian", icon: "l-farmland", cover: 7, keys: ["crop", "pasture"] },
   { key: "forest", label: "Hutan", icon: "l-forest", cover: 3, keys: ["forest"] },
-  { key: "open", label: "Lahan terbuka", icon: null, cover: 4, keys: ["grass", "shrub", "wetland"] },
+  { key: "open", label: "Semak, savana & rawa", icon: null, cover: 4, keys: ["grass", "shrub", "wetland"] },
 ];
 
 const sum = (o) => Object.values(o || {}).reduce((a, v) => a + (Number.isFinite(v) ? v : 0), 0);

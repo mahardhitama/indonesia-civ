@@ -111,8 +111,16 @@ export function initPedia(data) {
     Medan: () => {
       const t = data.w?.tables || resolveTables(data.world.tables);
       const hasCover = Array.isArray(data.world.cover);
-      const row = (x) => `<tr><td class="nm">${x.color ? `<span class="swatch" style="background:${esc(x.color)}"></span>` : ""}${
+      const row = (x) => `<tr><td class="nm">${(x.colors || [x.color]).filter(Boolean).map((c) => `<span class="swatch" style="background:${esc(c)}"></span>`).join("")}${
         COVER_ICON[x.key] ? icon(COVER_ICON[x.key], "", { size: 15 }) + " " : ""}<b>${esc(x.name)}</b></td><td>${esc(x.rule || "")}</td></tr>`;
+      // Pasture never occurs (hidden); same-named classes (the three forests) become one row with all their swatches.
+      const cover = [];
+      for (const x of t.cover.filter((c) => c.id > 0 && c.key !== "pasture")) {
+        const prev = cover.find((c) => c.name === x.name);
+        if (prev) prev.colors.push(x.color);
+        else cover.push({ ...x, colors: [x.color] });
+      }
+      const coverNote = data.world.tables?.notes?.cover;
       return `
       ${h2("terrain", "🗺️", "Medan")}
       <p>Setiap heksagon merata-ratakan sampel ketinggian ETOPO1 di dalamnya. Relief berasal dari rata-rata ketinggian dan
@@ -122,8 +130,9 @@ export function initPedia(data) {
       ${hasCover
         ? `<p>Warna dasar heksagon adalah kelompok tutupan lahan utamanya (MODIS, 2023): kelompok terbesar di antara sampel
            daratan di dalamnya. Simbol kecil menunjukkan campurannya: pohon mengikuti porsi hutan, sedangkan petak sawah,
-           alang-alang, semak dan rumput menandai lahan pertanian, lahan basah, semak belukar dan padang rumput.</p>
-           <table>${t.cover.filter((x) => x.id > 0).map(row).join("")}</table>`
+           alang-alang, semak dan rumput menandai pertanian, rawa, semak belukar dan savana/padang rumput.</p>
+           ${coverNote ? `<p class="muted">${esc(coverNote.split("\n\n")[0])}</p>` : ""}
+           <table>${cover.map(row).join("")}</table>`
         : `<p class="muted">Build data ini belum punya lapisan tutupan lahan; daratan diwarnai menurut ketinggian.</p>`}
       <h4>Relief</h4>
       <table>${t.relief.map(row).join("")}</table>
