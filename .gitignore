@@ -11,7 +11,7 @@ data/raw/
 .claude/
 out/
 dist/
-usaciv.zip
+indonesia-civ.zip
 
 # interim rules (plan task 1): keep only the committed BPS API cache
 data/interim/*

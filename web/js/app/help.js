@@ -40,7 +40,7 @@ export function initHelp() {
       </section>`).join("")}</div>
     <p class="help-foot">Setiap angka berasal dari data publik: buka <b>Almanak</b> untuk sumbernya.
       Tautan di bilah alamat selalu membuka kembali tampilan ini.
-      Kode sumber: <a href="usaciv-source.zip" download>usaciv-source.zip</a> (MIT; jalankan dengan uv, lihat README-nya).</p>`;
+      Kode sumber: <a href="indonesia-civ-source.zip" download>indonesia-civ-source.zip</a> (MIT; jalankan dengan uv, lihat README-nya).</p>`;
 
   const close = () => {
     if (modal.hidden) return;

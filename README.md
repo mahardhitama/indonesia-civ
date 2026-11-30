@@ -42,7 +42,7 @@ yang bisa diunggah ke hosting statis mana pun.
 Paket untuk diunggah:
 
 ```bash
-uv run python -m pipeline package      # → usaciv.zip: situs, ditambah usaciv-source.zip (kode sumber)
+uv run python -m pipeline package      # → indonesia-civ.zip: situs, ditambah indonesia-civ-source.zip (kode sumber)
 ```
 
 Sebelum menerbitkan, ganti alamat placeholder di `web/index.html` (tag kartu sosial) dan `SITE_URL` di
