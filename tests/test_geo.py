@@ -26,6 +26,13 @@ class GeoTests(unittest.TestCase):
         self.assertAlmostEqual(la, -6.2, 6)
         self.assertEqual(mp.to_dict(), {"min_x": -3000.0, "max_y": 700.0, "margin": 20.0, "kind": "cea", "lon0": 118.0})
 
+    def test_from_dict_roundtrip(self):
+        p = MapProjection(-3000.0, 700.0, 20.0)
+        q = MapProjection.from_dict(p.to_dict())
+        self.assertEqual(q(106.8, -6.2), p(106.8, -6.2))
+        with self.assertRaises(AssertionError):
+            MapProjection.from_dict({**p.to_dict(), "kind": "albers"})
+
 
 if __name__ == "__main__":
     unittest.main()

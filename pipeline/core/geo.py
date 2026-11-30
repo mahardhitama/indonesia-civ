@@ -58,6 +58,11 @@ class MapProjection:
         """map km → (lon, lat)."""
         return self._proj.inverse(x + self.min_x - self.margin, self.max_y + self.margin - y)
 
+    @classmethod
+    def from_dict(cls, d: dict) -> "MapProjection":
+        assert d.get("kind", "cea") == "cea", f"unsupported projection kind {d.get('kind')!r}"
+        return cls(d["min_x"], d["max_y"], d["margin"])
+
     def to_dict(self) -> dict:
         return {"min_x": self.min_x, "max_y": self.max_y, "margin": self.margin, "kind": "cea", "lon0": self._proj.lon0}
 

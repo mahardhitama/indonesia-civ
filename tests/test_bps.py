@@ -7,7 +7,7 @@ from pathlib import Path
 from unittest import mock
 
 from pipeline.core import env
-from pipeline.core.bps import BpsClient, RateLimited, parse_value
+from pipeline.core.bps import BpsClient, BpsError, RateLimited, parse_value
 
 
 class FakeResp:
@@ -36,6 +36,34 @@ class BpsTests(unittest.TestCase):
         self.assertEqual(parse_value("1.234,5"), 1234.5)
         self.assertEqual(parse_value(7), 7.0)
 
+    def test_parse_value_nonfinite_and_dots(self):
+        for s in ["nan", "inf", "-inf", float("nan"), float("inf")]:
+            self.assertIsNone(parse_value(s))
+        self.assertEqual(parse_value("1.234.567"), 1234567.0)
+        self.assertEqual(parse_value("1.234"), 1.234)
+
+    def test_error_has_no_key(self):
+        def opener(req, timeout=None):
+            raise urllib.error.HTTPError(req.full_url, 500, "boom", {}, None)
+
+        with self.assertRaises(BpsError) as cm:
+            BpsClient("SECRET", sleep=lambda s: None, urlopen=opener).get("x")
+        self.assertNotIn("SECRET", str(cm.exception) + repr(cm.exception) + repr(cm.exception.args))
+        self.assertIsNone(cm.exception.__cause__)
+        self.assertTrue(cm.exception.__suppress_context__)
+
+    def test_urlerror_has_no_key(self):
+        def opener(req, timeout=None):
+            raise urllib.error.URLError("failed for " + req.full_url)
+
+        with self.assertRaises(BpsError) as cm:
+            BpsClient("SECRET", sleep=lambda s: None, urlopen=opener).get("x")
+        self.assertNotIn("SECRET", str(cm.exception))
+
+    def test_empty_key(self):
+        with self.assertRaises(ValueError):
+            BpsClient("")
+
     def test_429_backoff(self):
         slept, calls = [], []
 
@@ -58,7 +86,10 @@ class BpsTests(unittest.TestCase):
             BpsClient("K", sleep=lambda s: None, urlopen=opener).get("x")
 
     def test_key_redacted(self):
-        self.assertNotIn("SECRET", BpsClient("SECRET").redacted("https://webapi.bps.go.id/v1/api/x/key/SECRET/"))
+        self.assertEqual(
+            BpsClient("SECRET").redacted("https://webapi.bps.go.id/v1/api/x/key/SECRET/"),
+            "https://webapi.bps.go.id/v1/api/x/key/<KEY>/",
+        )
 
     def test_env_file(self):
         with tempfile.TemporaryDirectory() as d:

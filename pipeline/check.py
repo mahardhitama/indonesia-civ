@@ -855,7 +855,7 @@ def quality_counties(r: Report, ctx: dict, world_interim: dict | None, county_po
         from .core.geo import MapProjection
         from .core.hexgrid import HexGrid
 
-        proj, grid = MapProjection(**world_interim["projection"]), HexGrid(**ctx["grid"])
+        proj, grid = MapProjection.from_dict(world_interim["projection"]), HexGrid(**ctx["grid"])
     except Exception as exc:  # geo.py is shared code; don't let it take the report down
         r.note(f"county coverage: cannot project centres ({exc})")
         return
