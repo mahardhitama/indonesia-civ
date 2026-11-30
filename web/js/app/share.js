@@ -105,11 +105,16 @@ export function composeImage(info, { height = IMG_H } = {}) {
   ctx.arc(ex, cy, 28, 0, Math.PI * 2);
   ctx.fillStyle = "#c9a45c";
   ctx.fill();
+  // Merah Putih: red over white, clipped to the medallion disc.
+  ctx.save();
   ctx.beginPath();
   ctx.arc(ex, cy, 24.5, 0, Math.PI * 2);
-  ctx.fillStyle = "#2a4d8f";
-  ctx.fill();
-  star(ctx, ex, cy + 1, 14, 6, "#f8f0d8");
+  ctx.clip();
+  ctx.fillStyle = "#ce1126";
+  ctx.fillRect(ex - 25, cy - 25, 50, 25);
+  ctx.fillStyle = "#fff";
+  ctx.fillRect(ex - 25, cy, 50, 25);
+  ctx.restore();
 
   ctx.textBaseline = "alphabetic";
   ctx.fillStyle = "#ecd08e";
@@ -189,18 +194,6 @@ function fit(ctx, text, maxW) {
   let t = text;
   while (t.length > 3 && ctx.measureText(t + "…").width > maxW) t = t.slice(0, -1);
   return t + "…";
-}
-
-function star(ctx, x, y, R, r, color) {
-  ctx.beginPath();
-  for (let i = 0; i < 10; i++) {
-    const a = -Math.PI / 2 + (i * Math.PI) / 5;
-    const rr = i % 2 ? r : R;
-    ctx[i ? "lineTo" : "moveTo"](x + Math.cos(a) * rr, y + Math.sin(a) * rr);
-  }
-  ctx.closePath();
-  ctx.fillStyle = color;
-  ctx.fill();
 }
 
 /**
