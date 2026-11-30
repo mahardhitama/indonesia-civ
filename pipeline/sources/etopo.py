@@ -3,11 +3,11 @@ import csv
 from ..core.source import Source, SourceInfo
 
 # ETOPO1 (1 arc-minute) via NOAA ERDDAP, sampled every 3rd point (~5.6 km, about 20 samples per 15 km hex,
-# like usaciv's 5th point per 25 km hex). The window covers the Indonesian map rectangle (archipelago plus the
-# 200 km margin into Malaysia, the Philippines, Timor-Leste, PNG and the seas). etopo180 latitude is ascending,
-# so the request goes south to north.
+# like usaciv's 5th point per 25 km hex). The window covers the whole hex grid including its 200 km margin:
+# the grid's corner hexes, MapProjection.inverse'd, span 93.08-143.23 E and 13.02 S-8.03 N, rounded outward
+# (the world builder asserts the grid still fits). etopo180 latitude is ascending, so the request goes south to north.
 STRIDE = 3
-LAT, LON = (-12, 7), (94, 142)
+LAT, LON = (-14, 9), (93, 144)
 URL = (
     "https://coastwatch.pfeg.noaa.gov/erddap/griddap/etopo180.csv"
     f"?altitude%5B({LAT[0]}):{STRIDE}:({LAT[1]})%5D%5B({LON[0]}):{STRIDE}:({LON[1]})%5D"

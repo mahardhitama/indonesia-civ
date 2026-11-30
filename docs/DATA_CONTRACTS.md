@@ -47,6 +47,10 @@ Per-cell arrays have length `grid.cols * grid.rows`, with index `row * cols + co
   "projection": {"kind": "cea", "lon0": 118.0, "min_x": -2556.2, "max_y": 674.5, "margin": 200},  // MapProjection.to_dict()
   "owner":  [int],   // -1 water, -2 foreign land (Canada, Mexico, the Caribbean), >=0 index into states
   "county": [int],   // index into counties, -1 if none
+                     // Every county owns >= 1 cell: one that wins no 4-of-7 majority takes the cell holding a point
+                     // inside its largest polygon (centroid, else nearest interior point), in code order; if an
+                     // earlier such county took it, or it is another county's only cell, the nearest free cell
+                     // within 2 rings (distance, then index). That cell becomes land of the county and its state.
   "elev":   [int],   // metres. Land: mean of land samples only. Water: mean of the hex's ETOPO samples below sea
                      // level (its depth, <= 0); lakes: min(mean, 0); -4000 where ETOPO has no samples
   "elev_max": [int], // optional: metres, the highest land sample in the hex (0 for water); the art uses it for snow

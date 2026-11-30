@@ -16,6 +16,7 @@ from collections import Counter
 from ..core.geo import MapProjection, Shape, ShapeIndex
 from ..core.hexgrid import SQRT3, HexGrid
 from ..core.store import load_interim, save_interim, write_web
+from ..sources.etopo import LAT as ETOPO_LAT, LON as ETOPO_LON
 from ..sources.landcover import IGBP_TO_COVER
 
 REQUIRES = ["geoboundaries", "bps_regions", "natural_earth", "etopo", "landcover"]
@@ -153,6 +154,27 @@ def dominant_cover(counts: Counter, land: int) -> int:
     if best is None:
         return 0  # only urban land below the threshold
     return max(GROUPS[best], key=lambda c: counts[c])
+
+
+def representative_point(shape: Shape) -> tuple[float, float]:
+    """A point inside the shape's largest ring: its centroid if inside the shape, else the interior point of a
+    21×21 scan of the ring's bounding box nearest that centroid (else the ring's first vertex)."""
+    def area_centroid(ring):
+        a = cx = cy = 0.0
+        for (x0, y0), (x1, y1) in zip(ring, ring[1:] + ring[:1]):
+            f = x0 * y1 - x1 * y0
+            a, cx, cy = a + f, cx + (x0 + x1) * f, cy + (y0 + y1) * f
+        return (abs(a) / 2, (cx / (3 * a), cy / (3 * a))) if a else (0.0, ring[0])
+
+    area, (cx, cy) = max((area_centroid(r) for r in shape.rings), key=lambda t: t[0])
+    if shape.contains(cx, cy):
+        return cx, cy
+    ring = next(r for r in shape.rings if area_centroid(r)[0] == area)
+    xs, ys = [p[0] for p in ring], [p[1] for p in ring]
+    x0, y0, w, h = min(xs), min(ys), max(xs) - min(xs), max(ys) - min(ys)
+    pts = [(x0 + w * (a + 0.5) / 21, y0 + h * (b + 0.5) / 21) for a in range(21) for b in range(21)]
+    inside = [p for p in pts if shape.contains(*p)]
+    return min(inside, key=lambda p: math.dist(p, (cx, cy))) if inside else ring[0]
 
 
 def fit_projection(rings) -> tuple[MapProjection, float, float]:
@@ -298,6 +320,10 @@ def build() -> None:
     proj, width, height = fit_projection(ring for c in counties for ring in c["rings"])
     grid = HexGrid.covering(width, height, HEX_RADIUS_KM)
     print(f"    grid {grid.cols}×{grid.rows} = {grid.size} hexes of {HEX_RADIUS_KM:g} km")
+    (w_lon, n_lat) = proj.inverse(-grid.radius, -grid.radius)
+    (e_lon, s_lat) = proj.inverse(grid.center(grid.cols - 1, 1)[0] + grid.radius, grid.center(0, grid.rows - 1)[1] + grid.radius)
+    assert ETOPO_LON[0] <= w_lon and e_lon <= ETOPO_LON[1] and ETOPO_LAT[0] <= s_lat and n_lat <= ETOPO_LAT[1], (
+        f"grid spans {w_lon:.2f}-{e_lon:.2f} E, {s_lat:.2f}-{n_lat:.2f} N: widen the ETOPO window in sources/etopo.py")
 
     def shape(rings):
         return Shape([[proj(lon, lat) for lon, lat in r] for r in rings])
@@ -428,6 +454,39 @@ def build() -> None:
         off_state += not same
     print(f"    {borrowed} hexes borrowed a neighbour's kab/kota; {off_state} have no kab/kota in their own province")
 
+    # --- fallback: every kab/kota owns at least one hex ---------------------------------------------
+    # Small kota and island kabupaten can lose every 4-of-7 majority. After the normal assignment, each kab/kota
+    # that owns no hex (in code order) takes the hex containing representative_point() of its largest polygon. If an
+    # earlier fallback region already took that hex, or it is the only hex of another kab/kota, it takes the nearest
+    # free hex within 2 rings (by distance from the point to the hex centre, then cell index). The hex becomes land
+    # of that kab/kota and its province, whatever it was (sea, lake, foreign land, another kab/kota's land); its
+    # elevation, relief and cover are then computed like any land hex. county_samples: centre = the kab/kota, the
+    # other six stay where they fall.
+    owned = Counter(k for k in county if k >= 0)
+    taken: set[int] = set()
+    took = Counter()
+    for k in range(len(counties)):
+        if owned[k]:
+            continue
+        px, py = representative_point(county_idx.shapes[k])
+        i0 = grid.cell_at(px, py)
+        near = {i0} | {j for n in grid.neighbours(i0) for j in (n, *grid.neighbours(n))}
+        free = [j for j in near if j not in taken and not (county[j] >= 0 and owned[county[j]] == 1)]
+        i = min(free, key=lambda j: (math.dist(grid.center(*grid.col_row(j)), (px, py)), j))
+        if water[i] != LAND:
+            took["water"] += 1
+        elif owner[i] == FOREIGN:
+            took["foreign land"] += 1
+        else:
+            took["another kab/kota" + (" of another province" if owner[i] != county_owner[k] else "")] += 1
+            owned[county[i]] -= 1
+        owner[i], water[i], county[i] = county_owner[k], LAND, k
+        cx, cy = grid.center(*grid.col_row(i))
+        county_samples[i] = [k] + [county_idx.locate(cx + dx, cy + dy) for dx, dy in offsets[1:]]
+        owned[k] += 1
+        taken.add(i)
+    print(f"    {len(taken)} kab/kota without a hex got a fallback hex, taken from: {dict(took)}")
+
     # --- elevation, water depth classes and relief -------------------------------------------------
     elev = [0] * grid.size
     relief = [FLAT] * grid.size
@@ -536,7 +595,8 @@ def build() -> None:
     print(f"    {sum(per_state.values())} Indonesian land hexes, {owner.count(FOREIGN)} foreign; hexes per province "
           f"{min(per_state.get(k, 0) for k in range(len(states)))}–{max(per_state.values(), default=0)}")
     no_hex = [f"{c['code']} {names[c['code']]}" for k, c in enumerate(counties) if not per_county[k]]
-    print(f"    {len(no_hex)} kab/kota own no hex: {no_hex}")
+    assert not no_hex, f"kab/kota without a hex: {no_hex}"
+    assert len(per_state) == len(states), f"provinces without a hex: {[s['code'] for k, s in enumerate(states) if not per_state[k]]}"
 
     igbp = {cid: sorted(c for c, v in IGBP_TO_COVER.items() if v == cid) for cid in range(12)}
     cover_table = [{"id": 0, "key": "none", "name": "None", "rule": "Water, foreign land, or no land-cover land pixels."}] + [
