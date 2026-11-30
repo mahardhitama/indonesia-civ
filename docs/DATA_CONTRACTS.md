@@ -174,66 +174,48 @@ Also, per province:
 
 ## lenses.json
 
-Produced by `pipeline/build/lenses.py`.
+Produced by `pipeline/build/lenses.py` (UI copy in Bahasa Indonesia).
 
 ```jsonc
 {
-  "vintage": "ACS 2024 5-year",
-  "groups": [{"id": "people", "name": "People"}, {"id": "prosperity", "name": "Prosperity"}, {"id": "knowledge", "name": "Knowledge"},
-             {"id": "life", "name": "Daily life"}, {"id": "land", "name": "Land"}],
+  "vintage": "BPS ...",
+  "groups": [{"id": "penduduk", "name": "Penduduk"}, {"id": "ekonomi", "name": "Ekonomi"}, {"id": "pendidikan", "name": "Pendidikan"}],
   "lenses": [{
-    "id": "density", "group": "people", "name": "Population", "icon": "l-people", "emoji": "👥",
-    "unit": "people / km²", "format": "int|usd|pct|float|minutes|years",   // pct values are 0..1 fractions
-    "scale": "log|linear", "domain": [1, 2000],   // 2nd-98th percentile of the hex values, computed at build time "ramp": ["#..", "..."], "higher_is": "good|bad|neutral",
-    "source": "acs_5yr", "description": "...",
-    "values": [number|null],       // per cell; null on non-US cells
-    "note": "..."                  // optional: a short caveat the legend always shows (e.g. what a count does not measure)
+    "id": "pdrb_per_capita", "group": "ekonomi", "name": "PDRB per kapita", "icon": "l-income", "emoji": "💵",
+    "unit": "rupiah per orang per tahun", "format": "float|idr|pct|years", "scale": "log|linear",
+    "domain": [13000000, 400000000],   // 2nd-98th percentile of the cell values, rounded outward (log: positive values only)
+    "ramp": ["#..", "..."], "higher_is": "good|bad|neutral", "source": "pdrb", "description": "...",
+    "values": [number|null],           // per cell; null = no data (never 0), null on water and foreign cells
+    "note": "...",                     // optional: legend caveat (mixed years; wage: UMP)
+    "tags": [string|null]              // optional, aligned with values: "UMP" on `wage` cells whose kab/kota uses the UMP
   }]
 }
 ```
 
-**Categorical lenses** (`"format": "category"`): each value is an integer index into `categories` (or null);
-`"categories": [{"id": "catholic", "name": "Catholic", "color": "#…", "description"?: "…"}]` (≥ 2), `ramp` = the
-categories' colours in the same order, `"scale": "linear"`, `"domain": [0, n - 1]` (so the ramp stops land exactly on the
-colours). The legend shows swatches (click one to show only it) and tooltips show the category name. `check` enforces all
-of this.
+`pct` values are 0..1 fractions (poverty and TPT are divided by 100 from BPS percent); `idr` = rupiah. Groups only
+appear when they have a lens.
 
-**County lenses from the Religion Census, CDC PLACES, FEMA and ACS veterans** (ids are a contract with the frontend, which may link to them):
+| id | group | format, scale, higher_is | value |
+|---|---|---|---|
+| `density` | penduduk | float, log, neutral | BPS population ÷ `geoboundaries.area_km2` (people / km²) |
+| `pdrb_per_capita` | ekonomi | idr, log, good | `gdp / population` exactly as `cities.json` (PDRB ADHB, latest year) |
+| `growth` | ekonomi | pct, linear, good | `cities.json` `growth` (ADHK, latest two years); can be negative |
+| `poverty`, `tpt` | ekonomi | pct, linear, bad | BPS `poverty_pct`, `tpt` ÷ 100 |
+| `wage` | ekonomi | idr, linear, good | 2026 UMK, else the province UMP; `tags` = `"UMP"`; `note` explains; exempt from the 90 % rule |
+| `ipm` | pendidikan | float, linear, good | BPS IPM |
+| `rls`, `hls` | pendidikan | years, linear, good | BPS rata-rata / harapan lama sekolah |
+| `aps_16_18`, `literacy`, `internet` | pendidikan | pct, linear, good | education interim (`melek_huruf` → `literacy`) |
 
-| id | group | format | values | note (legend caveat) |
-|---|---|---|---|---|
-| `faith` | `faith` (group "Faith") | `float`, unit `adherents per 100 residents`, domain clamped to `[0, 100]` | 2020 U.S. Religion Census adherents ÷ 2020 population × 100 (compute it; do not trust the RATE columns), per county spread to hexes like the other county lenses. Can exceed 100 (adherents are counted where the congregation is) | required: counts congregations' adherents where they worship, not residents' beliefs; about half of Americans are counted; some traditions (notably historically Black churches) are under-reported; 2020 data |
-| `faith_tradition` | `faith` | `category`: `evangelical`, `mainline`, `black_protestant`, `catholic`, `orthodox`, `lds`, `other` (Latter-day Saints split out of ARDA's "Other") | the county's largest tradition by adherents; null where no adherents were reported | same caveat |
-| `amenities` | `life` | `float`, unit `index`, `higher_is: good` | 100 − 10 × mean z-score of the CDC PLACES age-adjusted shares of frequent mental distress, depression, fair/poor health and no leisure-time activity (state the exact recipe in `description`); null where PLACES has no BRFSS core data (all of KY and PA in the 2025 release): never imputed | required: model-based estimates, not a happiness survey |
-| `disasters` | `hazards` (group "Hazards") | `int`, unit `declarations` | distinct FEMA major-disaster (DR) declarations naming the county since 2000 (Biological/COVID excluded; deduplicated by disaster number) | required: a declaration is an administrative act, not a measure of damage |
-| `veterans` | `people` | `pct` (0..1) | ACS 5-year `B21001_002 / B21001_001` (veterans among civilian adults 18+) | |
+**Inclusion rule.** Each kab/kota uses its latest non-null value of the indicator (education: the value's own year,
+`other_years.get(code, year)`). The lens year is the latest of those years. A lens is **omitted** when fewer than 90 %
+of the 514 kab/kota have a value (`wage` is exempt). If any kab/kota value is from an older year than the lens year,
+`note` says so (year and number of kab/kota). With today's data `aps_16_18` (65 %) and `literacy` (60 %) are omitted.
 
-Connecticut: the map's counties are the 2022 planning regions (`09110`…`09190`). Sources on the 8 legacy counties (USRC,
-FEMA) need an overlap crosswalk, or CT stays null and the lens `note`/`description` says so.
-
-**As built** (`pipeline/build/lenses.py` `community_lenses`, appended after the land lenses so the
-existing lenses keep their array positions; every county value is spread to hexes with the same population weights as
-the other county lenses, and the county formulas are shared with counties.json):
-
-* `faith` (source `usrc_2020`): county `adherents / POP2020 × 100` (1 decimal); hex = population-weighted mean;
-  `domain` fixed `[0, 100]` (no percentile note); counties can exceed 100 (max ≈ 450). **CT is null** (USRC's 8 old
-  counties are not apportioned: no town-level adherent counts exist), as are the two counties with a blank total.
-* `faith_tradition` (`usrc_2020`): categories in this order `evangelical, mainline, black_protestant, catholic, orthodox,
-  lds, other` (each `{id, name, color, description}`; `other` = ARDA "Other" minus Latter-day Saints). Hex value = the
-  tradition with the most adherents after summing each county's adherents × the share of the county in the hex; null
-  where none were reported. Icon `l-faith-tradition`, name "Largest tradition".
-* `amenities` (`cdc_places`), **named "Wellbeing"** (the id stays `amenities` for URLs and icons; the description says
-  it stands in for the strategy-game Amenities): `100 − 10 × mean(z)` over `mhlth, depression, ghlth, lpa` (`_adjprev`), z against the
-  unweighted mean ± SD of all mapped counties that have all four (the values are printed in `description`); unit
-  `index (100 = average county)`, 1 decimal. Null for KY, PA (and Loving County, TX). PLACES already uses CT planning
-  regions.
-* `disasters` (`fema_declarations`): hex = population-weighted mean of the county counts **rounded to a whole number**
-  (`format: int`); no nulls (0 = no declaration, a real zero). CT regions count a disaster declared for any old county
-  they overlap (Census town crosswalk `ct_cou_to_cousub_crosswalk.xlsx`).
-* `veterans` (`acs_5yr`): pct, 4 decimals; no `note`.
-* Icons (fall back to the emoji until `web/js/icons.js` has them): `l-faith` 🕍, `l-faith-tradition` ⛪, `l-amenities` 🎭,
-  `l-disasters` 🌪️, `l-veterans` 🎖️. Groups `faith` and `hazards` sit between `life` and `land`.
-* `lenses.py` defines `check(web_dir)` (presence, required notes, faith domain, a short coverage summary).
+**Cell value** = mean of the kab/kota values under the hex's 7 `county_samples` (equal weight per sample = area-weighted;
+samples without kab/kota or value are skipped; all skipped → null). Kab/kota that are the most common sample of no hex
+would never show, so a hex whose owner (`world.county`) is not among its samples, or is the main sample of no hex
+anywhere, takes its owner's value instead (50 cells today, one hex or more for every kab/kota). `tags`: `"UMP"` when more
+than half of the contributing samples are kab/kota on the UMP.
 
 ## resources.json
 
