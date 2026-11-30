@@ -8,28 +8,27 @@ from pathlib import Path
 
 from pipeline import check
 
-from test_check import dataset
+from test_check import dataset, patch_counts
 
 
-def write(web, interim, tmp):
-    wd, idir = Path(tmp) / "web", Path(tmp) / "interim"
+def write(web, tmp):
+    wd = Path(tmp) / "web"
     wd.mkdir()
-    idir.mkdir()
     for name, doc in web.items():
         if doc is not None:
             (wd / name).write_text(json.dumps(doc))
-    for name, doc in interim.items():
-        (idir / f"{name}.json").write_text(json.dumps(doc))
-    return wd, idir
+    return wd
 
 
 class BuilderChecksTest(unittest.TestCase):
-    def run_with(self, checks, web=None, interim=None):
+    def setUp(self):
+        patch_counts(self)
+
+    def run_with(self, checks, web=None):
         if web is None:
-            web, interim = dataset()
+            web = dataset()
         with tempfile.TemporaryDirectory() as tmp:
-            wd, idir = write(web, interim, tmp)
-            return check.run(wd, idir, quiet=True, builder_checks_=checks)
+            return check.run(write(web, tmp), quiet=True, builder_checks_=checks)
 
     def test_lines_are_added_with_the_builder_name(self):
         seen = []
@@ -63,9 +62,9 @@ class BuilderChecksTest(unittest.TestCase):
         self.assertIn(("PASS", "d: still runs"), rep.lines)
 
     def test_runs_even_when_world_is_unusable(self):
-        web, interim = dataset()
+        web = dataset()
         web["world.json"] = None
-        rep = self.run_with([("demo", lambda wd: [("NOTE", "ran")])], web, interim)
+        rep = self.run_with([("demo", lambda wd: [("NOTE", "ran")])], web)
         self.assertIn(("NOTE", "demo: ran"), rep.lines)
 
     def test_discovery_finds_check_functions_in_build_modules(self):
@@ -85,21 +84,23 @@ class BuilderChecksTest(unittest.TestCase):
 
 
 class CategoricalLensTest(unittest.TestCase):
+    def setUp(self):
+        patch_counts(self)
+
     def lens(self):
-        return {"id": "faith_tradition", "group": "people", "name": "Largest tradition", "icon": "l-faith", "emoji": "*",
+        return {"id": "faith_tradition", "group": "penduduk", "name": "Largest tradition", "icon": "l-faith", "emoji": "*",
                 "unit": "", "format": "category", "scale": "linear", "domain": [0, 2],
                 "ramp": ["#aa0000", "#00aa00", "#0000aa"],
                 "categories": [{"id": "a", "name": "A", "color": "#aa0000"}, {"id": "b", "name": "B", "color": "#00aa00"},
                                {"id": "c", "name": "C", "color": "#0000aa"}],
                 "note": "Counts congregations' adherents, not residents' beliefs.",
-                "higher_is": "neutral", "source": "acs_5yr", "description": "d", "values": [0, 1, None, 2, None, None]}
+                "higher_is": "neutral", "source": "bps_api", "description": "d", "values": [0, 1, None, 2, None, None]}
 
     def run_lens(self, lens):
-        web, interim = dataset()
+        web = dataset()
         web["lenses.json"]["lenses"].append(lens)
         with tempfile.TemporaryDirectory() as tmp:
-            wd, idir = write(web, interim, tmp)
-            return check.run(wd, idir, quiet=True, builder_checks_=[])
+            return check.run(write(web, tmp), quiet=True, builder_checks_=[])
 
     def fails(self, rep):
         return [m for lv, m in rep.lines if lv == "FAIL"]
