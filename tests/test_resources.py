@@ -164,11 +164,9 @@ class StatesEnergyTest(unittest.TestCase):
 
 
 class GppdSourceTest(unittest.TestCase):
-    def test_process_keeps_indonesia_only(self):
+    @staticmethod
+    def process(rows):
         head = ["country", "name", "gppd_idnr", "capacity_mw", "latitude", "longitude", "primary_fuel", "commissioning_year", "owner"]
-        rows = [["IDN", "PLTU  Suralaya", "W1", "3400.0", "-5.89", "106.03", "Coal", "1984.0", "PLN"],
-                ["IDN", "Odd", "W2", "", "-5.0", "106.0", "Hydro", "", ""],
-                ["MYS", "Bakun", "W3", "2400", "2.0", "114.0", "Hydro", "", ""]]
         buf = io.StringIO()
         csv.writer(buf).writerows([head, *rows])
         with tempfile.TemporaryDirectory() as d:
@@ -176,11 +174,22 @@ class GppdSourceTest(unittest.TestCase):
             with zipfile.ZipFile(raw / wri_gppd.ZIP_FILE, "w") as z:
                 z.writestr(wri_gppd.CSV_MEMBER, buf.getvalue())
             with mock.patch.object(wri_gppd.WriGppd, "raw_dir", raw), contextlib.redirect_stdout(io.StringIO()):
-                out = wri_gppd.WriGppd().process()
+                return wri_gppd.WriGppd().process()
+
+    def test_process_keeps_indonesia_only(self):
+        out = self.process([["IDN", "PLTU  Suralaya", "W1", "3400.0", "-5.89", "106.03", "Coal", "1984.0", "PLN"],
+                            ["IDN", "Odd", "W2", "", "-5.0", "106.0", "Hydro", "", ""],
+                            ["MYS", "Bakun", "W3", "2400", "2.0", "114.0", "Hydro", "", ""]])
         self.assertEqual(len(out["plants"]), 1)  # the no-capacity row is dropped, Malaysia is not Indonesia
         p = out["plants"][0]
         self.assertEqual((p["name"], p["fuel"], p["mw"], p["year"]), ("PLTU Suralaya", "coal", 3400.0, 1984))
         self.assertEqual(out["_files"], [wri_gppd.ZIP_FILE])
+
+    def test_kamojang_coordinates_corrected(self):
+        out = self.process([["IDN", "Kamojang 1 2 3", "WRI1000764", "140", "-6.4239", "107.4553", "Geothermal", "", "PLN"]])
+        p = out["plants"][0]
+        self.assertAlmostEqual(p["lat"], -7.141, places=2)  # GPPD's -6.42 is in Kab. Karawang
+        self.assertAlmostEqual(p["lon"], 107.787, places=2)
 
 
 if __name__ == "__main__":

@@ -237,7 +237,9 @@ than half of the contributing samples are kab/kota on the UMP.
 ## resources.json
 
 Power plants only (mines and oil & gas are future work). Source: WRI Global Power Plant Database v1.3 (`wri_gppd`),
-rows with `country == "IDN"`. UI text is Bahasa Indonesia.
+rows with `country == "IDN"`. UI text is Bahasa Indonesia. Known coordinate errors are corrected in the source step
+(`wri_gppd.COORD_FIX`): Kamojang 1-3 and 4 (GPPD -6.42, 107.46, in Kab. Karawang) are moved to the Kamojang geothermal
+field, about -7.14, 107.79, which the outlines place in Kab. Bandung (3204).
 
 ```jsonc
 {
