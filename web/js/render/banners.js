@@ -51,6 +51,7 @@ const TIER_AREA = 250000; // ...and one per this many square px of screen, so a 
 const GAP_X = 5, GAP_Y = 4; // collision margin on each side, so placed plates stay 10px / 8px apart
 const EDGE = 8; // plates of on-screen cities stay this far inside the screen edges
 const LIFT_MIN_R = 45, LIFT_STEPS = 4; // from this hex radius (px), a blocked plate may stack up to this many rows higher
+const COMPACT_MAX = 25; // national view: at most this many plates, however big the screen
 const FOCUS_FADE = 0.35; // alpha of the other banners while state.bannerFocus is set
 
 // Frame metals: [top, middle, bottom]
@@ -583,7 +584,7 @@ export function drawBanners(ctx, cam, w, state, yields, nation = state.nation) {
   const L = Rpx < 8 ? LAYOUTS.compact : LAYOUTS.full;
   // count budget: about one plate per plate-sized patch of screen (collisions and the population floor keep it lower)
   const unit = L === LAYOUTS.compact ? 170 * 50 : 320 * 90;
-  const budget = Math.max(6, Math.round(((cam.w * cam.h) / unit) * 1));
+  const budget = Math.max(6, Math.min(Math.round(((cam.w * cam.h) / unit) * 1), L === LAYOUTS.compact ? COMPACT_MAX : 1e9));
   const tierMax = Math.max(3, Math.min(TIER_MAX, Math.round((cam.w * cam.h) / TIER_AREA)));
   const t = typeof ctx.getTransform === "function" ? ctx.getTransform() : null;
   const scale = t ? Math.max(0.5, Math.round(Math.hypot(t.a, t.b) * 4) / 4) : 1;
