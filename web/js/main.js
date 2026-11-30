@@ -594,8 +594,8 @@ async function main() {
   installSheetSwipe(() => clearSelection());
 
   // --- URL state -------------------------------------------------------------------------------------------------
-  // #state= accepts a FIPS code ("48", "6"), a postal code ("TX", "tx") or a name ("Texas"). Links keep the form
-  // they were opened with; the app itself writes FIPS.
+  // #state= accepts a 2-digit BPS province code ("35"), an abbr ("JATIM", "jatim") or a name ("Jawa Timur"). Links
+  // keep the form they were opened with; the app itself writes the code.
   function stateFromHash(ref) {
     const t = String(ref ?? "").trim();
     if (!t) return -1;
