@@ -1,6 +1,8 @@
 """Region registry (bps_regions) and the committed geoBoundaries name → BPS code crosswalk."""
 
+import contextlib
 import hashlib
+import io
 import json
 import tempfile
 import unittest
@@ -8,7 +10,8 @@ from pathlib import Path
 from unittest import mock
 
 from pipeline.core import fetch
-from pipeline.sources import region_crosswalk
+from pipeline.sources import bps_regions, region_crosswalk
+from pipeline.sources.bps_regions import BpsRegions
 from pipeline.sources.region_crosswalk import RegionCrosswalk
 
 FIXTURE = json.loads((Path(__file__).parent / "fixtures" / "bps_regions.json").read_text())["data"]
@@ -66,6 +69,29 @@ class CrosswalkTest(unittest.TestCase):
                 self.assertEqual(manifest[f]["bytes"], len(body))
                 self.assertEqual(manifest[f]["url"], src.meta(f)["url"])
                 self.assertEqual(manifest[f]["retrieved"], src.meta(f)["retrieved"])
+
+
+class BpsRegionsNoKeyTest(unittest.TestCase):
+    def test_no_key_keeps_committed(self):
+        payload = {"data": FIXTURE, "vintage": "BPS tabel 621 (2025), label baris", "files": ["var621_th125.json"]}
+        with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()), \
+                mock.patch.object(bps_regions.env, "get", return_value=None), \
+                mock.patch.object(bps_regions, "load_interim_payload", return_value=payload), \
+                mock.patch.object(bps_regions, "BpsClient") as cl:
+            src = BpsRegions()
+            with mock.patch.object(BpsRegions, "raw_dir", Path(tmp)):
+                src.fetch()
+                out = src.process()
+        cl.assert_not_called()
+        self.assertEqual(len(out["regencies"]), 514)
+        self.assertEqual(out["vintage"], payload["vintage"])
+
+    def test_no_key_no_interim_fails(self):
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(BpsRegions, "raw_dir", Path(tmp)), \
+                mock.patch.object(bps_regions.env, "get", return_value=None), \
+                mock.patch.object(bps_regions, "load_interim_payload", side_effect=FileNotFoundError):
+            with self.assertRaisesRegex(RuntimeError, "BPS_API_KEY"):
+                BpsRegions().fetch()
 
 
 if __name__ == "__main__":

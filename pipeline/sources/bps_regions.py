@@ -3,6 +3,7 @@ import json
 from ..core import env, fetch
 from ..core.bps import BASE, BpsClient
 from ..core.source import Source, SourceInfo
+from ..core.store import load_interim_payload
 
 # The regions are the row labels (vervar) of a kab/kota table, not the `domain` endpoints: those still list
 # the pre-2022 structure (34 provinces, old Papua codes), and kabbyprov answers with other provinces' lists.
@@ -23,8 +24,22 @@ class BpsRegions(Source):
         used_for=["Kode dan nama wilayah"],
     )
 
+    @staticmethod
+    def _keep_committed():
+        """The committed interim when there is no key (so a fresh clone still builds), as in BpsApi."""
+        if env.get("BPS_API_KEY"):
+            return None
+        try:
+            payload = load_interim_payload("bps_regions")
+        except FileNotFoundError:
+            raise RuntimeError("bps_regions: BPS_API_KEY is not set and data/interim/bps_regions.json is missing") from None
+        print("    NOTE: BPS_API_KEY not set; keeping the committed data/interim/bps_regions.json")
+        return payload
+
     def fetch(self, force=False):
         if (self.raw_dir / FILE).exists() and not force:
+            return
+        if self._keep_committed():
             return
         if self.offline:
             raise fetch.OfflineError(f"--offline: {self.id}/{FILE} is not cached")
@@ -37,6 +52,9 @@ class BpsRegions(Source):
         fetch.record(self.id, FILE, json.dumps(body, ensure_ascii=False).encode(), url)
 
     def process(self):
+        kept = self._keep_committed()
+        if kept:
+            return {**kept["data"], "vintage": kept["vintage"], "_files": kept.get("files", [])}
         vervar = json.loads((self.raw_dir / FILE).read_text(encoding="utf-8"))["vervar"]
         provinces, regencies = [], []
         for v in vervar:

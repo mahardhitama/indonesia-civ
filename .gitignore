@@ -17,3 +17,4 @@ indonesia-civ.zip
 data/interim/*
 !data/interim/bps_api.json
 !data/interim/pdrb.json
+!data/interim/bps_regions.json
