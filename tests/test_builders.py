@@ -95,6 +95,10 @@ class PlanningTest(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             _order({"x": fake("x", ["_y"], ["_x"]), "y": fake("y", ["_x"], ["_y"])})
 
+    def test_process_order_puts_region_interims_first(self):
+        order = cli.process_order(["bps_api", "geoboundaries", "region_crosswalk", "bps_regions", "wages"])
+        self.assertEqual(order, ["bps_regions", "region_crosswalk", "bps_api", "geoboundaries", "wages"])
+
     def test_select(self):
         self.assertEqual(cli.select_builders([], self.builders), ["a", "b", "c", "cat"])
         self.assertEqual(cli.select_builders(["c", "a"], self.builders), ["a", "c"])

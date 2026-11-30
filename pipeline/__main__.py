@@ -65,8 +65,17 @@ def cmd_fetch(names, force=False):
         sys.exit(f"--offline: raw files missing for {', '.join(missing)} (run fetch without --offline)")
 
 
+# Interims other sources read in process() (regions and the crosswalk feed bps_api, geoboundaries, pdrb, ...): these run
+# first, so a fresh clone (no interims yet but the committed ones) processes in one pass.
+PROCESS_FIRST = ["bps_regions", "region_crosswalk"]
+
+
+def process_order(names: list[str]) -> list[str]:
+    return sorted(names, key=lambda n: PROCESS_FIRST.index(n) if n in PROCESS_FIRST else len(PROCESS_FIRST))
+
+
 def cmd_process(names):
-    for sid in _pick(names, BY_ID, "source"):
+    for sid in process_order(_pick(names, BY_ID, "source")):
         t = time.time()
         print(f"[process] {sid}")
         data = BY_ID[sid].process()
