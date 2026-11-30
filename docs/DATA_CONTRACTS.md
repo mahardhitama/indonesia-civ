@@ -13,8 +13,8 @@ Per-cell arrays have length `grid.cols * grid.rows`, with index `row * cols + co
 * **Builders** (`pipeline/build/*.py`) are discovered automatically: a module with `REQUIRES`, `PRODUCES` and `build()`.
   They run in dependency order. Interims made by builders start with `_`. Helpers without `build()` (e.g. `yields.py`) are fine.
 * The **`_world` interim** (made by `world`) holds: `grid`, `projection` (`MapProjection` kwargs), `owner`, `county`,
-  `county_samples` (7 county indices per US cell, `[]` for other cells; sample 0 = centre), `states` (fips list, same order as
-  world.json states), `counties` (geoid list), `water`, `cover`, `pct` (same as world.json). Builders that need to know whether a
+  `county_samples` (the kab/kota index at 7 points of each Indonesian land cell, `[]` for other cells; sample 0 = centre),
+  `states` (2-digit province codes, same order as world.json states), `counties` (the 514 kab/kota codes), `water`, `cover`, `pct` (same as world.json). Builders that need to know whether a
   cell is land must use `owner[cell] >= 0`.
 * Python is **standard library only**. Downloads go through `Source.download()` (or `Source.download_prefix()` for the
   leading block of a big sorted file), which cache them and record provenance in `data/raw/<id>/manifest.json`;
@@ -36,16 +36,18 @@ Per-cell arrays have length `grid.cols * grid.rows`, with index `row * cols + co
   or kab/kota rate may be null; a province always has one; growth is a signed fraction, WARN beyond ±25%); nation yield
   `unit` is `idr`; lens `format` is one of `int|idr|pct|float|minutes|years|category`, `pct` values are signed fractions in
   -1..1, `values` match the grid and are null off Indonesian land, and the `wage` lens has `tags`; no web/data file
-  holds a BPS key (only `<KEY>`). It does not compare a lens with an interim, so "no 0 where the source is null" is
+  holds a BPS key (only `<KEY>`). Its data-quality report also compares each city's and province's `gdp_by_industry`
+sum with `gdp` (WARN above it by more than 0.5 %, NOTE below: "N/A"/"-" cells; not the nation, whose PDB includes
+product taxes). It does not compare a lens with an interim, so "no 0 where the source is null" is
   covered by `tests/test_lenses.py` instead. A `counties.json` left over from the US fork is not read.
-* **ACS interims.** `acs_1yr` keeps every estimate line (`<TABLE>_<line>`, e.g. `C24010_007`) of its tables for the nation
-  (`geos["0100000US"]`), the states (`geos["0400000USss"]`) and every CBSA (`cbsa["<5-digit code>"]`): `b01003 c24030 b19025
-  b19013 b25064 b25077 b23025` plus, for citizens, `c24010` (occupation; male lines 002-037, female = male + 36), `b01001`
-  (age; male 003-025, female = male + 24), `b01002` (median age), `c08301` (commute), `c15003` (education 25+) and `b05002`
-  (place of birth). Sexes are **not** summed in the interim: builders add male + female lines. Census leaves some small
-  CBSAs out of a table entirely (C24010 has 520 of 536 CBSAs, C08301 525, B05002 535): the CBSA's record then simply lacks
-  those keys (treat as null). `acs_5yr` (`geos["0500000USsscc"]`, counties) adds `b21001` (veterans: `B21001_001` civilian
-  population 18+, `_002` veterans) and `b23025` (`B23025_001` population 16+, `_006` in the armed forces, by residence).
+* **BPS interims.** `bps_regions` = `{provinces: [{code, name}], regencies: [{code, name, province, kind}]}` (38 + 514,
+  current codes). `bps_api.indicators[key] = {var_id, title, unit, years: {"2025": {code: value | null}}}` where code is
+  `"00"` (national), a 2-digit province or a 4-digit kab/kota; national rows come only from BPS's own national tables
+  (P0: var 184, Kota+Desa, March, because var 621 has no national row). `pdrb = {years, adhb|adhk: {"2025": {code: row}}}`,
+  `row = {A..RSTU, total}` in rupiah; kab/kota from the committed CSVs in `data/manual/pdrb`, provinces from var
+  2268/2267, `"00"` from var 65 (national PDB). `bps_regions.json`, `bps_api.json` and `pdrb.json` are committed: without
+  `BPS_API_KEY` those sources keep (or, for pdrb, read their province and national rows from) the committed interim, so a
+  fresh clone builds the same data.
 
 ## world.json
 
@@ -102,6 +104,7 @@ The 514 kab/kota ("cities"), a list sorted by population, descending:
   "x": 2169.6, "y": 1681.2,       // representative point of the largest polygon (its centroid when inside), map km
   "cell": 16133,                  // unique per city; banners anchor here (see below)
   "population": 2940265, "employed": 1561997,   // BPS 2790 (sum of age groups); employed = sum of the 3 job fields
+  "gdp_population": 2925010,      // population in gdp_year (the per-capita denominator), null if BPS has none
   "yields": {"food": 9.9e11, "production": 2.4e14, "gold": 8.3e14, "science": 6.7e13, "culture": 1.3e13},  // rupiah
   "jobs": {"pertanian": 3173, "industri": 309064, "jasa": 1249760},  // BPS 2825 workers 15+, or null
   "unemployment": 0.0484,         // TPT / 100 (BPS 2824)
@@ -132,7 +135,7 @@ every row).
   to the nearest free land cell within 6 rings (own province first). If there is none, it takes the nearest free water
   cell (banner over the sea). Every city has a unique `cell`; it need not be one of the city's own hexes.
 * **`footprint`**: the land cells whose world.json `county` is this kab/kota, plus the city's own `cell` (never empty).
-* **`ranks`** / **`ranks_province`**: 1 = highest, for `population`, `gdp`, `gdp_per_capita` (`gdp / population`),
+* **`ranks`** / **`ranks_province`**: 1 = highest, for `population`, `gdp`, `gdp_per_capita` (`gdp / gdp_population`, both of the PDRB year),
   `growth` (1 = fastest) and each yield key. `null` where the value is null; non-null ranks are a permutation of 1..N
   (N = rows with a value, overall or in the province), ties broken by population.
 * **`peers`**: the 5 other cities whose population is closest to this one's, by ratio (|log(p / q)|), nearest first.
@@ -143,13 +146,13 @@ counts as 0 in these sums only when the row's total is published; a row without 
 
 **Growth** (cities, states and `nation.nation`): real PDRB growth, `ADHK total(y) / ADHK total(y-1) - 1`, a fraction,
 with `growth_years = [y-1, y]` = the last two PDRB years, the same in every row and file; `y` equals nation.json
-`year`. `null` where either total is unpublished (the nation: BPS publishes no national row in this source).
+`year`. `null` where either total is unpublished. The nation's rate is BPS's national PDB (var 65), never a sum of provinces.
 
 ## states.json
 
 A list of the 38 provinces in the same order as world.json `states`, each with the same economic fields as a city
-(`population`, `employed`, `yields`, `jobs`, `unemployment`, `gdp`, `gdp_year`, `gdp_by_industry`, `growth`,
-`growth_years`) plus `fips` (2-digit BPS province code), `abbr`, `name`, `ranks: {yieldKey: 1..38}` (1 = largest), and
+(`population`, `gdp_population`, `employed`, `yields`, `jobs`, `unemployment`, `gdp`, `gdp_year`, `gdp_by_industry`,
+`growth`, `growth_years`) plus `fips` (2-digit BPS province code), `abbr`, `name`, `ranks: {yieldKey: 1..38}` (1 = largest), and
 `label: {x, y, angle, size}` (null for a province without hexes). Every figure is BPS's own province row (2-digit code),
 **never a sum of its kab/kota**; `null` where BPS publishes none. `label` is an optional suggested anchor for the big
 province name: `angle` in degrees clockwise, `size` a suggested font height in map km, clamped to 14..110 km. The
@@ -177,8 +180,10 @@ Also, per province:
   "vintage": "BPS WebAPI, retrieved 2026-11-30", "year": 2025,     // year = the PDRB year (gdp_year, growth end)
   "years": {"gdp": 2025, "population": 2026, "unemployment": 2025, "jobs": 2025},  // year used per field, all rows
   "gdp_vintage": "BPS, Tinjauan Regional ...",
-  "nation": { /* same economic shape as a city, from BPS national rows ("00"); null where none is published
-                 (PDRB, yields, jobs, growth): never a sum of provinces */ },
+  "nation": { /* same economic shape as a city, from BPS national rows ("00"): PDB from var 65 (total = published PDB,
+                 incl. product taxes less subsidies), P0 from var 184; null where none is published (jobs, employed):
+                 never a sum of provinces. Plus "social": {"ipm"|"poverty"|"rls"|"hls": {"2025": 75.9, ...}}, the
+                 national rows by year (poverty a fraction), for the panels' "vs nasional" in the area's own year */ },
   "yields": [{"key": "food", "icon": "y-food", "emoji": "🌾", "label": "Pangan", "color": "#7fbf3f",
               "unit": "idr", "letters": ["A"], "industries": ["pertanian"], "description": "..."}],
   "industries": {"pertanian": "Pertanian", "industri": "Industri Pengolahan", "jasa": "Jasa"},   // `jobs` keys
@@ -215,7 +220,7 @@ appear when they have a lens.
 | id | group | format, scale, higher_is | value |
 |---|---|---|---|
 | `density` | penduduk | float, log, neutral | BPS population ÷ `geoboundaries.area_km2` (people / km²) |
-| `pdrb_per_capita` | ekonomi | idr, log, good | `gdp / population` exactly as `cities.json` (PDRB ADHB, latest year) |
+| `pdrb_per_capita` | ekonomi | idr, log, good | `gdp / gdp_population` exactly as `cities.json` (PDRB ADHB and population of the same, latest PDRB year) |
 | `growth` | ekonomi | pct, linear, good | `cities.json` `growth` (ADHK, latest two years); can be negative |
 | `poverty`, `tpt` | ekonomi | pct, linear, bad | BPS `poverty_pct`, `tpt` ÷ 100 |
 | `wage` | ekonomi | idr, linear, good | 2026 UMK, else the province UMP; `tags` = `"UMP"`; `note` explains; exempt from the 90 % rule |
@@ -322,16 +327,15 @@ its `sha256`/`bytes` describe the saved part. A manifest URL never holds the BPS
 
 ## Browser extension API (window.__app; main.js "extension API", app/api.js)
 
-Extensions live in `web/js/ext/<name>/index.js` and export `install(app)`; `ext/index.js` loads `cityView`, `advisors` and
-`layers` (roads, rail, forts, ports, airports, wonders and trade routes). The API:
+Extensions live in `web/js/ext/<name>/index.js` and export `install(app)`; `ext/index.js` loads `cityView` (the US fork's `advisors` and
+`layers` extensions are not part of the Indonesian app). The API:
 
 **Data.**
 * `app.data.<name>`: the core files (`world`, `cities`, `states`, `nation`, `lenses`, `resources`, `sources`) are loaded
   before anything runs. Optional files: `undefined` until loaded, `null` when missing (404) or invalid.
 * `app.loadData(name) → Promise<data | null>`: loads `data/<name>.json` once (cached promise; later calls return the same
-  promise) and sets `app.data[name]`. Emits `"data"` `{name, data}` when it arrives. `infrastructure`, `military`,
-  `wonders`, `trade` are requested automatically right after the first frame; `citizens`, `districts`, `disasters` (and
-  `counties`) only when something calls `loadData`. `app.loadCounties()` = `app.loadData("counties")`.
+  promise) and sets `app.data[name]`. Emits `"data"` `{name, data}` when it arrives. Nothing is requested automatically: the
+  Indonesian build has no optional data files yet.
 
 **Static map layers** (art that belongs in the cached map, drawn once per cache render):
 
@@ -383,9 +387,10 @@ added after load are set from it, and ids whose extension has not loaded yet sta
 `[{id, label, on}]`. `app.ui.setMapToggle(id, on) → bool` switches one from code exactly as the menu would (redraw,
 hash), e.g. an advisor's "show roads, rail and forts" button; false if no toggle has that id (yet).
 
-**URL.** Core keys: `lens`, `city` (CBSA id), `state`, `at`, plus extension keys (`advisor`, `layers`, ...).
-* `#state=` accepts a FIPS code (`48`, `6`), a postal code (`TX`, `tx`) or a state name; a link keeps the form it
-  was opened with.
+**URL.** Core keys: `lens`, `city` (4-digit BPS kab/kota code, e.g. `3578`), `state`, `at`, plus extension keys
+(`layers`, ...).
+* `#state=` accepts a 2-digit BPS province code (`35`), an abbreviation (`JATIM`, `jatim`) or a province name
+  (`Jawa Timur`); a link keeps the form it was opened with.
 * `at=x,y,z`: `x`, `y` = the map-km point at the centre of the screen (rounded), and `z` = **log2(camera scale ÷
   home-fit scale)**, the zoom relative to the "whole country fits" view: `0` = home framing, `1` = twice as close,
   negative = zoomed out past it. It is relative so a link frames the same area on any screen size; it is *not* the
@@ -398,17 +403,13 @@ hash), e.g. an advisor's "show roads, rail and forts" button; false if no toggle
 
 **Optional state and debug handles** (not data contracts; don't rely on them from other extensions without asking):
 * `state.cityBadges`: an optional `Map<city id, {label, color: "#rrggbb"}>` that `render/banners.js` reads to draw a
-  city-type tab on banners that show their yield row. Filled by `ext/cityView` from districts.json; absent = no tabs.
+  city-type tab on banners that show their yield row. Nothing fills it in the Indonesian build (no districts.json);
+  absent = no tabs.
 * `app.cityView.model`: read-only getter on the City View's current model (debugging).
-* `app.mapArt = {model, on, layers}`: added by `ext/layers` for debugging. `model` holds `installations`, `ports`,
-  `airports`, `wonders`, each item `{data (the json row), cell, x, y}`. The layers' hit items have the shape
-  `{kind: "fort"|"range"|"port"|"airport"|"wonder"|"route", data}` (route items: `data.route` with `a`/`b`); the
-  advisors rely on that shape for map-to-dashboard links, so keep it.
 
-**Who reads which fields.** The advisors read every counties.json column after `cell`, military.json `states`, districts.json
-`cities` and `counties`, and citizens.json `cities`; the City View reads citizens.json, districts.json, military.json
-`cities`, trade.json zones and infrastructure.json `cbsa`. Update `web/js/ext/advisors` and `web/js/ext/cityView`
-when renaming a field in those files.
+**Who reads which fields.** The City View (`web/js/ext/cityView`) reads cities.json (economy, `social`, `ranks`,
+`ranks_province`, `peers`), states.json and nation.json (`nation`, incl. `social`); update it when renaming a field in
+those files.
 
 **Lenses.** Legend ticks print numbers only (plus short units: %, $, min, /km²); a longer `unit` is printed once under
 the ticks, so keep `unit` a plain phrase ("adherents per 100 residents"), not part of the number. `lens.note` is shown in the legend; `format: "category"` lenses get a swatch legend (see lenses.json).
