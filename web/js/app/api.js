@@ -476,7 +476,7 @@ export function createMapToggles({ dock, after, area, hash, onChange }) {
     const nOn = list.filter(isOn).length;
     btn.classList.toggle("active", nOn > 0);
     btn.setAttribute("aria-label", `Lapisan peta (${nOn} dari ${list.length} aktif)`);
-    btn.innerHTML = `${glyph("terrain", 15)}<span>Map</span>${nOn ? `<b class="ml-count">${nOn}</b>` : ""}`;
+    btn.innerHTML = `${glyph("terrain", 15)}<span>Peta</span>${nOn ? `<b class="ml-count">${nOn}</b>` : ""}`;
     if (pop.hidden) return;
     pop.innerHTML = `<div class="ml-head">Lapisan peta</div>` + list.map((t) => {
       const on = isOn(t);
