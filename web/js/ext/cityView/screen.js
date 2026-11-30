@@ -60,6 +60,10 @@ function header(m) {
   const perCap = c.gdp != null && c.population ? c.gdp / c.population : null;
   const r = c.ranks || {};
   const N = (k) => countOf(cities, k);
+  const rp = c.ranks_province || {}, sameProv = cities.filter((x) => x.id.slice(0, 2) === c.id.slice(0, 2));
+  const provRanks = [["population", "penduduk"], ["gdp", "PDRB"], ["gdp_per_capita", "PDRB/orang"], ["growth", "pertumbuhan"]]
+    .filter(([k]) => rp[k] != null)
+    .map(([k, l]) => `${l} #${rp[k]}/${sameProv.filter((x) => x.ranks_province?.[k] != null).length}`).join(" · ");
   return `
   <div class="sheet-grip cv-grip" aria-hidden="true"></div>
   <header class="cv-head" style="--sc:${col}">
@@ -85,6 +89,7 @@ function header(m) {
       ${rankBadge(r.gdp_per_capita, N("gdp_per_capita"), "PDRB / orang")}
       ${rankBadge(r.growth, N("growth"), "Pertumbuhan", r.growth != null ? `Pertumbuhan ekonomi: #${r.growth} dari ${N("growth")} (1 = tercepat)` : "")}
     </div>
+    ${provRanks ? `<div class="cv-provrank" title="Peringkat di dalam provinsi (1 = tertinggi)">Di ${esc(m.states[0]?.abbr || "provinsi")}: ${provRanks}</div>` : ""}
   </header>
   <nav class="cv-tabs" aria-label="Bagian Tampilan Kota">
     ${TABS.map(([id, label, ic]) => `<button type="button" data-tab="${id}">${icon(ic, "•", { size: 14 })}<span>${label}</span></button>`).join("")}
