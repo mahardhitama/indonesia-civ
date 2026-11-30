@@ -196,10 +196,11 @@ async function main() {
       if (Math.abs(s / cam.scale - 1) < 0.05) continue; // at a zoom limit
       strips(s, null);
     }
-    // Then every sprite bucket (2^0.25 apart) over the whole zoom range, once per session: a first flight or deep
-    // zoom otherwise paints a new bucket's sprites in each of its frames (50-80 ms apiece here, more on slow machines).
-    for (let s = cam.minScale; s < cam.maxScale * 1.1; s *= 2 ** 0.25) {
-      const key = `${state.lens}|${Math.round(Math.log2(s * dpr) * 4)}`;
+    // Then every sprite bucket over the whole zoom range, once per session: a first flight or deep zoom otherwise
+    // paints a new bucket's sprites in each of its frames (50-80 ms apiece here, more on slow machines). Steps of
+    // 2^(1/12) land in every terrain bucket (2^(1/4) apart, sprites.js bucketPx) and city one (2^(1/6), city.js).
+    for (let s = cam.minScale; s < cam.maxScale * 1.1; s *= 2 ** (1 / 12)) {
+      const key = `${state.lens}|${Math.round(Math.log2(s * dpr) * 12)}`;
       if (!warm.ladder.has(key)) strips(cam.clampScale(s), key);
     }
     if (warm.jobs.length) warm.handle = idle(runWarm);

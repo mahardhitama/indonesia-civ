@@ -100,8 +100,8 @@ function layerOpts(ctx, vp, w, opts, extra) {
 // GLYPH_TILE device-px squares at one device scale and kept between renders, a pan re-render blits the tiles it has
 // instead. main.js owns the cache ({k: device px per km, s, map}) and fills it in idle time. Source-over composites
 // the same either way, so a tile matches drawing the glyphs directly when the render origin sits on a whole device px.
-export const GLYPH_TILE = 512;
-const GLYPH_TILE_BUDGET = 96; // canvases (24 M device px, like the sprite cache), least recently used out
+export const GLYPH_TILE = 256;
+const GLYPH_TILE_BUDGET = 384; // canvases (24 M device px, like the sprite cache), least recently used out
 
 /** The glyph tile (i, j) of the cache (built on a miss): a canvas, or null for a tile without land. */
 export function glyphTile(tiles, w, i, j) {
