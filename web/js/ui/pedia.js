@@ -47,7 +47,8 @@ export function initPedia(data) {
   // Every indicator with its year(s), read from the data files.
   function vintageRows() {
     const rows = [
-      ["Penduduk", years.population, "BPS WebAPI", ""],
+      // Population after the 2020 census is BPS's projection (SP2020-based), not a count.
+      ["Penduduk", years.population, "BPS WebAPI", years.population > 2020 ? "proyeksi BPS (berbasis SP2020)" : ""],
       ["PDRB dan hasil (Pangan, Produksi, Emas, Sains, Budaya)", nation.gdp_year || years.gdp, "BPS, PDRB kab/kota", pdrbFlag],
       ["Pertumbuhan ekonomi (PDRB ADHK)", (data.cities?.find((c) => c.growth_years)?.growth_years || []).join("→"), "BPS, PDRB kab/kota", pdrbFlag],
       ["Pekerja menurut lapangan usaha", years.jobs, "BPS, Sakernas", ""],
@@ -197,7 +198,7 @@ export function initPedia(data) {
       <h4>Tahun setiap indikator</h4>
       <table><tr><th>Indikator</th><th>Tahun</th><th>Sumber</th><th>Catatan</th></tr>
       ${vintageRows().map(([n, y, s, note]) => `<tr><td>${esc(n)}</td><td class="num">${esc(String(y ?? "—"))}</td><td>${esc(s || "")}</td><td class="muted">${esc(note || "")}</td></tr>`).join("")}</table>
-      <p class="muted">Hanya PDRB yang ditandai angka sementara di data; indikator lain ditampilkan sesuai terbitan BPS.</p>`,
+      <p class="muted">PDRB ditandai angka sementara dan penduduk ditandai proyeksi; indikator lain ditampilkan sesuai terbitan BPS.</p>`,
     Sumber: () => `
       ${h2("pedia", "📖", "Sumber")}
       <p>Kode program berasal dari usaciv karya Andrej Karpathy (lisensi MIT). Data: BPS, geoBoundaries (CC BY 3.0 IGO),
