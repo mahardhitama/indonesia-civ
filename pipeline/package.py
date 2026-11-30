@@ -20,8 +20,11 @@ SITE = DIST / NAME
 SOURCE_ZIP = f"{NAME}-source.zip"
 
 # What goes into the source zip (relative to ROOT). Downloads, caches and build output are left out: anyone can
-# recreate them with `uv run python -m pipeline all`.
-SOURCE_ITEMS = ["README.md", "LICENSE", "pyproject.toml", "uv.lock", ".gitignore", "docs", "pipeline", "tests", "web"]
+# recreate them with `uv run python -m pipeline all`, without a BPS key thanks to the manual CSVs and the committed
+# BPS interims (the sources fall back to them).
+SOURCE_ITEMS = ["README.md", "LICENSE", "pyproject.toml", "uv.lock", ".gitignore", "docs", "pipeline", "tests", "web",
+                "tools", "data/manual", "data/interim/bps_api.json", "data/interim/pdrb.json",
+                "data/interim/bps_regions.json"]
 SKIP_NAMES = {"__pycache__", ".DS_Store"}
 SKIP_SUFFIXES = {".pyc", ".part"}
 # Dev-only pages (art gallery, trailer maker) ship in the source zip but not on the public site.
