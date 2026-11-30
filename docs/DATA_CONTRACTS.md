@@ -219,35 +219,45 @@ than half of the contributing samples are kab/kota on the UMP.
 
 ## resources.json
 
+Power plants only (mines and oil & gas are future work). Source: WRI Global Power Plant Database v1.3 (`wri_gppd`),
+rows with `country == "IDN"`. UI text is Bahasa Indonesia.
+
 ```jsonc
 {
-  "types": [{"id": "nuclear", "name": "Nuclear plant", "category": "energy|mineral|agri",
-             "emoji": "☢️", "icon": "r-nuclear", "color": "#e8d44d",
-             "unit": "MW", "description": "...", "source": "eia_860m"}],
-  "items": [{"type": "nuclear", "name": "Palo Verde", "x": 1234.5, "y": 2345.6, "cell": 4321,
-             "value": 3937, "detail": "3 units, Arizona Public Service"}]
+  "types": [{"id": "coal_plant", "name": "PLTU batubara", "category": "energy",
+             "emoji": "🏭", "icon": "r-coal_plant", "color": "#5a5a5a",
+             "unit": "MW", "description": "...", "source": "wri_gppd"}],
+  "items": [{"type": "coal_plant", "name": "PLTU Suralaya", "x": 1234.5, "y": 2345.6, "cell": 4321,
+             "value": 3400, "detail": "PLN -.PT Indonesia Power",
+             "state": "BANTEN", "cbsa": "3604"}]
 }
 ```
 
-Each item also has `"state": "AZ"` (the state the source files the site under, e.g. EIA's plant state; for oil/gas
-play hexes, or when that state is not on the map, the state owning its `cell`; a border site such as Vogtle, GA, can sit
-in a hex another state owns) and `"cbsa": "38060"` (the id of the
-cities.json city whose member counties contain the county at the cell's centre, `world.county[cell]`, or `null`).
+Types (`category: "energy"`, `unit: "MW"`), in rank order (only types with at least one item are listed; v1.3 has no
+Indonesian solar or wind plants, so those two are absent today): `hydro` (PLTA, at least 100 MW), `coal_plant` (500),
+`gas_plant` (500), `geothermal` (50), `wind` (50), `solar` (50). **Capacity is summed per fuel per hex** (the database
+files the units of one complex as separate plants) and the threshold applies to that sum; an item with several plants is
+named `"<largest> (+n)"`. `value` = the summed MW, rounded.
 
-Items are the meaningful sites only (thresholds are documented in each type's `description`). The frontend draws at most
+Each item also has `"state"`: the **province abbr** (`PROVINCE_ABBR`) of the hex's owner (`world.owner[cell]`), and
+`"cbsa"`: the key keeps its usaciv name but holds the **kab/kota code** (`world.counties[world.county[cell]]`, which is
+also a cities.json `id`), or `null`. A plant in a sea or foreign hex snaps to the nearest Indonesian land hex up to 2 hexes
+away, else it is dropped (the build log counts both). `x`/`y` are the capacity-weighted mean position, or the hex centre
+when that falls outside the item's `cell`.
+
+Items are the meaningful sites only (thresholds are in each type's `description`). The frontend draws at most
 one icon per cell at low zoom (the highest-ranked type wins) and may show more when zoomed in.
 
 ```jsonc
 "summary": {
-  "note": "Totals of the mapped sites only (each type's threshold applies) ...",
-  "national": {"nuclear": {"count": 54, "value": 96952, "unit": "MW"}, "oil": {"count": 120, "value": null, "unit": "km² play area"}},
-  "states":   {"AZ": {"nuclear": {"count": 1, "value": 3937, "unit": "MW"}, "...": {}}}   // only types present
+  "note": "Hanya jumlah pembangkit yang dipetakan ...",
+  "national": {"coal_plant": {"count": 20, "value": 20000, "unit": "MW"}},
+  "states":   {"JABAR": {"coal_plant": {"count": 2, "value": 1500, "unit": "MW"}, "...": {}}}   // only types present
 }
 ```
 
-`summary.national` has every type in `types`; `summary.states` has, per state abbr with at least one item, the types
-present there. `value` is the sum of the items' `value` (nulls skipped), or `null` for a type whose values are not
-additive: oil and gas items each carry their whole play's area, so summing them is meaningless.
+`summary.national` has every type in `types`; `summary.states` has, per province abbr with at least one item, the types
+present there. `value` is the sum of the items' `value` (all MW types are additive).
 
 ## counties.json
 
@@ -694,9 +704,14 @@ the counties.json column and this file, so the three always agree.
 
 ## sources.json
 
-A list of `{id, title, publisher, homepage, license, description, used_for, vintage, files: [{file, url, retrieved, sha256, bytes}]}`.
-`files` lists only files the latest `process()` used (`_files`), or every manifest entry if the source didn't say. A file
-saved by `download_prefix()` has a `partial` note in the manifest, and its `sha256`/`bytes` describe the saved part.
+A list of `{id, title, publisher, homepage, license, description, used_for, vintage, files: [{file, url, retrieved, sha256, bytes}]}`,
+one entry per registered source (`pipeline/sources/`, ordered by id), including the committed-CSV sources
+(`ManualCsvSource`: `education`, `pdrb`, `region_crosswalk`, `wages`), whose files are copied into `data/raw/<id>/` with
+a manifest entry (url and retrieved from the CSV's `.meta.json`) so they carry a sha256 like any download. Today's ids:
+`bps_api`, `bps_regions`, `education`, `etopo`, `geoboundaries`, `landcover`, `natural_earth`, `pdrb`,
+`region_crosswalk`, `wages`, `wri_gppd`. `files` lists only files the latest `process()` used (`_files`), or every
+manifest entry if the source didn't say. A file saved by `download_prefix()` has a `partial` note in the manifest, and
+its `sha256`/`bytes` describe the saved part. A manifest URL never holds the BPS key (stored as `<KEY>`).
 
 ## Browser module boundaries (web/js)
 

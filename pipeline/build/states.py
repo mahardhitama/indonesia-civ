@@ -22,8 +22,7 @@ from ..core.store import load_interim, load_interim_payload, write_web
 from .world import PROVINCE_ABBR
 from .yields import YIELDS, economy, latest_years
 
-# resources.json is read only if present (Task 12 adds it to REQUIRES).
-REQUIRES = ["_world", "bps_regions", "pdrb", "bps_api"]
+REQUIRES = ["_world", "bps_regions", "pdrb", "bps_api", "resources.json"]
 PRODUCES = ["states.json"]
 
 MIN_LABEL_KM, MAX_LABEL_KM = 14.0, 110.0  # suggested font height range, map km
@@ -113,9 +112,9 @@ def label_anchor(grid: HexGrid, owner: list[int], s: int, name: str) -> dict | N
 
 
 PCT_KEYS = ["forest", "crop", "pasture", "grass", "shrub", "wetland", "developed"]
-ENERGY_NOTE = ("Only the power plants and wind/solar/battery clusters mapped as resources, each above its type's "
-               "size threshold (e.g. gas plants of 1,500 MW or more), are counted: this is not the state's total "
-               "generating capacity.")
+ENERGY_NOTE = ("Hanya pembangkit listrik yang dipetakan sebagai sumber daya, masing-masing di atas ambang ukuran "
+               "jenisnya (misalnya PLTU batubara 500 MW atau lebih per heksagon): ini bukan total kapasitas "
+               "terpasang provinsi.")
 
 
 def land_shares(world: dict, s: int) -> dict | None:

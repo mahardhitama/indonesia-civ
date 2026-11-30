@@ -3,7 +3,9 @@
 import contextlib
 import copy
 import io
+import tempfile
 import unittest
+from pathlib import Path
 from unittest import mock
 
 from pipeline.build import cities, states, world
@@ -62,7 +64,8 @@ def build_all():
     payloads = {k: {"data": v, "vintage": f"{k} vintage"} for k, v in interim.items()}
     web = {}
     for mod in (cities, states):
-        with contextlib.redirect_stdout(io.StringIO()), \
+        with contextlib.redirect_stdout(io.StringIO()), tempfile.TemporaryDirectory() as empty, \
+                mock.patch.object(states, "WEB_DATA", Path(empty)), \
                 mock.patch.object(mod, "load_interim", interim.__getitem__), \
                 mock.patch.object(mod, "load_interim_payload", payloads.__getitem__), \
                 mock.patch.object(mod, "write_web", web.__setitem__):

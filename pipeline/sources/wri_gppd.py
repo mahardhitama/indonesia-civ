@@ -1,0 +1,47 @@
+import csv
+import io
+import zipfile
+
+from ..core.source import Source, SourceInfo
+
+URL = "https://wri-dataportal-prod.s3.amazonaws.com/manual/global_power_plant_database_v_1_3.zip"
+ZIP_FILE = "global_power_plant_database_v_1_3.zip"
+CSV_MEMBER = "global_power_plant_database.csv"
+MAX_CSV_BYTES = 100_000_000  # the real CSV is ~12 MB; anything far bigger is refused
+
+
+class WriGppd(Source):
+    info = SourceInfo(
+        id="wri_gppd",
+        title="Global Power Plant Database v1.3, Indonesia",
+        publisher="World Resources Institute (WRI)",
+        homepage="https://datasets.wri.org/dataset/globalpowerplantdatabase",
+        license="CC BY 4.0",
+        description="Open database of power plants worldwide (v1.3, June 2021); only the rows with country IDN are kept: "
+        "name, primary fuel, capacity in MW, coordinates, owner and commissioning year.",
+        used_for=["Power plants on the map (resources)"],
+    )
+
+    def fetch(self, force=False):
+        self.download(URL, ZIP_FILE, force=force, expect_binary=True)
+
+    def process(self):
+        # Untrusted download: only the one CSV member is read, with a size cap; nothing is extracted or run.
+        with zipfile.ZipFile(self.raw_dir / ZIP_FILE) as z:
+            if z.getinfo(CSV_MEMBER).file_size > MAX_CSV_BYTES:
+                raise ValueError(f"wri_gppd: {CSV_MEMBER} is unexpectedly large")
+            text = io.TextIOWrapper(z.open(CSV_MEMBER), encoding="utf-8", newline="")
+            rows = [r for r in csv.DictReader(text) if r["country"] == "IDN"]
+        plants, skipped = [], 0
+        for r in rows:
+            try:
+                mw, lat, lon = float(r["capacity_mw"]), float(r["latitude"]), float(r["longitude"])
+            except ValueError:
+                skipped += 1
+                continue
+            year = r["commissioning_year"].strip()
+            plants.append({"id": r["gppd_idnr"], "name": " ".join(r["name"].split()), "fuel": r["primary_fuel"].lower(),
+                           "mw": mw, "lat": lat, "lon": lon, "owner": " ".join(r["owner"].split()),
+                           "year": int(float(year)) if year else None})
+        print(f"    {len(plants)} Indonesian plants ({skipped} without capacity or coordinates skipped)")
+        return {"vintage": "WRI GPPD v1.3 (2021)", "_files": [ZIP_FILE], "plants": plants}
