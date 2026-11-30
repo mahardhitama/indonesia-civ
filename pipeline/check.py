@@ -346,8 +346,8 @@ def check_cities(r: Report, cities, ctx: dict | None, yield_keys=YIELD_KEYS) -> 
     capitals = [c.get("name") for c in cities if c.get("capital") is True]
     if len(capitals) != 1:
         r.warn(f"cities.json: expected exactly one capital (Kota Jakarta Pusat), found {capitals}")
-    per_prov = Counter(c.get("id", "")[:2] for c in cities if isinstance(c, dict) and c.get("province_capital") is True)
-    provs = {c.get("id", "")[:2] for c in cities if isinstance(c, dict)}
+    per_prov = Counter(str(c.get("id") or "")[:2] for c in cities if isinstance(c, dict) and c.get("province_capital") is True)
+    provs = {str(c.get("id") or "")[:2] for c in cities if isinstance(c, dict)}
     bad_prov = sorted(p for p in provs if per_prov[p] != 1)
     if bad_prov:
         r.fail(f"cities.json: every province needs exactly one province_capital; wrong in {bad_prov}")

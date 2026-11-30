@@ -161,6 +161,7 @@ class CheckTest(unittest.TestCase):
             "river rank not int": lambda w: w["world.json"]["rivers"][0].__setitem__("rank", "x"),
             "cities unsorted": lambda w: w["cities.json"].reverse(),
             "duplicate city id": lambda w: w["cities.json"][1].__setitem__("id", "1101"),
+            "null city id": lambda w: w["cities.json"][1].__setitem__("id", None),
             "five-digit city id": lambda w: w["cities.json"][0].__setitem__("id", "11010"),
             "city id not a world kab/kota": lambda w: w["cities.json"][0].__setitem__("id", "1102"),
             "city id outside its province": lambda w: w["cities.json"][0].__setitem__("states", ["SUMUT"]),

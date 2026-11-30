@@ -19,8 +19,8 @@
 // National view (compact layout): the 38 province capitals (cities.json province_capital) go first, whatever their
 // size, on a mini plate (state-coloured cap with a star, silver; gold for the national capital, then the name; no
 // population or specialty). A blocked capital slides sideways, hangs below its city (pointer up) or stacks further
-// out on a long pointer; if one still finds no room, placement is retried with it first. The other cities get what
-// is left of the count budget.
+// out on a long pointer; if one still finds no room, placement is retried with it first. Capitals do not count
+// toward the count budget: the other cities keep all of it, in the space the capitals leave.
 //
 // Each banner is painted once into an offscreen sprite (per city, layout, selection and device scale) and then
 // blitted, so panning costs one drawImage per banner.
@@ -61,6 +61,7 @@ const LIFT_MIN_R = 45, LIFT_STEPS = 4; // from this hex radius (px), a blocked p
 // width less 10px)
 const CAP_SHIFTS = [0, -0.35, 0.35, -0.7, 0.7, -1, 1];
 const CAP_GAP_X = 3, CAP_GAP_Y = 2, CAP_LIFT_STEPS = 6; // national-view capitals pack tighter and stack higher
+const CROWD_X = 120, CROWD_Y = 40; // capitals within this many px (about a plate) count as crowding each other
 const CAP_RETRIES = 6, CAP_RETRY_MAX_FAILED = 3; // re-placements tried when up to 3 capitals found no room
 const DOT = 4, STUB = 14; // national view: the strip (px) kept free through each capital's city point
 const BELOW_GAP = 4; // a plate hung below its city starts this far under it (plus the pointer)
@@ -600,7 +601,7 @@ function capitalsFirst(cities, cam, grid) {
     capSplit.set(cities, split);
   }
   const pts = split[0].map((c) => cam.toScreen(grid.cx(c.cell), grid.cy(c.cell)));
-  const crowd = pts.map(([x, y]) => pts.filter(([u, v]) => Math.abs(u - x) < 120 && Math.abs(v - y) < 40).length);
+  const crowd = pts.map(([x, y]) => pts.filter(([u, v]) => Math.abs(u - x) < CROWD_X && Math.abs(v - y) < CROWD_Y).length);
   const nat = split[0].map((c) => isCapital(c)); // the national capital always goes first
   const caps = split[0].map((c, i) => i).sort((a, b) => nat[b] - nat[a] || crowd[b] - crowd[a] || a - b).map((i) => split[0][i]);
   return [...caps, ...split[1]];
@@ -748,7 +749,7 @@ export function drawBanners(ctx, cam, w, state, yields, nation = state.nation) {
       // keep later plates off a lifted plate's long pointer
       if (lift) placed.push(stem());
       const onScreen = x + width > 0 && x < cam.w && y + height > 0 && y < cam.h;
-      if (!pinned && onScreen) { // capitals count too: the other cities get what is left of the budget
+      if (!pinned && !priority && onScreen) { // capitals are exempt: the other cities keep the whole budget
         shown++;
         if (tiered && city !== hov) tiers++;
       }
