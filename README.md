@@ -3,6 +3,8 @@
 **Indonesia sebagai peta strategi, dari data nyata.**
 *Real Indonesia drawn like a turn-based strategy map: 514 regencies and cities, every number traceable to a public source.*
 
+**Situs langsung: <https://indonesia-civ.netlify.app/>**
+
 ![Peta heksagon Indonesia dengan panji kabupaten/kota, bilah hasil nasional, dan peta mini](docs/screenshots/home.webp)
 
 Ini visualisasi, bukan gim. Medan heksagon dibangun dari data ketinggian dan tutupan lahan satelit. Setiap kabupaten/kota
