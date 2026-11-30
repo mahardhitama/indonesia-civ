@@ -1,22 +1,19 @@
-"""Build data/manual/education/{aps_16_18,melek_huruf,internet}.csv from BPS provincial WebAPI
-tables (domain <prov>00). BPS publishes no national kab/kota series for these three indicators
+"""Library: kab/kota education tables from BPS provincial WebAPI tables (domain <prov>00), used by
+tools/extract/bps_publications.py (the only builder of data/manual/education/*.csv) for provinces
+whose publications have no kab/kota table. BPS publishes no national kab/kota series for these three indicators
 (domain 0000 has only province rows, or the pre-2014 AMH series), so each province's own table is
 used where one exists; provinces without a usable table stay empty (null, never filled).
 
-    uv run python tools/extract/bps_province_tables.py
-
 Tables are read from data/raw/bps_extra/d<dom>_var<var>_<year>.json and fetched with the
-BPS_API_KEY from .env when missing. Output columns: code, year, value (percent, as published).
+BPS_API_KEY from .env when missing. extract() returns {code: percent as published}.
 "melek_huruf" rows marked `complement` come from an "Angka Buta Huruf" table: value = 100 - ABH.
 """
 
 from __future__ import annotations
 
-import csv
 import json
 import re
 import sys
-import time
 from decimal import Decimal
 from pathlib import Path
 
@@ -26,7 +23,6 @@ sys.path.insert(0, str(ROOT))
 from pipeline.core.bps import parse_value  # noqa: E402
 
 RAW = ROOT / "data/raw/bps_extra"
-OUT = ROOT / "data/manual/education"
 
 # (domain, var, year, turvar label or None for 'Tidak ada', transform)
 SPEC = {
@@ -125,7 +121,7 @@ def load(dom: str, var: int, year: int) -> dict:
         from pipeline.core import env
         from pipeline.core.bps import BpsClient
 
-        c = BpsClient(env.get("BPS_API_KEY"), sleep=lambda s: time.sleep(min(s, 1)))
+        c = BpsClient(env.get("BPS_API_KEY"))
         th = [t for t in c.get(f"list/model/th/lang/ind/domain/{dom}/var/{var}")["data"][1] if t["th"] == str(year)]
         d = c.get(f"list/model/data/lang/ind/domain/{dom}/var/{var}/th/{th[0]['th_id']}")
         RAW.mkdir(parents=True, exist_ok=True)
@@ -186,26 +182,3 @@ def extract(dom, var, year, turvar, transform, codes, idx):
         out[code] = x
     return out
 
-
-def main():
-    codes, idx = regions()
-    OUT.mkdir(parents=True, exist_ok=True)
-    for key, spec in SPEC.items():
-        rows = {}
-        for dom, var, year, turvar, transform in spec:
-            got = extract(dom, var, year, turvar, transform, codes, idx)
-            n = sum(1 for c in codes if c[:2] == dom[:2])
-            print(f"{key:12} {dom} var {var:<5} {year}: {len(got)}/{n}")
-            for c, x in got.items():
-                rows[c] = (year, x)
-        with open(OUT / f"{key}.csv", "w", newline="") as f:
-            w = csv.writer(f, lineterminator="\n")
-            w.writerow(["code", "year", "value"])
-            for c in sorted(codes):
-                y, x = rows.get(c, ("", ""))
-                w.writerow([c, y, x])
-        print(f"{key:12} total {len(rows)}/{len(codes)}")
-
-
-if __name__ == "__main__":
-    main()
