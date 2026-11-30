@@ -1,0 +1,12 @@
+[project]
+name = "indonesia-civ"
+version = "0.1.0"
+description = "Visualisasi gaya Civilization untuk Indonesia nyata: peta heksagonal kabupaten/kota, provinsi, dan sumber daya"
+requires-python = ">=3.11"
+dependencies = []  # standard library only, on purpose
+
+[dependency-groups]
+extract = ["pdfplumber"]  # one-off PDF table extraction (PDRB), not needed to run the pipeline
+
+[tool.uv]
+package = false

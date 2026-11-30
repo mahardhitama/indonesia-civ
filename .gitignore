@@ -4,3 +4,15 @@ __pycache__/
 .venv/
 data/raw/
 .superpowers/
+
+# from usaciv
+*.pyc
+*.part
+.claude/
+out/
+dist/
+usaciv.zip
+
+# interim rules (plan task 1): keep only the committed BPS API cache
+data/interim/*
+!data/interim/bps_api.json
