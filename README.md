@@ -1,32 +1,74 @@
-# indonesia-civ: Indonesia sebagai peta strategi, dari data nyata
+# indonesia-civ
 
-Visualisasi (bukan gim) yang menggambar Indonesia **nyata** seperti peta strategi giliran. Medan heksagon berasal dari
-data ketinggian dan tutupan lahan. Setiap kabupaten/kota punya spanduk hasil yang dihitung dari PDRB menurut lapangan
-usaha. Sumber daya adalah pembangkit listrik nyata. Ada lensa, Tampilan Kota, laporan dengan peringkat, dan setiap angka
-dapat ditelusuri ke sumber publiknya di **Almanak** dalam aplikasi.
+**Indonesia sebagai peta strategi, dari data nyata.**
+*Real Indonesia drawn like a turn-based strategy map: 514 regencies and cities, every number traceable to a public source.*
 
-Proyek ini adalah fork dari [usaciv](https://karpathy.ai/usaciv) karya Andrej Karpathy (MIT). Ini situs statis: modul
-ES biasa dan Canvas 2D, tanpa framework, tanpa npm, tanpa langkah build. Datanya dibangun oleh pipeline Python kecil
-yang hanya memakai pustaka standar.
+![Peta heksagon Indonesia dengan panji kabupaten/kota, bilah hasil nasional, dan peta mini](docs/screenshots/home.webp)
 
-## Isinya
+Ini visualisasi, bukan gim. Medan heksagon dibangun dari data ketinggian dan tutupan lahan satelit. Setiap kabupaten/kota
+punya spanduk yang menunjukkan hasil terbesarnya, dihitung dari PDRB menurut lapangan usaha. Pembangkit listrik nyata
+muncul sebagai sumber daya. Semua yang tampak di layar adalah angka resmi, dan setiap angka bisa ditelusuri ke sumber
+publiknya di **Almanak** dalam aplikasi.
 
-- **Peta.** 514 kabupaten/kota dan 38 provinsi (kode BPS terkini, setelah pemekaran Papua 2022) di atas grid heksagon
-  30 km pada proyeksi silinder sama-luas (CEA, meridian tengah 118°BT). Hutan, sawah, rawa, perbukitan, pegunungan,
-  Puncak Jaya bersalju, sungai dan danau. Semua gambar dibuat dengan kode.
-- **Hasil.** Bilah atas dan spanduk kab/kota menampilkan Pangan, Produksi, Emas, Sains dan Budaya. Semuanya porsi PDRB
-  atas dasar harga berlaku (BPS): Pangan = A, Produksi = B+C+F, Emas = total PDRB, Sains = J+M+N, Budaya = R+S+T+U.
-  Klik satu hasil untuk laporan dengan peringkat provinsi dan kab/kota.
-- **Lensa.** Kepadatan, PDRB per kapita, pertumbuhan ekonomi, kemiskinan, pengangguran (TPT), upah minimum, IPM, rata-rata
-  dan harapan lama sekolah, akses internet. Legendanya histogram yang bisa disorot, dan setiap lensa menyebut tahunnya.
-- **Panel kab/kota dan provinsi.** Hasil dan peringkat, PDRB, pertumbuhan, TPT, IPM, kemiskinan, upah minimum (UMK, atau
-  UMP provinsi bila tidak ada UMK), pendidikan (RLS, HLS, APS 16–18, melek huruf, internet) dan pekerja menurut lapangan
-  usaha.
-- **Tampilan Kota.** Klik kab/kota lalu *Buka Tampilan Kota*: penduduk, ekonomi dibandingkan dengan provinsinya, tenaga
-  kerja, pembangkit listrik, dan perbandingan dengan kab/kota sejenis.
-- **Sumber daya.** Pembangkit listrik dari WRI Global Power Plant Database di atas ambang ukuran (tekan `R`).
-- **Berbagi dan navigasi.** Setiap tampilan punya tautan (di hash URL), gambar bagikan 1600×900, pencarian dengan `/`,
-  bantuan dengan `?`. Berfungsi di ponsel.
+Proyek ini adalah fork dari [usaciv](https://karpathy.ai/usaciv) karya Andrej Karpathy (MIT). Ini situs statis: modul ES
+biasa dan Canvas 2D, tanpa framework, tanpa npm, tanpa langkah build. Datanya dibangun oleh pipeline Python kecil yang
+hanya memakai pustaka standar. Semua gambar, dari medan sampai ikon dan siluet kota, dibuat dengan kode.
+
+## Yang bisa dilakukan
+
+### Membaca ekonomi lewat lensa
+
+Setiap lensa mewarnai ulang peta menurut satu ukuran kabupaten/kota. Legendanya histogram yang bisa disorot: arahkan atau
+seret di atasnya untuk hanya menampilkan rentang nilai itu di peta, dan sebutkan tahun datanya.
+
+| PDRB per kapita | IPM |
+|---|---|
+| ![Lensa PDRB per kapita dengan legenda histogram di sudut kanan bawah](docs/screenshots/lens-pdrb.webp) | ![Lensa IPM: Jawa dan Sumatera tinggi, pedalaman Papua rendah](docs/screenshots/lens-ipm.webp) |
+
+Sepuluh lensa: kepadatan, PDRB per kapita, pertumbuhan ekonomi, kemiskinan, pengangguran (TPT), upah minimum, IPM,
+rata-rata dan harapan lama sekolah, dan akses internet. Tekan `L` untuk berganti lensa dengan papan ketik.
+
+### Kabupaten/kota dan provinsi
+
+Klik kabupaten/kota atau provinsi untuk panel rincian: hasil dan peringkat, PDRB, pertumbuhan, pengangguran, IPM,
+kemiskinan, upah minimum, pendidikan, dan pekerja menurut lapangan usaha, masing-masing dibandingkan dengan angka nasional.
+
+| Kota Surabaya | Provinsi Jawa Timur |
+|---|---|
+| ![Panel Kota Surabaya: penduduk, lima hasil PDRB, kesejahteraan dan pendidikan](docs/screenshots/city-panel.webp) | ![Panel Jawa Timur: peringkat antarprovinsi dan kab/kota terbesar](docs/screenshots/province-panel.webp) |
+
+Lima **hasil** adalah porsi PDRB atas dasar harga berlaku (BPS): Pangan (A), Produksi (B+C+F), Emas (total PDRB),
+Sains (J+M+N) dan Budaya (R+S+T+U).
+
+### Tampilan Kota
+
+Dari panel mana pun, *Buka Tampilan Kota* mendekatkan peta ke satu kabupaten/kota: heksagon yang menjadi wilayahnya,
+penduduk, ekonomi dibandingkan dengan provinsinya, tenaga kerja, pembangkit listrik, dan perbandingan dengan kab/kota
+sejenis.
+
+![Tampilan Kota untuk Jakarta Pusat: heksagon kota dan panel penduduk](docs/screenshots/city-view.webp)
+
+### Laporan nasional dengan peringkat
+
+Klik salah satu hasil di bilah atas untuk laporannya: total nasional, rinciannya menurut lapangan usaha, dan peringkat
+provinsi atau kab/kota, dengan pilihan *Terbesar* atau *Per orang*.
+
+![Laporan nasional Emas (PDRB): lapangan usaha dan peringkat provinsi](docs/screenshots/national-report.webp)
+
+### Almanak: setiap angka ada sumbernya
+
+Tombol *Almanak* menjelaskan arti setiap hasil dan lensa, cara membaca peta dengan jujur, dan daftar pustaka lengkap
+(URL, checksum, ukuran dan tanggal setiap unduhan).
+
+![Almanak, halaman Lensa](docs/screenshots/almanak.webp)
+
+### Navigasi dan berbagi
+
+- Seret atau tombol panah/WASD untuk menggeser; gulir, `+`/`−` atau klik ganda untuk memperbesar.
+- `/` atau `Ctrl K` untuk mencari kab/kota dan provinsi; `R` untuk menampilkan sumber daya; `?` untuk semua pintasan.
+- Setiap tampilan (lensa, pilihan, posisi) ada di hash URL, jadi tautannya bisa dibagikan. *Bagikan* juga mengunduh
+  gambar 1600×900.
+- Berfungsi di ponsel: panel menjadi lembar yang naik dari bawah.
 
 ## Mulai cepat
 
@@ -36,8 +78,8 @@ Perlu [uv](https://docs.astral.sh/uv/), yang mengambil Python yang cocok (3.11+)
 uv run python -m pipeline serve        # http://127.0.0.1:8765
 ```
 
-Data yang sudah dibangun (`web/data/`) ikut di repositori, jadi itu saja cukup. `web/` adalah situs statis mandiri
-yang bisa diunggah ke hosting statis mana pun.
+Data yang sudah dibangun (`web/data/`) ikut di repositori, jadi itu saja cukup. `web/` adalah situs statis mandiri yang
+bisa diunggah ke hosting statis mana pun.
 
 Paket untuk diunggah:
 
@@ -55,9 +97,9 @@ uv run python -m pipeline all          # unduh (di-cache) → proses → build w
 ```
 
 Unduhan disimpan di `data/raw/` (tidak ikut repositori). Indikator BPS WebAPI memerlukan `BPS_API_KEY` di lingkungan
-atau di berkas `.env` di akar repo (jangan pernah di-commit); tanpa kunci, pipeline memakai
-`data/interim/bps_api.json` yang sudah di-commit. PDRB kab/kota diekstrak sekali dari buku BPS dengan
-`tools/extract/` (grup dependensi `extract`) ke CSV di `data/manual/`.
+atau di berkas `.env` di akar repo (jangan pernah di-commit); tanpa kunci, pipeline memakai `data/interim/bps_api.json`
+yang sudah di-commit. PDRB kab/kota diekstrak sekali dari buku BPS dengan `tools/extract/` (grup dependensi `extract`)
+ke CSV di `data/manual/`.
 
 ## Cara kerja
 
@@ -76,8 +118,12 @@ docs/         DATA_CONTRACTS.md: bentuk setiap berkas web/data, dipakai bersama 
 ```
 
 Alurnya selalu **sumber → interim → builder → web/data**. `catalog` menulis `sources.json` dari registri sumber dan
-manifest unduhan (URL, sha256, ukuran, tanggal); itulah daftar pustaka Almanak. `check` adalah gerbangnya: setiap
-baris PASS, NOTE, WARN atau FAIL, dan FAIL apa pun keluar dengan kode 1.
+manifest unduhan; itulah daftar pustaka Almanak. `check` adalah gerbangnya: setiap baris PASS, NOTE, WARN atau FAIL, dan
+FAIL apa pun keluar dengan kode 1.
+
+Peta memakai proyeksi silinder sama-luas (CEA, meridian tengah 118°BT) yang dipotong menjadi 214×103 heksagon, masing-masing
+30 km dari sudut ke sudut (sekitar 585 km²). Kode wilayah mengikuti BPS terkini, setelah pemekaran Papua 2022: 514
+kabupaten/kota dan 38 provinsi.
 
 ### Perintah
 
@@ -146,5 +192,5 @@ pemberitahuan kami. Lisensi itu hanya mencakup kode, bukan data. Kredit data:
 - **NOAA ETOPO1** (domain publik): ketinggian dan kedalaman laut.
 - **NASA GIBS, MODIS MCD12Q1** tutupan lahan.
 
-Tampilannya terinspirasi gim strategi 4X giliran, tetapi setiap glif, ikon dan tekstur di sini orisinal dan dibuat
+Tampilannya terinspirasi gim strategi 4X berbasis giliran, tetapi setiap glif, ikon dan tekstur di sini orisinal dan dibuat
 dengan kode. Proyek ini tidak berafiliasi dengan atau didukung oleh penerbit gim mana pun.
