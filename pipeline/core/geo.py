@@ -1,7 +1,7 @@
 """Small, dependency-free geometry helpers.
 
-Everything on the map lives in "map km": an Albers equal-area projection of the
-contiguous US, shifted so the top-left of the map is (0, 0) and y points *down*
+Everything on the map lives in "map km": a cylindrical equal-area projection of
+Indonesia (lon0 118), shifted so the top-left of the map is (0, 0) and y points *down*
 (like screen coordinates). Both the hex grid and the browser use this space.
 """
 
@@ -17,62 +17,26 @@ from typing import IO, Iterable, Iterator
 R_EARTH_KM = 6371.0088
 
 
-class Albers:
-    """Albers equal-area conic, standard USGS parameters for the lower 48."""
+class CylindricalEqualArea:
+    """Cylindrical equal-area (Lambert/Behrmann family), spherical, output in km.
 
-    def __init__(self, lat1=29.5, lat2=45.5, lat0=37.5, lon0=-96.0):
-        p1, p2, p0 = map(math.radians, (lat1, lat2, lat0))
-        self.lon0 = math.radians(lon0)
-        self.n = (math.sin(p1) + math.sin(p2)) / 2
-        self.c = math.cos(p1) ** 2 + 2 * self.n * math.sin(p1)
-        self.rho0 = R_EARTH_KM * math.sqrt(self.c - 2 * self.n * math.sin(p0)) / self.n
-
-    def __call__(self, lon: float, lat: float) -> tuple[float, float]:
-        rho = R_EARTH_KM * math.sqrt(self.c - 2 * self.n * math.sin(math.radians(lat))) / self.n
-        theta = self.n * (math.radians(lon) - self.lon0)
-        return rho * math.sin(theta), self.rho0 - rho * math.cos(theta)
-
-    def inverse(self, x: float, y: float) -> tuple[float, float]:
-        """Albers km → (lon, lat)."""
-        dy = self.rho0 - y
-        rho = math.hypot(x, dy)
-        theta = math.atan2(x, dy)
-        s = (self.c - (rho * self.n / R_EARTH_KM) ** 2) / (2 * self.n)
-        return math.degrees(self.lon0 + theta / self.n), math.degrees(math.asin(max(-1.0, min(1.0, s))))
-
-
-class AlbersEllipsoid:
-    """Ellipsoidal Albers equal-area (Snyder 1987, eqs. 14-3..14-6), output in metres.
-
-    Defaults are EPSG:5070 (NAD83 / Conus Albers): GRS80, lat0 23, lon0 -96,
-    standard parallels 29.5 and 45.5. Used to look up rasters such as NLCD.
+    Defaults centre on Indonesia (lon0 118) with the equator as standard parallel.
     """
 
-    def __init__(self, lat1=29.5, lat2=45.5, lat0=23.0, lon0=-96.0, a=6378137.0, inv_f=298.257222101):
-        f = 1 / inv_f
-        self.a = a
-        self.e2 = f * (2 - f)
-        self.e = math.sqrt(self.e2)
-        self.lon0 = math.radians(lon0)
-        p1, p2, p0 = map(math.radians, (lat1, lat2, lat0))
-        m1, m2 = self._m(p1), self._m(p2)
-        q1, q2, q0 = self._q(p1), self._q(p2), self._q(p0)
-        self.n = (m1 * m1 - m2 * m2) / (q2 - q1)
-        self.c = m1 * m1 + self.n * q1
-        self.rho0 = a * math.sqrt(self.c - self.n * q0) / self.n
-
-    def _m(self, phi: float) -> float:
-        s = math.sin(phi)
-        return math.cos(phi) / math.sqrt(1 - self.e2 * s * s)
-
-    def _q(self, phi: float) -> float:
-        s, e = math.sin(phi), self.e
-        return (1 - self.e2) * (s / (1 - self.e2 * s * s) - math.log((1 - e * s) / (1 + e * s)) / (2 * e))
+    def __init__(self, lon0: float = 118.0, lat_ts: float = 0.0):
+        self.lon0 = lon0
+        self.k = math.cos(math.radians(lat_ts))
 
     def __call__(self, lon: float, lat: float) -> tuple[float, float]:
-        rho = self.a * math.sqrt(self.c - self.n * self._q(math.radians(lat))) / self.n
-        theta = self.n * (math.radians(lon) - self.lon0)
-        return rho * math.sin(theta), self.rho0 - rho * math.cos(theta)
+        return (
+            R_EARTH_KM * math.radians(lon - self.lon0) * self.k,
+            R_EARTH_KM * math.sin(math.radians(lat)) / self.k,
+        )
+
+    def inverse(self, x: float, y: float) -> tuple[float, float]:
+        """km → (lon, lat)."""
+        s = max(-1.0, min(1.0, y * self.k / R_EARTH_KM))
+        return self.lon0 + math.degrees(x / (R_EARTH_KM * self.k)), math.degrees(math.asin(s))
 
 
 @dataclass
@@ -84,18 +48,18 @@ class MapProjection:
     margin: float
 
     def __post_init__(self):
-        self._albers = Albers()
+        self._proj = CylindricalEqualArea()
 
     def __call__(self, lon: float, lat: float) -> tuple[float, float]:
-        x, y = self._albers(lon, lat)
+        x, y = self._proj(lon, lat)
         return x - self.min_x + self.margin, self.max_y - y + self.margin
 
     def inverse(self, x: float, y: float) -> tuple[float, float]:
         """map km → (lon, lat)."""
-        return self._albers.inverse(x + self.min_x - self.margin, self.max_y + self.margin - y)
+        return self._proj.inverse(x + self.min_x - self.margin, self.max_y + self.margin - y)
 
     def to_dict(self) -> dict:
-        return {"min_x": self.min_x, "max_y": self.max_y, "margin": self.margin}
+        return {"min_x": self.min_x, "max_y": self.max_y, "margin": self.margin, "kind": "cea", "lon0": self._proj.lon0}
 
 
 def ring_contains(ring: list[tuple[float, float]], x: float, y: float) -> bool:
