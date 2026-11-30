@@ -1,7 +1,7 @@
 # Data contracts (v2)
 
 The pipeline (Python) and the browser (web/js) agree on these files in `web/data/`. Change a contract here first, then on
-both sides. All coordinates are **map km**: Albers equal-area, origin top-left, y **down** (see `pipeline/core/geo.py`).
+both sides. All coordinates are **map km**: cylindrical equal-area (`cea`, `lon0` 118), origin top-left, y **down** (see `pipeline/core/geo.py`).
 Per-cell arrays have length `grid.cols * grid.rows`, with index `row * cols + col` (pointy-top, odd-r layout, see
 `pipeline/core/hexgrid.py` ⇄ `web/js/hex.js`). `null` always means "no data". Never write `0` as a stand-in for "unknown".
 
@@ -28,6 +28,16 @@ Per-cell arrays have length `grid.cols * grid.rows`, with index `row * cols + co
   tests run every discovered check against a dataset without your files); a check that raises is reported as a FAIL.
   Validate your file's shape against this document (keys, types, null rules, cell ranges against world.json) and add a
   short data-quality summary (counts, coverage) as PASS/NOTE lines.
+* **The check gate** (`uv run python -m pipeline check`, exit 1 on any FAIL) reads `web/data` only. Besides each file's
+  shape it enforces: 514 kab/kota (cities.json, world.json `counties`) and 38 provinces (states.json, `states`), each
+  owning at least one hex; city ids are 4-digit strings that start with their province's code and equal the world.json
+  kab/kota geoids; `cell` unique per city and `footprint` = the kab/kota's own hexes plus its cell; `ranks` and
+  `ranks_province` are 1..N permutations; one `growth_years` window in every row ending at nation.json `year` (a nation
+  or kab/kota rate may be null; a province always has one; growth is a signed fraction, WARN beyond ±25%); nation yield
+  `unit` is `idr`; lens `format` is one of `int|idr|pct|float|minutes|years|category`, `pct` values are signed fractions in
+  -1..1, `values` match the grid and are null off Indonesian land, and the `wage` lens has `tags`; no web/data file
+  holds a BPS key (only `<KEY>`). It does not compare a lens with an interim, so "no 0 where the source is null" is
+  covered by `tests/test_lenses.py` instead. A `counties.json` left over from the US fork is not read.
 * **ACS interims.** `acs_1yr` keeps every estimate line (`<TABLE>_<line>`, e.g. `C24010_007`) of its tables for the nation
   (`geos["0100000US"]`), the states (`geos["0400000USss"]`) and every CBSA (`cbsa["<5-digit code>"]`): `b01003 c24030 b19025
   b19013 b25064 b25077 b23025` plus, for citizens, `c24010` (occupation; male lines 002-037, female = male + 36), `b01001`
@@ -45,8 +55,8 @@ Per-cell arrays have length `grid.cols * grid.rows`, with index `row * cols + co
   "grid": {"radius": 25, "cols": 117, "rows": 90},
   "width": 5002.0, "height": 3301.7, "margin": 200,
   "projection": {"kind": "cea", "lon0": 118.0, "min_x": -2556.2, "max_y": 674.5, "margin": 200},  // MapProjection.to_dict()
-  "owner":  [int],   // -1 water, -2 foreign land (Canada, Mexico, the Caribbean), >=0 index into states
-  "county": [int],   // index into counties, -1 if none
+  "owner":  [int],   // -1 water, -2 foreign land (Malaysia, Timor-Leste, PNG, Brunei ...), >=0 index into states
+  "county": [int],   // index into counties (the 514 kab/kota), -1 if none; >= 0 exactly where owner >= 0
                      // Every county owns >= 1 cell: one that wins no 4-of-7 majority takes the cell holding a point
                      // inside its largest polygon (centroid, else nearest interior point), in code order; if an
                      // earlier such county took it, or it is another county's only cell, the nearest free cell
@@ -57,8 +67,8 @@ Per-cell arrays have length `grid.cols * grid.rows`, with index `row * cols + co
   "water":  [int],   // 0 land, 1 ocean, 2 coast (next to land or shallower than 200 m), 3 lake
   "relief": [int],   // 0 flat, 1 hills, 2 mountains, 3 peaks (alpine). 0 for water. A hex whose lower 60% of land
                      // samples is flat lowland (spread < 60 m, under 400 m) is eased one class (valley floors)
-  "cover":  [int],   // land-cover id (see tables.cover). 0 = unknown/none (water, foreign land outside NLCD)
-  "pct": {           // share of the cell's land samples, 0..100 ints (US cells; 0 elsewhere)
+  "cover":  [int],   // land-cover id (see tables.cover). 0 = unknown/none (water, foreign land)
+  "pct": {           // share of the cell's land samples, 0..100 ints (Indonesian cells; 0 elsewhere)
     "forest": [int], "crop": [int], "pasture": [int], "grass": [int], "shrub": [int],
     "wetland": [int], "developed": [int]
   },
@@ -67,16 +77,16 @@ Per-cell arrays have length `grid.cols * grid.rows`, with index `row * cols + co
     "relief": [{"id": 0, "name": "Flat", "rule": "..."}, ...],
     "cover":  [{"id": 1, "key": "forest_deciduous", "name": "Deciduous forest", "color": "#4f7a35", "igbp": [3, 4], "rule": "..."}, ...]
   },
-  "states":   [{"fips": "01", "abbr": "AL", "name": "Alabama"}],
-  "counties": [{"geoid": "01001", "name": "Autauga County"}],
-  "rivers":   [{"name": "Mississippi", "rank": 1, "pts": [x0, y0, x1, y1, ...]}]   // clipped to the map; no lake centerlines
+  "states":   [{"fips": "11", "abbr": "ACEH", "name": "Aceh"}],            // the 38 provinces, BPS 2-digit code
+  "counties": [{"geoid": "1101", "name": "Simeulue"}],                    // the 514 kab/kota, BPS 4-digit code
+  "rivers":   [{"name": "Barito", "rank": 6, "pts": [x0, y0, x1, y1, ...]}]   // clipped to the map; no lake centerlines
 }
 ```
 
 Cover ids (fixed): 0 none · 1 forest_deciduous · 2 forest_evergreen · 3 forest_mixed · 4 scrub (scrub & desert) ·
 5 grassland · 6 pasture · 7 cropland · 8 wetland · 9 urban · 10 barren · 11 ice.
-Dominant cover per cell = the largest group among its land samples. A cell is **urban** if NLCD 22+23+24 (developed
-low/med/high) ≥ 30% of land samples. NLCD 21 (developed open space) counts toward grassland.
+Dominant cover per cell = the largest group among its land samples (MODIS IGBP classes, see `tables.cover[].rule`). A
+cell is **urban** when built-up (IGBP 13) is at least the threshold share of its land samples.
 
 ## cities.json
 
@@ -266,38 +276,8 @@ present there. `value` is the sum of the items' `value` (all MW types are additi
 
 ## counties.json
 
-One row per county on the map (the lower 48 + DC, world.json `counties` order), **column-oriented**:
-
-```jsonc
-{
-  "vintage": "ACS 2024 5-year",
-  "fields": [{"key": "population", "label": "Population", "format": "int", "unit": "people", "higher_is": "neutral",
-              "source": "acs_5yr", "description": "..."}],    // one entry per column, in column order
-  "columns": ["geoid", "name", "state", "population", "land_km2", "density", "income", "home_value", "poverty",
-              "median_age", "foreign_born", "bachelors", "broadband", "commute", "homeownership", "uninsured",
-              "forest", "crop", "pasture", "developed", "cbsa", "cell"],
-  "rows": [["01001", "Autauga County", "AL", 59285, 1539.6, 38.5, 69841, 197900, 0.11, 39.1, ...,  "33860"]]
-}
-```
-
-`rows[i][j]` is column `columns[j]` of county i; `fields` describes each column (`fields[j].key == columns[j]`).
-`format` is one of the lens formats plus `text` (geoid, name, state, cbsa) and `km2`; as in lenses, `pct` values are
-**0..1 fractions**. County metrics are computed exactly as the matching lenses (lens id `age` → `median_age`, `home` →
-`home_value`). `density` = ACS population ÷ Gazetteer land area (people / km²). Land shares (`forest`, `crop`,
-`pasture`, `developed`, same groupings as world.json `pct`) are the mean of the hex shares over the county's sample
-points (`_world.county_samples`: a hex counts once per sample of the county in it), `null` for small counties that no
-sample hits. `cbsa` is the cities.json id of the metro/micro area the county belongs to (OMB delineation), or `null`
-(not in a CBSA, or in one too small for ACS 1-year data and so not in cities.json). `cell` (format `int`) is a
-representative US land cell: the one nearest the county's Gazetteer centre point, in its own state where possible, so a
-county smaller than a hex can still be ringed and framed. `null` always means no data.
-
-**Faith, wellbeing, disaster and veteran columns** (`pipeline/build/counties.py` `community_fields`; `fields` describe
-each, same null rules), after `cell`, in this order: `faith` (float, adherents per 100 residents, 1 decimal; null for CT), `faith_tradition` (text: a `faith_tradition`
-category id), `amenities` (float index, 1 decimal), `mhlth` (pct, PLACES age-adjusted frequent mental distress),
-`loneliness` (pct, PLACES; null in about 845 counties of states PLACES 2025 left out), `disasters` (int, DR declarations
-since 2000-01-01, 0 = none), `veterans` (int, `B21001_002`), `veterans_pct` (pct of civilians 18+), `armed_forces` (int,
-ACS `B23025_006`), `armed_forces_pct` (pct of population 16+). A column whose source interim is missing is all null.
-Categorical county columns are `text` (the category id), not `category`.
+Removed. The per-county table was a US layer; the Indonesian fork keeps its 514 kab/kota in cities.json and the lenses.
+Any `web/data/counties.json` still on disk is stale and `check` ignores it.
 
 ## Optional map-layer files
 
@@ -454,48 +434,10 @@ Districts (fixed ids, in this order; NAICS 2022):
 * QCEW leaves out the self-employed, most farm workers, railroads and uniformed military; jobs are counted where the
   employer's establishment is, not where workers live.
 
-### infrastructure.json (eager)
+### infrastructure.json
 
-Tile improvements: roads and rail rasterised onto hex links (no polylines), plus ports and airports as sites. Built by
-`pipeline/build/infrastructure.py` from `natural_earth_roads` (NE 1:10m roads + railroads, pinned v5.1.2), `usace_ports`
-and `faa_airports` (both in `pipeline/sources/transport_hubs.py`). About 200 kB.
-
-```jsonc
-{
-  "version": 1,
-  "vintage": {"roads": "Natural Earth v5.1.2 (1:10m)", "rail": "…", "ports": "USACE principal ports, CY2023 tonnage",
-              "airports": "FAA CY2025 enplanements, CY2025 all-cargo"},
-  "sources": ["natural_earth_roads", "usace_ports", "faa_airports"],
-  "rules": {"roads": "…", "rail": "…", "ports": "…", "airports": "…"},   // selection rules, quotable in the UI
-  "road_classes": [{"id": "interstate", "name": "Interstate"}, {"id": "major", "name": "Major highway"}],
-  "rail_tiers": [{"id": "main", "name": "Main line"}, {"id": "secondary", "name": "Secondary line"}],
-  "hubs": {"L": "Large hub", "M": "Medium hub", "S": "Small hub", "N": "Nonhub primary"},
-  "roads": [[3721, 3722, 0, "I-95"]],   // [cell a, cell b, class index, route name or null]; a < b, neighbours, unique pair
-  "rail": [[3721, 3845, 0]],            // [a, b, tier index]; a < b, neighbours, unique pair
-  "ports": [{"id": "2031", "name": "Houston Port Authority", "type": "coastal|great_lakes|inland", "rank": 1,
-             "tons": 309531236, "domestic": …, "foreign": …, "imports": …, "exports": …, "year": 2023,   // short tons
-             "x": …, "y": …, "cell": 9123, "county": "48201", "cbsa": "26420", "state": "TX"}],     // sorted by rank
-  "airports": [{"id": "ATL", "name": "Hartsfield/Jackson Atlanta International", "city": "Atlanta", "hub": "L|M|S|N|null",
-                "enplanements": 51459786, "enplanements_prev": 52511402, "cargo_lbs": 2864017498 | null, "year": 2025,
-                "x": …, "y": …, "cell": …, "county": …, "cbsa": …, "state": "GA"}]   // sorted by enplanements, desc
-}
-```
-
-* **Links** join **neighbouring** cells, at least one end on US land (`owner >= 0`) and neither end foreign land
-  (`owner == -2`). Each line is sampled every 4 km, gaps are filled by a hex line walk, and a cell the line only clips
-  at a corner is dropped (so a road along a row boundary does not zigzag). A pair appears once, with its best class
-  (an Interstate link is never also a major link). Rail samples inside Canada or Mexico are dropped.
-* **Road classes**: 0 = every NE road with `level == "Interstate"`; 1 = other roads at NE scale rank ≤ 6 plus
-  expressways typed "Major Highway"/"Beltway". Route names: `I-95`, `US 101`, or the NE name for state roads; where
-  several routes share a link the lowest number wins. **Rail tiers**: 0 = NE scale rank ≤ 5, 1 = 6–7.
-  Natural Earth road and rail work is map art, not statistics (older alignment, about half the real rail network).
-* **Ports**: USACE principal ports in the lower 48 (port-area centroid; long river ports are approximate). **Airports**:
-  every primary airport (`hub` L/M/S/N) plus every airport in FAA's all-cargo table (`hub` null if not primary),
-  placed by FAA id with the NASR airport master. `enplanements` null when the airport is only in the cargo table;
-  `cargo_lbs` (all-cargo landed weight) null when it is not in the cargo table (not zero cargo).
-* A site's `cell` is the US land cell at its point, else the nearest within 2 hexes; `x`/`y` stay the true position (a
-  port's may be on water). `county`/`cbsa` come from that cell's centre county (OMB delineation, cities.json ids only).
-  Tons and pounds are as published (short tons, landed lbs).
+Removed (roads, rail, ports and airports were US layers dropped in the fork's pruning). Any `web/data/infrastructure.json`
+still on disk is stale and nothing reads it.
 
 ### trade.json (eager)
 
