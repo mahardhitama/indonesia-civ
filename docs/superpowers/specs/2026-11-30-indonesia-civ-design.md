@@ -75,8 +75,8 @@ every number to its BPS (or other) source.
 - **Projection:** replace usaciv's Albers (US-tuned) with an **equal-area projection suited to the equator**
   (builder's call; e.g. Lambert cylindrical equal-area or Albers with parallels near the equator). Must stay equal-area
   so hex areas and densities are comparable. Mirror the change in `web/js` wherever it inverts the projection.
-- **Hex size (user decision):** ≈ 10 km across (builder tunes within ~8–12 km), keeping the cell count close to
-  usaciv's order of magnitude. **Every kab/kota gets its own banner cell; a banner may be moved to the nearest free
+- **Hex size (user decision):** **15 km radius** (≈ 26 km across, ≈ 585 km² per hex; ≈ 22,000 cells incl. sea,
+  ≈ 230 land cells in Java + Bali for ~128 kab/kota). **Every kab/kota gets its own banner cell; a banner may be moved to the nearest free
   cell** when its own area has no free cell (usaciv's "unique where possible" rule, made strict on uniqueness). Small
   kota (Jakarta's units, Kota Magelang, Kepulauan Seribu…) will sit a cell or two from their true spot and may not
   colour any hex in lenses; their panel still shows their values. Banner level-of-detail at low zoom (show the
@@ -192,7 +192,7 @@ listed as a future idea), never filled with province values.
 - Core features only (as listed in Goals).
 - Approach B (hybrid automated + committed CSV sources).
 - The builder extracts the PDF/download-only tables into CSVs.
-- Banners may move to a free neighbouring cell; hexes ≈ 10 km.
+- Banners may move to a free neighbouring cell; hex radius 15 km (chosen over 25 km, which leaves Java with fewer land hexes than kab/kota).
 - Minimum-wage lens uses UMK, falling back to a labelled UMP.
 
 ## My calls (correct any)
