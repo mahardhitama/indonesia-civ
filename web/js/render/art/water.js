@@ -708,7 +708,7 @@ export function drawShore(ctx, w, cells, opts = {}) {
 }
 
 /** The smoothed water and land regions as Path2D in world km; fill or clip them with "evenodd". Lets other layers
- *  follow the smoothed coast, e.g. ctx.clip(shoreRegions(w).land, "evenodd") around the state border bands. */
+ *  follow the smoothed coast, e.g. ctx.clip(shoreRegions(w).land, "evenodd") around a land-only layer. */
 export function shoreRegions(w) {
   const G = shoreGeom(w);
   return { water: G.waterRegion, land: G.landRegion };

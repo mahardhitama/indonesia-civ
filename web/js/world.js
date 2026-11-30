@@ -59,9 +59,7 @@ export function prepareWorld(world, cities, extras = {}) {
   }
 
   // Border segments, grouped for batched drawing. coastLines also carry the water-side normal for foam.
-  const bands = new Map(); // stateIdx -> [x0,y0,x1,y1, ix0,iy0,ix1,iy1, ...]
   const stateLines = [], nationLines = [], coastLines = [];
-  const INSET = 0.16;
   for (let i = 0; i < n; i++) {
     const o = owner[i];
     if (o < 0) continue;
@@ -73,8 +71,6 @@ export function prepareWorld(world, cities, extras = {}) {
       const [ax, ay] = grid.corners[d];
       const [bx, by] = grid.corners[(d + 1) % 6];
       const seg = [cx + ax, cy + ay, cx + bx, cy + by];
-      if (!bands.has(o)) bands.set(o, []);
-      bands.get(o).push(...seg, cx + ax * (1 - INSET), cy + ay * (1 - INSET), cx + bx * (1 - INSET), cy + by * (1 - INSET));
       if (oj >= 0) { if (j > i) stateLines.push(...seg); }
       else if (oj === FOREIGN) nationLines.push(...seg);
       else coastLines.push(...seg);
@@ -125,7 +121,7 @@ export function prepareWorld(world, cities, extras = {}) {
   for (const c of cities) if (c.cell != null && !cityByCell.has(c.cell)) cityByCell.set(c.cell, c);
 
   const prepared = {
-    raw: world, version: v2 ? 2 : 1, grid, water, relief, cover, pct, tables, shadeK, stateColor, bands,
+    raw: world, version: v2 ? 2 : 1, grid, water, relief, cover, pct, tables, shadeK, stateColor,
     stateLines, nationLines, coastLines, foreignCoast, straitLines, straitMouths, straitMouthCells, cityByCell, coverRGB: null, stateLabels: null,
     resources: null, terrainColors: null, colors: null, rgb: null, dim: null,
   };

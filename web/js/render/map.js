@@ -196,8 +196,8 @@ export function drawStatic(ctx, vp, w, opts) {
   ctx.rect(0, 0, W, H);
   ctx.clip();
   drawRivers(ctx, w, { s, Rpx, lod, lens: !!opts.lens });
-  drawBorders(ctx, w, s, Rpx, !!opts.lens);
-  drawStraits(ctx, w, { s, Rpx, lens: !!opts.lens }); // over the borders, so a strait also cuts the province band
+  drawBorders(ctx, w, s, Rpx);
+  drawStraits(ctx, w, { s, Rpx, lens: !!opts.lens }); // over the borders, so a strait also cuts a province line
   ctx.restore();
 
   // 6. City tiles.
@@ -320,24 +320,12 @@ function drawEdgeFog(ctx, vp, W, H) {
 }
 
 
-function drawBorders(ctx, w, s, Rpx, lens) {
-  // Inner colour band per state (Civ-style), then the edge lines.
-  for (const [st, segs] of w.bands) {
-    ctx.beginPath();
-    for (let k = 0; k < segs.length; k += 8) {
-      ctx.moveTo(segs[k], segs[k + 1]);
-      ctx.lineTo(segs[k + 2], segs[k + 3]);
-      ctx.lineTo(segs[k + 6], segs[k + 7]);
-      ctx.lineTo(segs[k + 4], segs[k + 5]);
-      ctx.closePath();
-    }
-    ctx.fillStyle = css(w.stateColor[st], lens ? 0.45 : 0.62);
-    ctx.fill();
-  }
+function drawBorders(ctx, w, s, Rpx) {
   // The smoothed shore (render/art/water.js drawShore) draws the waterline; a stroke along the hex edges here would
   // bring the hex staircase back, so it is only drawn when hexes are too small for the shore pass's lobes.
   if (Rpx < 4) strokeSegs(ctx, w.coastLines, "rgba(240,226,180,.5)", 1.1 / s);
-  strokeSegs(ctx, w.stateLines, "rgba(15,10,5,.55)", Math.max(0.8, Math.min(2, Rpx * 0.08)) / s);
+  // With no colour band inside the border, the province line alone carries it: at least 1.2 px at the national view.
+  strokeSegs(ctx, w.stateLines, "rgba(15,10,5,.6)", Math.max(1.2, Math.min(2, Rpx * 0.08)) / s);
   strokeSegs(ctx, w.nationLines, "rgba(255,232,160,.85)", Math.max(1.2, Math.min(3, Rpx * 0.12)) / s);
 }
 
