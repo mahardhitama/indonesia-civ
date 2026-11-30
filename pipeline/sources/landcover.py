@@ -107,14 +107,14 @@ def _read_tiff_rgb(b):
 class Landcover(Source):
     info = SourceInfo(
         id="landcover",
-        title=f"MODIS MCD12Q1 IGBP land cover {YEAR} (NASA GIBS)",
+        title=f"Tutupan lahan MODIS MCD12Q1 IGBP {YEAR} (NASA GIBS)",
         publisher="NASA EOSDIS GIBS / MODIS Land Cover Type (MCD12Q1 v6.1)",
         homepage="https://gibs.earthdata.nasa.gov/",
-        license="NASA open data (EOSDIS data policy); doi:10.5067/MODIS/MCD12Q1.061",
-        description=f"MODIS IGBP land cover classes ({YEAR}, 500 m) rendered by the GIBS web map service onto a "
-        "~2 km lat/lon grid over Indonesia, read back from the legend colours. Each hex's terrain art (forest, "
-        "cropland, wetland, urban...) comes from the classes sampled inside it. There is no mangrove class.",
-        used_for=["Hex land cover (biomes)"],
+        license="Data terbuka NASA (kebijakan data EOSDIS); doi:10.5067/MODIS/MCD12Q1.061",
+        description=f"Kelas tutupan lahan MODIS IGBP ({YEAR}, 500 m) yang digambar layanan peta GIBS ke grid "
+        "lintang/bujur ~2 km di atas Indonesia, lalu dibaca kembali dari warna legendanya. Gambar medan tiap heksagon "
+        "(hutan, lahan pertanian, rawa, perkotaan...) berasal dari kelas yang disampel di dalamnya. Tidak ada kelas mangrove.",
+        used_for=["Tutupan lahan heksagon (bioma)"],
     )
 
     def fetch(self, force=False):
@@ -136,7 +136,7 @@ class Landcover(Source):
         if unmapped:
             print(f"    {unmapped} pixels not in the IGBP colour table treated as none")
         return {
-            "vintage": f"MODIS MCD12Q1 {YEAR}, ~2 km via GIBS", "_files": [FILE], "step_deg": STEP,
+            "vintage": f"MODIS MCD12Q1 {YEAR}, ~2 km melalui GIBS", "_files": [FILE], "step_deg": STEP,
             "lon0": LON0, "lat0": LAT0, "cols": cols, "rows": rows, "rows_data": out, "legend": LEGEND,
             "classes": CLASSES, "unmapped_pixels": unmapped,
         }

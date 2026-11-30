@@ -17,13 +17,13 @@ def _rupiah(s):
 class Wages(ManualCsvSource):
     info = SourceInfo(
         id="wages",
-        title=f"Minimum wages {YEAR} by kabupaten/kota",
-        publisher="Governors' decrees (Keputusan Gubernur); Kementerian Ketenagakerjaan; BPS",
+        title=f"Upah minimum {YEAR} per kabupaten/kota",
+        publisher="Keputusan Gubernur; Kementerian Ketenagakerjaan; BPS",
         homepage="https://jdih.kemnaker.go.id/",
-        license="Public decrees / BPS open data (attribution)",
-        description=f"Monthly minimum wage {YEAR}: the kabupaten/kota minimum wage (UMK) where the governor set one, "
-        "otherwise the provincial minimum wage (UMP), labelled as such. Sources per province in the CSV sidecar.",
-        used_for=["City panel: minimum wage"],
+        license="Keputusan publik / data terbuka BPS (wajib mencantumkan sumber)",
+        description=f"Upah minimum bulanan {YEAR}: upah minimum kabupaten/kota (UMK) bila gubernur menetapkannya, "
+        "selain itu upah minimum provinsi (UMP), diberi label UMP. Sumber per provinsi ada di sidecar CSV.",
+        used_for=["Panel kab/kota: upah minimum"],
     )
     files = [f"upah_minimum_{YEAR}.csv"]
 
@@ -42,4 +42,4 @@ class Wages(ManualCsvSource):
             values[r["code"]] = {"amount": _rupiah(umk or r["ump"]), "kind": "UMK" if umk else "UMP", "decree": r["decree"]}
         n = sum(v["kind"] == "UMK" for v in values.values())
         print(f"    wages {YEAR}: {len(values)}/{len(regencies)} kab/kota, {n} UMK, {len(values) - n} UMP fallback")
-        return {"year": YEAR, "values": dict(sorted(values.items())), "vintage": f"Minimum wages {YEAR}", "_files": self.files}
+        return {"year": YEAR, "values": dict(sorted(values.items())), "vintage": f"Upah minimum {YEAR}", "_files": self.files}

@@ -18,13 +18,13 @@ FILE = f"etopo_lat{LAT[0]}_{LAT[1]}_lon{LON[0]}_{LON[1]}_stride{STRIDE}.csv"
 class Etopo(Source):
     info = SourceInfo(
         id="etopo",
-        title="ETOPO1 global relief model",
-        publisher="NOAA National Centers for Environmental Information (via ERDDAP)",
+        title="Model relief global ETOPO1",
+        publisher="NOAA National Centers for Environmental Information (lewat ERDDAP)",
         homepage="https://www.ncei.noaa.gov/products/etopo-global-relief-model",
-        license="Public domain (U.S. Government work)",
-        description="Land elevation and ocean depth, sampled every ~5.6 km. Each hex's relief (flat, hills, mountains, "
-        "peaks) comes from the mean and roughness (standard deviation) of the land samples inside it.",
-        used_for=["Relief (hills, mountains)", "Hill-shading", "Ocean depth"],
+        license="Domain publik (karya Pemerintah A.S.)",
+        description="Ketinggian daratan dan kedalaman laut, sampel tiap ~5,6 km. Relief tiap heksagon (datar, bukit, "
+        "pegunungan, puncak) berasal dari rata-rata dan kekasaran (simpangan baku) sampel daratan di dalamnya.",
+        used_for=["Relief (bukit, pegunungan)", "Bayangan bukit", "Kedalaman laut"],
     )
 
     def fetch(self, force=False):
@@ -42,7 +42,7 @@ class Etopo(Source):
                 lon.append(round(float(lo), 4))
                 alt.append(int(float(al)))
         return {
-            "vintage": "ETOPO1, 1 arc-minute, sampled every ~5.6 km",
+            "vintage": "ETOPO1, 1 menit busur, sampel tiap ~5,6 km",
             "_files": [FILE],
             "lat": lat,
             "lon": lon,

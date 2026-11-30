@@ -86,14 +86,14 @@ def parse_var_table(body, ind, regions, old_codes):
 class BpsApi(Source):
     info = SourceInfo(
         id="bps_api",
-        title="BPS WebAPI indicators by kabupaten/kota",
+        title="Indikator BPS WebAPI per kabupaten/kota",
         publisher="Badan Pusat Statistik (BPS)",
         homepage="https://webapi.bps.go.id/",
-        license="BPS open data (attribution)",
-        description="Human Development Index, poverty, open unemployment, workers by field, population by age "
-        "group, mean and expected years of schooling, per kabupaten/kota (plus province and national rows), "
-        "latest 3 years of each BPS table.",
-        used_for=["City yields and panel statistics"],
+        license="Data terbuka BPS (wajib mencantumkan sumber)",
+        description="Indeks Pembangunan Manusia, kemiskinan, tingkat pengangguran terbuka, pekerja menurut lapangan "
+        "usaha, penduduk menurut kelompok umur, rata-rata dan harapan lama sekolah, per kabupaten/kota (ditambah baris "
+        "provinsi dan nasional), 3 tahun terakhir dari setiap tabel BPS.",
+        used_for=["Hasil kab/kota dan statistik panel"],
     )
 
     def _files(self, var):
@@ -169,4 +169,4 @@ class BpsApi(Source):
             cov = {y: sum(c in regencies and v is not None for c, v in rows.items()) for y, rows in out[key]["years"].items()}
             print(f"    {key:17} kab/kota with data (of {len(regencies)}): " + ", ".join(f"{y}: {n}" for y, n in cov.items()))
         retrieved = max((m["retrieved"] for m in fetch.read_manifest(self.id).values()), default=date.today().isoformat())
-        return {"indicators": out, "vintage": f"BPS WebAPI, retrieved {retrieved[:10]}", "_files": used}
+        return {"indicators": out, "vintage": f"BPS WebAPI, diambil {retrieved[:10]}", "_files": used}

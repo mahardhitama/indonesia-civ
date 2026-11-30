@@ -48,16 +48,16 @@ def parse_province_table(body, var):
 class Pdrb(ManualCsvSource):
     info = SourceInfo(
         id="pdrb",
-        title="PDRB (GRDP) by business field per kabupaten/kota and province",
+        title="PDRB menurut lapangan usaha per kabupaten/kota dan provinsi",
         publisher="Badan Pusat Statistik (BPS)",
         homepage="https://www.bps.go.id/",
-        license="BPS open data (attribution)",
-        description="Gross regional domestic product by the 17 KBLI 2020 categories as BPS groups them (A..L, M+N, "
-        "O, P, Q, R+S+T+U) plus the total, at current (ADHB) and 2010 constant (ADHK) prices. Kabupaten/kota: BPS "
-        "books Tinjauan Regional Berdasarkan PDRB Kabupaten/Kota 2021–2025 (Buku 1–5), extracted to committed CSVs "
-        "with tools/extract/pdrb_kabkota.py. Provinces: BPS WebAPI var 2268 (ADHB) / 2267 (ADHK), annual. No "
-        "national row is published there.",
-        used_for=["City yields: food, production, gold, science, culture", "Province totals"],
+        license="Data terbuka BPS (wajib mencantumkan sumber)",
+        description="Produk domestik regional bruto menurut 17 kategori KBLI 2020 seperti dikelompokkan BPS (A..L, M+N, "
+        "O, P, Q, R+S+T+U) beserta totalnya, atas dasar harga berlaku (ADHB) dan harga konstan 2010 (ADHK). "
+        "Kabupaten/kota: buku BPS Tinjauan Regional Berdasarkan PDRB Kabupaten/Kota 2021–2025 (Buku 1–5), diekstrak "
+        "ke CSV dengan tools/extract/pdrb_kabkota.py. Provinsi: BPS WebAPI var 2268 (ADHB) / 2267 (ADHK), tahunan. "
+        "Di sana tidak ada baris nasional.",
+        used_for=["Hasil kab/kota: pangan, produksi, emas, sains, budaya", "Total provinsi"],
     )
     files = [f"pdrb_{b}_{y}.csv" for y in YEARS for b in BASES]
 
@@ -124,5 +124,5 @@ class Pdrb(ManualCsvSource):
                 rows.update(prov)
                 rows["00"] = {c: None for c in COLS + ["total"]}  # not published by var 2267/2268; never a sum
                 out[b][str(y)] = rows
-        return {**out, "vintage": "BPS, Tinjauan Regional Berdasarkan PDRB Kabupaten/Kota 2021–2025 and WebAPI var "
-                "2267/2268 (2024 preliminary, 2025 very preliminary)", "_files": used}
+        return {**out, "vintage": "BPS, Tinjauan Regional Berdasarkan PDRB Kabupaten/Kota 2021–2025 dan WebAPI var "
+                "2267/2268 (2024 angka sementara, 2025 angka sangat sementara)", "_files": used}

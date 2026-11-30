@@ -25,14 +25,14 @@ def _area_km2(geom):
 class GeoBoundaries(Source):
     info = SourceInfo(
         id="geoboundaries",
-        title="geoBoundaries Indonesia ADM2 (kabupaten/kota), simplified",
-        publisher="geoBoundaries (William & Mary geoLab); source BPS/WFP/OCHA, 2020",
+        title="geoBoundaries Indonesia ADM2 (kabupaten/kota), disederhanakan",
+        publisher="geoBoundaries (William & Mary geoLab); sumber BPS/WFP/OCHA, 2020",
         homepage="https://www.geoboundaries.org/",
         license="CC BY 3.0 IGO",
-        description="Kabupaten/kota outlines (simplified geometry, shape names only) from geoBoundaries gbOpen, "
-        "joined to BPS codes through region_crosswalk; also each regency's land area, computed in the "
-        "equal-area projection.",
-        used_for=["Regency outlines", "Regency area (density)"],
+        description="Batas kabupaten/kota (geometri disederhanakan, hanya nama) dari geoBoundaries gbOpen, "
+        "dihubungkan ke kode BPS lewat region_crosswalk; juga luas daratan tiap kab/kota, dihitung pada "
+        "proyeksi sama-luas.",
+        used_for=["Batas kab/kota", "Luas kab/kota (kepadatan)"],
     )
 
     def fetch(self, force=False):

@@ -10,14 +10,14 @@ BBOX = (90.0, -15.0, 146.0, 10.0)  # lon/lat window around Indonesia and the map
 class NaturalEarth(Source):
     info = SourceInfo(
         id="natural_earth",
-        title="Natural Earth 1:50m (countries, lakes, rivers)",
+        title="Natural Earth 1:50m (negara, danau, sungai)",
         publisher="Natural Earth",
         homepage="https://www.naturalearthdata.com/",
-        license="Public domain",
-        description="Neighbouring countries (Malaysia, Brunei, Timor-Leste, Papua New Guinea, Singapore, the Philippines, "
-        "Australia; shown fogged), large lakes and major rivers. "
-        f"Files are pinned to the natural-earth-vector release {TAG}.",
-        used_for=["Foreign land (Malaysia, Timor-Leste, PNG, ...)", "Lakes", "Rivers"],
+        license="Domain publik",
+        description="Negara tetangga (Malaysia, Brunei, Timor-Leste, Papua Nugini, Singapura, Filipina, "
+        "Australia; digambar berkabut), danau besar dan sungai utama. "
+        f"Berkas dikunci pada rilis natural-earth-vector {TAG}.",
+        used_for=["Daratan negara tetangga (Malaysia, Timor-Leste, PNG, ...)", "Danau", "Sungai"],
     )
 
     FILES = ["ne_50m_admin_0_countries", "ne_50m_lakes", "ne_50m_rivers_lake_centerlines"]

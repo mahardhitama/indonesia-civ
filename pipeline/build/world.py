@@ -48,10 +48,10 @@ LAND, OCEAN, COAST, LAKE = range(4)
 TIDAL_SEA_SHARE = 0.5  # share of ETOPO samples below 0 m that keeps a sea-centred hex as water
 COAST_DEPTH_M = -200
 WATER_TABLE = [
-    {"id": LAND, "name": "Land", "rule": "At least 4 of the hex's 7 sample points (centre + 6) fall on geoBoundaries kab/kota or Natural Earth country outlines, unless the centre is sea and the ETOPO1 mean is at or below sea level, or at least half its ETOPO1 samples are (narrow straits and bays stay water)."},
-    {"id": OCEAN, "name": "Ocean", "color": "#1b4266", "rule": "Sea deeper than 200 m and not next to land."},
-    {"id": COAST, "name": "Coast", "color": "#2d6d97", "rule": "Sea next to a land hex, or shallower than 200 m (ETOPO1 mean)."},
-    {"id": LAKE, "name": "Lake", "color": "#3a80b0", "rule": "Water hex (most of its 7 sample points off land) with Natural Earth 1:50m lake points that outnumber sea points, or above sea level."},
+    {"id": LAND, "name": "Daratan", "rule": "Sedikitnya 4 dari 7 titik sampel heksagon (pusat + 6) jatuh di batas kab/kota geoBoundaries atau batas negara Natural Earth, kecuali pusatnya laut dan rata-rata ETOPO1 di atau di bawah permukaan laut, atau sedikitnya separuh sampel ETOPO1-nya begitu (selat dan teluk sempit tetap perairan)."},
+    {"id": OCEAN, "name": "Laut dalam", "color": "#1b4266", "rule": "Laut lebih dalam dari 200 m dan tidak bersebelahan dengan daratan."},
+    {"id": COAST, "name": "Pesisir", "color": "#2d6d97", "rule": "Laut di sebelah heksagon daratan, atau lebih dangkal dari 200 m (rata-rata ETOPO1)."},
+    {"id": LAKE, "name": "Danau", "color": "#3a80b0", "rule": "Heksagon perairan (sebagian besar dari 7 titik sampelnya bukan daratan) yang titik danau Natural Earth 1:50m-nya lebih banyak dari titik laut, atau berada di atas permukaan laut."},
 ]
 
 WATER_NOTE = (
@@ -65,10 +65,10 @@ WATER_NOTE = (
 FLAT, HILLS, MOUNTAINS, PEAKS = range(4)
 LAND_MIN_ALT_M = -100  # ETOPO samples below this inside a land hex are treated as sea floor
 RELIEF_TABLE = [
-    {"id": FLAT, "name": "Flat", "rule": "Elevation standard deviation inside the hex under 85 m."},
-    {"id": HILLS, "name": "Hills", "rule": "Elevation standard deviation ≥ 85 m."},
-    {"id": MOUNTAINS, "name": "Mountains", "rule": "Elevation standard deviation ≥ 260 m, or mean elevation ≥ 2,300 m."},
-    {"id": PEAKS, "name": "Peaks", "rule": "Mean elevation ≥ 2,700 m (alpine)."},
+    {"id": FLAT, "name": "Datar", "rule": "Simpangan baku ketinggian di dalam heksagon di bawah 85 m."},
+    {"id": HILLS, "name": "Perbukitan", "rule": "Simpangan baku ketinggian ≥ 85 m."},
+    {"id": MOUNTAINS, "name": "Pegunungan", "rule": "Simpangan baku ketinggian ≥ 260 m, atau rata-rata ketinggian ≥ 2.300 m."},
+    {"id": PEAKS, "name": "Puncak", "rule": "Rata-rata ketinggian ≥ 2.700 m (alpin)."},
 ]
 RELIEF_NOTE = (
     "From ETOPO1 samples (~5.6 km apart, about 20 per hex) with altitude ≥ -100 m, so bays and sea floor don't "
@@ -79,17 +79,17 @@ URBAN_MIN_PCT = 30
 # id, key, name, colour, rule. Ids are fixed by docs/DATA_CONTRACTS.md; the IGBP classes per id come from
 # sources/landcover.py.
 COVER = [
-    (1, "forest_deciduous", "Deciduous forest", "#4f7a35", "Forest (IGBP 1-5) is the largest group and deciduous (3, 4) the largest forest type."),
-    (2, "forest_evergreen", "Evergreen forest", "#2f5a3a", "Forest is the largest group and evergreen (1, 2: mostly tropical rainforest) the largest forest type."),
-    (3, "forest_mixed", "Mixed forest", "#43703f", "Forest is the largest group and mixed (5) the largest forest type."),
-    (4, "scrub", "Scrub & desert", "#c9b07a", "Closed or open shrubland (6, 7) is the largest group."),
-    (5, "grassland", "Grassland", "#a9b35a", "Woody savanna, savanna and grassland (8, 9, 10) is the largest group."),
-    (6, "pasture", "Pasture", "#8fb04e", "Pasture is the largest group (IGBP has no pasture class, so never in practice)."),
-    (7, "cropland", "Cropland", "#c2b84e", "Cropland and cropland/natural vegetation mosaic (12, 14) is the largest group."),
-    (8, "wetland", "Wetland", "#4f8a6e", "Permanent wetland (11) is the largest group."),
-    (9, "urban", "Urban", "#8a8378", f"Urban and built-up (13) is ≥ {URBAN_MIN_PCT}% of the hex's land, whatever else is there."),
-    (10, "barren", "Barren", "#bfae95", "Barren (16) is the largest group."),
-    (11, "ice", "Ice & snow", "#e8eef2", "Glacier on Puncak Jaya: a land hex there whose highest ETOPO1 sample is ≥ 4,400 m."),
+    (1, "forest_deciduous", "Hutan gugur daun", "#4f7a35", "Hutan (IGBP 1-5) kelompok terbesar dan hutan gugur daun (3, 4) jenis hutan terbesar."),
+    (2, "forest_evergreen", "Hutan selalu hijau", "#2f5a3a", "Hutan kelompok terbesar dan hutan selalu hijau (1, 2: sebagian besar hutan hujan tropis) jenis hutan terbesar."),
+    (3, "forest_mixed", "Hutan campuran", "#43703f", "Hutan kelompok terbesar dan hutan campuran (5) jenis hutan terbesar."),
+    (4, "scrub", "Semak belukar", "#c9b07a", "Semak rapat atau terbuka (6, 7) kelompok terbesar."),
+    (5, "grassland", "Padang rumput", "#a9b35a", "Sabana berkayu, sabana dan padang rumput (8, 9, 10) kelompok terbesar."),
+    (6, "pasture", "Padang gembala", "#8fb04e", "Padang gembala kelompok terbesar (IGBP tidak punya kelas padang gembala, jadi praktis tidak pernah)."),
+    (7, "cropland", "Lahan pertanian", "#c2b84e", "Lahan pertanian dan mosaik pertanian/vegetasi alami (12, 14) kelompok terbesar."),
+    (8, "wetland", "Lahan basah", "#4f8a6e", "Lahan basah permanen (11) kelompok terbesar."),
+    (9, "urban", "Perkotaan", "#8a8378", f"Perkotaan dan lahan terbangun (13) ≥ {URBAN_MIN_PCT}% daratan heksagon, apa pun isi lainnya."),
+    (10, "barren", "Lahan terbuka", "#bfae95", "Lahan terbuka/tandus (16) kelompok terbesar."),
+    (11, "ice", "Es & salju", "#e8eef2", "Gletser di Puncak Jaya: heksagon daratan di sana yang sampel ETOPO1 tertingginya ≥ 4.400 m."),
 ]
 COVER_NOTE = (
     "From MODIS MCD12Q1 IGBP land cover (~2 km pixels), sampled on a 2 km lattice inside each Indonesian hex (about "
@@ -599,7 +599,7 @@ def build() -> None:
     assert len(per_state) == len(states), f"provinces without a hex: {[s['code'] for k, s in enumerate(states) if not per_state[k]]}"
 
     igbp = {cid: sorted(c for c, v in IGBP_TO_COVER.items() if v == cid) for cid in range(12)}
-    cover_table = [{"id": 0, "key": "none", "name": "None", "rule": "Water, foreign land, or no land-cover land pixels."}] + [
+    cover_table = [{"id": 0, "key": "none", "name": "Tidak ada", "rule": "Perairan, daratan negara lain, atau tidak ada piksel tutupan lahan."}] + [
         {"id": cid, "key": key, "name": name, "color": color, "igbp": igbp[cid], "rule": rule}
         for cid, key, name, color, rule in COVER
     ]

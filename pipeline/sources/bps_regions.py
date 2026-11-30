@@ -14,13 +14,13 @@ PROVINCE_NAMES = {"19": "Kepulauan Bangka Belitung", "31": "DKI Jakarta", "34": 
 class BpsRegions(Source):
     info = SourceInfo(
         id="bps_regions",
-        title="BPS province and regency (kabupaten/kota) codes",
+        title="Kode provinsi dan kabupaten/kota BPS",
         publisher="Badan Pusat Statistik (BPS)",
         homepage="https://webapi.bps.go.id/",
-        license="BPS open data (attribution)",
-        description="The 38 provinces and 514 kabupaten/kota with their current BPS codes (after the 2022 Papua "
-        "split), taken from the row labels of BPS table 621 (2025).",
-        used_for=["Region codes and names"],
+        license="Data terbuka BPS (wajib mencantumkan sumber)",
+        description="38 provinsi dan 514 kabupaten/kota dengan kode BPS terkini (setelah pemekaran Papua 2022), "
+        "diambil dari label baris tabel BPS 621 (2025).",
+        used_for=["Kode dan nama wilayah"],
     )
 
     def fetch(self, force=False):
@@ -52,5 +52,5 @@ class BpsRegions(Source):
         assert len(provinces) == 38 and len(regencies) == 514, (len(provinces), len(regencies))
         assert {r["province"] for r in regencies} == {p["code"] for p in provinces}
         print(f"    {len(provinces)} provinces, {len(regencies)} kab/kota")
-        return {"vintage": "BPS table 621 (2025) row labels", "_files": [FILE],
+        return {"vintage": "BPS tabel 621 (2025), label baris", "_files": [FILE],
                 "provinces": provinces, "regencies": regencies}

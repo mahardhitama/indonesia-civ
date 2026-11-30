@@ -17,9 +17,9 @@ class WriGppd(Source):
         publisher="World Resources Institute (WRI)",
         homepage="https://datasets.wri.org/dataset/globalpowerplantdatabase",
         license="CC BY 4.0",
-        description="Open database of power plants worldwide (v1.3, June 2021); only the rows with country IDN are kept: "
-        "name, primary fuel, capacity in MW, coordinates, owner and commissioning year.",
-        used_for=["Power plants on the map (resources)"],
+        description="Basis data terbuka pembangkit listrik dunia (v1.3, Juni 2021); hanya baris berkode negara IDN "
+        "yang dipakai: nama, bahan bakar utama, kapasitas MW, koordinat, pemilik, dan tahun operasi.",
+        used_for=["Pembangkit listrik di peta (sumber daya)"],
     )
 
     def fetch(self, force=False):

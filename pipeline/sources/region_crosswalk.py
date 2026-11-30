@@ -9,14 +9,14 @@ PAPUA = "papua_codes.csv"
 class RegionCrosswalk(ManualCsvSource):
     info = SourceInfo(
         id="region_crosswalk",
-        title="geoBoundaries ADM2 name → BPS code crosswalk",
-        publisher="Hand-built from geoBoundaries (IDN ADM2) and BPS",
+        title="Padanan nama geoBoundaries ADM2 → kode BPS",
+        publisher="Disusun manual dari geoBoundaries (IDN ADM2) dan BPS",
         homepage="https://www.geoboundaries.org/",
-        license="CC BY 3.0 IGO (names); BPS open data (codes)",
-        description="Joins each geoBoundaries ADM2 shape (names only, no codes) to its current BPS kab/kota code; "
-        "five lake/reservoir/forest units map to none. Also maps the pre-2022 Papua and Papua Barat codes to the "
-        "codes after the Papua split.",
-        used_for=["Joining boundaries to BPS data"],
+        license="CC BY 3.0 IGO (nama); data terbuka BPS (kode)",
+        description="Menghubungkan setiap bentuk ADM2 geoBoundaries (hanya nama, tanpa kode) ke kode kab/kota BPS "
+        "terkini; lima unit danau/waduk/hutan tidak dipadankan. Juga memetakan kode Papua dan Papua Barat sebelum "
+        "2022 ke kode setelah pemekaran.",
+        used_for=["Menghubungkan batas wilayah ke data BPS"],
     )
     files = [CROSSWALK, PAPUA]
 

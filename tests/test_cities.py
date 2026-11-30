@@ -60,7 +60,14 @@ def build_all():
         "tpt": ind({**{c: 5.0 for c in codes}, "35": 4.0, "61": 3.0, "00": 4.85}),
         "workers_by_field": ind({**workers, "35": {"Pertanian": 10, "Industri Pengolahan": 20, "Jasa": 30}, "00": None}),
     }}
-    interim = {**data, "_world": w, "pdrb": pdrb, "bps_api": bps}
+    bps["indicators"]["ipm"] = {"years": {"2024": {"3578": 80.0}, "2025": {"3578": 82.5, "6101": None}}}
+    education = {"indicators": {
+        "aps_16_18": {"year": 2025, "values": {"3578": 0.8}, "other_years": {"3578": 2023}},
+        "melek_huruf": {"year": 2025, "values": {}, "other_years": {}},
+        "internet": {"year": 2025, "values": {"3578": 0.9}, "other_years": {}},
+    }}
+    wages = {"year": 2026, "values": {"3578": {"amount": 5000000, "kind": "UMK"}}}
+    interim = {**data, "_world": w, "pdrb": pdrb, "bps_api": bps, "education": education, "wages": wages}
     payloads = {k: {"data": v, "vintage": f"{k} vintage"} for k, v in interim.items()}
     web = {}
     for mod in (cities, states):
@@ -151,6 +158,16 @@ class CitiesTest(unittest.TestCase):
         self.assertEqual(self.by_id["6101"]["ranks_province"]["population"], 1)
         self.assertEqual(len(s["peers"]), 5)
         self.assertEqual([c["population"] for c in self.cities], sorted((c["population"] for c in self.cities), reverse=True))
+
+    def test_social(self):
+        s = self.by_id["3578"]["social"]
+        self.assertEqual(s["ipm"], {"value": 82.5, "year": 2025})
+        self.assertEqual(s["aps_16_18"], {"value": 0.8, "year": 2023})  # its own older year
+        self.assertIsNone(s["literacy"])  # no data stays null, never 0
+        self.assertIsNone(s["rls"])
+        self.assertEqual(s["wage"], {"value": 5000000, "year": 2026, "kind": "UMK"})
+        self.assertIsNone(self.by_id["6101"]["social"]["ipm"])
+        self.assertIsNone(self.by_id["6101"]["social"]["wage"])
 
     def test_states_and_nation(self):
         self.assertEqual([s["fips"] for s in self.states], ["35", "61"])

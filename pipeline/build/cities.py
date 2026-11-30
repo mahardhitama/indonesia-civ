@@ -18,13 +18,33 @@ from ..core.store import load_interim, load_interim_payload, write_web
 from .world import NAME_OVERRIDE, PROVINCE_ABBR, representative_point
 from .yields import GDP_INDUSTRIES, GDP_LETTERS, JOB_FIELDS, YIELDS, economy, latest_years
 
-REQUIRES = ["_world", "bps_regions", "geoboundaries", "pdrb", "bps_api"]
+REQUIRES = ["_world", "bps_regions", "geoboundaries", "pdrb", "bps_api", "education", "wages"]
 PRODUCES = ["cities.json", "nation.json"]
 
 CAPITAL = "3173"  # Kota Jakarta Pusat
 PLACE_RINGS = 6
 PEERS = 5
 RANK_KEYS = ["population", "gdp", "gdp_per_capita", "growth"] + [y["key"] for y in YIELDS]
+
+
+# Per-kab/kota welfare and education figures for the city panel: lens indicators plus APS 16–18 and literacy, which
+# cover too few kab/kota for a lens (< 90 %) but are shown where BPS has them. Each is {value, year} or null.
+BPS_SOCIAL = {"ipm": ("ipm", 1), "poverty": ("poverty_pct", 0.01), "rls": ("rls", 1), "hls": ("hls", 1)}
+EDU_SOCIAL = {"aps_16_18": "aps_16_18", "literacy": "melek_huruf", "internet": "internet"}
+
+
+def social(code: str, ind: dict, education: dict, wages: dict) -> dict:
+    out = {}
+    for key, (src, scale) in BPS_SOCIAL.items():
+        ys = [(int(y), v[code]) for y, v in ind.get(src, {}).get("years", {}).items() if v.get(code) is not None]
+        out[key] = {"value": round(max(ys)[1] * scale, 6), "year": max(ys)[0]} if ys else None
+    for key, src in EDU_SOCIAL.items():
+        e = education.get(src) or {}
+        v = (e.get("values") or {}).get(code)
+        out[key] = {"value": v, "year": e["other_years"].get(code, e["year"])} if v is not None else None
+    w = (wages.get("values") or {}).get(code)
+    out["wage"] = {"value": w["amount"], "year": wages["year"], "kind": w["kind"]} if w else None
+    return out
 
 
 def short_names(regencies: list[dict]) -> dict[str, str]:
@@ -143,6 +163,7 @@ def build() -> None:
     owner = world["owner"]
     state_of = {fips: i for i, fips in enumerate(world["states"])}
     names = short_names(regions["regencies"])
+    education, wages = load_interim("education")["indicators"], load_interim("wages")
 
     cities = []
     for r in regions["regencies"]:
@@ -159,6 +180,7 @@ def build() -> None:
             "x": round(x, 1),
             "y": round(y, 1),
             **economy(code, pdrb, ind, years),
+            "social": social(code, ind, education, wages),
         })
     cities.sort(key=lambda c: -(c["population"] or 0))
     log = place_cells(cities, grid, owner, state_of)

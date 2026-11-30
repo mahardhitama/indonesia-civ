@@ -14,16 +14,16 @@ KEYS = ["aps_16_18", "melek_huruf", "internet"]
 class Education(ManualCsvSource):
     info = SourceInfo(
         id="education",
-        title="Education indicators by kabupaten/kota",
-        publisher="Badan Pusat Statistik (BPS), provincial offices",
+        title="Indikator pendidikan per kabupaten/kota",
+        publisher="Badan Pusat Statistik (BPS), kantor provinsi",
         homepage="https://webapi.bps.go.id/",
-        license="BPS open data (attribution)",
-        description="School participation rate age 16–18 (APS), literacy rate age 15+ (AMH) and share of people "
-        "age 5+ who used the internet in the last 3 months, per kabupaten/kota, from Susenas tables published by the "
-        "BPS provincial offices: Statistik Kesejahteraan Rakyat Provinsi 2025 and Statistik Pendidikan Provinsi "
-        "(tools/extract/bps_publications.py), else the WebAPI province domains (tools/extract/bps_province_tables.py). "
-        "Percent in the CSV, fractions in the interim.",
-        used_for=["Education lenses (literacy, school participation, internet)"],
+        license="Data terbuka BPS (wajib mencantumkan sumber)",
+        description="Angka partisipasi sekolah usia 16–18 (APS), angka melek huruf usia 15+ (AMH), dan persentase "
+        "penduduk usia 5+ yang mengakses internet dalam 3 bulan terakhir, per kabupaten/kota, dari tabel Susenas "
+        "terbitan BPS provinsi: Statistik Kesejahteraan Rakyat Provinsi 2025 dan Statistik Pendidikan Provinsi "
+        "(tools/extract/bps_publications.py), selain itu dari domain provinsi WebAPI (tools/extract/bps_province_tables.py). "
+        "Persen di CSV, pecahan di interim.",
+        used_for=["Lensa akses internet; APS 16–18 dan melek huruf di panel kab/kota"],
     )
     files = [f"{k}.csv" for k in KEYS]
 
@@ -50,4 +50,4 @@ class Education(ManualCsvSource):
                         # rows from another year than `year` (a province table lagging behind), by code
                         "other_years": {c: y for c, y in sorted(years.items()) if y != year},
                         "title": self.meta(f"{key}.csv")["title"]}
-        return {"indicators": out, "vintage": "BPS provincial Susenas tables", "_files": self.files}
+        return {"indicators": out, "vintage": "Tabel Susenas provinsi BPS", "_files": self.files}
