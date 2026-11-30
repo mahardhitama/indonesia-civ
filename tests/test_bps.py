@@ -1,3 +1,4 @@
+import http.client
 import json
 import os
 import tempfile
@@ -59,6 +60,16 @@ class BpsTests(unittest.TestCase):
         with self.assertRaises(BpsError) as cm:
             BpsClient("SECRET", sleep=lambda s: None, urlopen=opener).get("x")
         self.assertNotIn("SECRET", str(cm.exception))
+
+    def test_other_error_has_no_key(self):
+        def opener(req, timeout=None):  # what urllib raises for a key with whitespace: InvalidURL quoting the url
+            raise http.client.InvalidURL(f"URL can't contain control characters. {req.full_url!r}")
+
+        with self.assertRaises(BpsError) as cm:
+            BpsClient("SE CRET", sleep=lambda s: None, urlopen=opener).get("x")
+        self.assertNotIn("SE CRET", str(cm.exception) + repr(cm.exception.args))
+        self.assertIsNone(cm.exception.__cause__)
+        self.assertTrue(cm.exception.__suppress_context__)
 
     def test_empty_key(self):
         with self.assertRaises(ValueError):

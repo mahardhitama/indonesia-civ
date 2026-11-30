@@ -70,6 +70,6 @@ class BpsClient:
                     raise BpsError(f"HTTP {e.code} for {self.redacted(url)}") from None
                 if attempt < MAX_429:
                     self.sleep(20 * attempt)
-            except (urllib.error.URLError, OSError) as e:
+            except Exception as e:  # any other error (e.g. http.client.InvalidURL) may quote the url, key included
                 raise BpsError(f"{type(e).__name__} for {self.redacted(url)}") from None
         raise RateLimited(self.redacted(url))
