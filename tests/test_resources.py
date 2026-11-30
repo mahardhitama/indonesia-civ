@@ -27,6 +27,22 @@ WORLD = {"projection": PROJ.to_dict(), "grid": GRID.to_dict(), "owner": OWNER, "
          "states": ["35", "61"], "counties": ["3578", "6101"]}
 
 
+def box(lon0, lat0, lon1, lat1):
+    return [(lon0, lat0), (lon1, lat0), (lon1, lat1), (lon0, lat1), (lon0, lat0)]
+
+
+def _outlines():
+    """Kab/kota outlines: 3578 covers hexes 0-4 of row 5 (and the neighbouring row 4's edge strip) with a hole that
+    is 3579, an enclave inside hex 1; 6101 covers hexes 5-9. Each is 0.1 degrees (about 11 km) tall around row 5."""
+    (l0, lat), (l4, _), (l5, _), (l9, _) = at(ROW5), at(ROW5 + 4), at(ROW5 + 5), at(ROW5 + 9)
+    mid = (l4 + l5) / 2
+    ex, ey = at(ROW5 + 1, dx=8.0)  # 8 km east of hex 1's centre: still inside hex 1, an enclave of 3578's outline
+    hole = box(ex - 0.01, ey - 0.01, ex + 0.01, ey + 0.01)
+    return [{"code": "3578", "rings": [box(l0 - 0.2, lat - 0.1, mid, lat + 0.1), hole]},
+            {"code": "3579", "rings": [hole]},
+            {"code": "6101", "rings": [box(mid, lat - 0.1, l9 + 0.2, lat + 0.1)]}]
+
+
 def at(cell, dx=0.0):
     """lon/lat of a cell's centre (shifted dx km east)."""
     x, y = GRID.center(*GRID.col_row(cell))
@@ -41,7 +57,7 @@ def plant(fuel, mw, cell, name=None, dx=0.0, **kw):
 
 def run(plants):
     out = {}
-    data = {"_world": WORLD, "wri_gppd": {"plants": plants}}
+    data = {"_world": WORLD, "wri_gppd": {"plants": plants}, "geoboundaries": {"regencies": _outlines()}}
     with contextlib.redirect_stdout(io.StringIO()), \
             mock.patch.object(resources, "load_interim", data.__getitem__), \
             mock.patch.object(resources, "write_web", lambda n, d: out.__setitem__(n, d)):
@@ -92,6 +108,26 @@ class PlacementTest(unittest.TestCase):
         for i in doc["items"]:
             self.assertEqual(GRID.cell_at(i["x"], i["y"]), i["cell"])
 
+    def test_regency_is_the_plants_own_not_the_hex_centres(self):
+        # Hex ROW5+1 belongs to 3578 (world.county), but this plant stands in the 3579 enclave inside it.
+        lon, lat = at(ROW5 + 1, dx=8.0)
+        p = {**plant("hydro", 150, ROW5 + 1), "lon": lon, "lat": lat}
+        (it,) = run([p])["items"]
+        self.assertEqual((it["cell"], it["cbsa"], it["state"]), (ROW5 + 1, "3579", "JATIM"))
+        self.assertEqual(WORLD["counties"][WORLD["county"][it["cell"]]], "3578")  # what the old hex-centre rule gave
+
+    def test_state_follows_the_plants_regency(self):
+        # Inside 6101's outline (Kalimantan Barat) but in a hex Jawa Timur owns: the plant's own province wins.
+        lon, lat = at(ROW5 + 5, dx=-12.0)  # west edge of hex 5, past the 3578/6101 border (mid-hex 4/5)
+        p = {**plant("gas", 800, ROW5 + 4), "lon": lon, "lat": lat}
+        saved = list(OWNER)
+        try:
+            OWNER[ROW5 + 5] = 0
+            (it,) = run([p])["items"]
+        finally:
+            OWNER[:] = saved
+        self.assertEqual((it["cbsa"], it["state"]), ("6101", "KALBAR"))
+
     def test_sea_plant_snaps_to_near_land_or_drops(self):
         near = ROW5 - GRID.cols  # a sea hex above land, touching Jawa Timur hexes
         far = 15 * GRID.cols + 3
@@ -99,6 +135,7 @@ class PlacementTest(unittest.TestCase):
         self.assertEqual(kinds(doc), [("hydro", 150)])
         self.assertGreaterEqual(doc["items"][0]["cell"], ROW5)
         self.assertEqual(OWNER[doc["items"][0]["cell"]], 0)
+        self.assertEqual(doc["items"][0]["cbsa"], "3578")  # outside every outline: nearest one, within 30 km
 
     def test_summary_by_province(self):
         doc = run([plant("hydro", 150, ROW5), plant("hydro", 120, ROW5 + 1), plant("hydro", 300, ROW5 + 6),

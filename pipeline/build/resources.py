@@ -5,27 +5,30 @@ description). The database lists the units of one complex as separate plants (Ta
 one coordinate), so capacity is summed per fuel per hex first and the threshold applies to that sum. Plants a hex or
 two off the coast snap to the nearest Indonesian land hex; those further out are dropped (and counted in the log).
 
-Each item is tagged with its province (`state`, abbr of the hex's owner) and kab/kota (`cbsa`, the kab/kota code of
-the hex's centre; the key keeps its usaciv name), and `summary` totals the mapped sites per type, nationally and per
+Each item is tagged with its kab/kota (`cbsa`, the key keeps its usaciv name: the kab/kota code of the largest
+plant's own position, by point-in-polygon on the geoBoundaries outlines, not of its hex) and province (`state`, abbr of
+that kab/kota's province), and `summary` totals the mapped sites per type, nationally and per
 province. Mines and oil & gas are not mapped (future work). `types` is in rank order: when only one icon fits a
 cell the frontend shows the first type present.
 """
 
 from __future__ import annotations
 
+import math
 from collections import defaultdict
 
-from ..core.geo import MapProjection
+from ..core.geo import MapProjection, Shape, ShapeIndex
 from ..core.hexgrid import HexGrid
 from ..core.store import load_interim, write_web
 from .world import PROVINCE_ABBR
 
-REQUIRES = ["_world", "wri_gppd"]
+REQUIRES = ["_world", "wri_gppd", "geoboundaries"]
 PRODUCES = ["resources.json"]
 
 MIN_MW = {"hydro": 100, "coal": 500, "gas": 500, "geothermal": 50, "wind": 50, "solar": 50}  # per fuel per hex
 SNAP_RINGS = 2  # a plant in a sea/foreign hex snaps to Indonesian land up to this many hexes away
 TYPE_OF = {"coal": "coal_plant", "gas": "gas_plant"}  # fuel -> resource type (others share their name)
+NEAREST_KM = 30.0  # a plant outside every outline (coastal/offshore) takes the kab/kota whose outline is this close
 SOURCE = "wri_gppd"
 SUM_RULE = ("Kapasitas dijumlahkan per heksagon untuk bahan bakar ini (unit satu kompleks sering tercatat sebagai "
             "beberapa pembangkit), lalu ambang berlaku pada jumlahnya.")
@@ -129,7 +132,7 @@ def power_plants(world: dict, plants: list[dict]) -> tuple[list[dict], dict]:
         parts = [detail, ", ".join(owners[:2]) + (f" dan {len(owners) - 2} lainnya" if len(owners) > 2 else ""),
                  f"beroperasi sejak {min(years)}" if years else ""]
         items.append({"type": TYPE_OF.get(fuel, fuel), "name": name, "x": x, "y": y, "cell": cell, "value": round(mw),
-                      "detail": "; ".join(s for s in parts if s) or "data pemilik tidak tersedia"})
+                      "_ll": (lead["lon"], lead["lat"]), "detail": "; ".join(s for s in parts if s) or "data pemilik tidak tersedia"})
     return items, stats
 
 
@@ -146,14 +149,60 @@ def _settle(items: list[dict], grid: HexGrid) -> int:
     return moved
 
 
-def locate(items: list[dict], world: dict) -> None:
-    """Set each item's `state` (abbr of the cell's province) and `cbsa` (kab/kota code of the cell's county)."""
-    abbrs = [PROVINCE_ABBR[f] for f in world["states"]]
+def _seg_km(p, a, b) -> float:
+    """Distance (km) from lon/lat point p to segment a-b (local equirectangular, fine at 30 km)."""
+    k = math.cos(math.radians(p[1])) * 111.32
+    ax, ay, bx, by = (a[0] - p[0]) * k, (a[1] - p[1]) * 111.32, (b[0] - p[0]) * k, (b[1] - p[1]) * 111.32
+    px = py = 0.0
+    dx, dy = bx - ax, by - ay
+    t = 0.0 if dx == dy == 0 else max(0.0, min(1.0, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy)))
+    return math.hypot(ax + t * dx - px, ay + t * dy - py)
+
+
+class Regencies:
+    """lon/lat → kab/kota code from the geoBoundaries outlines: the one holding the point, else the nearest
+    outline within NEAREST_KM, else None."""
+
+    def __init__(self, regencies: list[dict]):
+        self.codes = [r["code"] for r in regencies]
+        self.shapes = [Shape(r["rings"]) for r in regencies]
+        self.index = ShapeIndex(self.shapes, cell_km=1.0)  # buckets are 1 degree squares here
+
+    def __call__(self, lon, lat):
+        k = self.index.locate(lon, lat)
+        if k >= 0:
+            return self.codes[k]
+        best, pad = (NEAREST_KM, None), NEAREST_KM / 100  # degrees, generous
+        for code, s in zip(self.codes, self.shapes):
+            x0, y0, x1, y1 = s.bbox
+            if not (x0 - pad <= lon <= x1 + pad and y0 - pad <= lat <= y1 + pad):
+                continue
+            d = min(_seg_km((lon, lat), a, b) for r in s.rings for a, b in zip(r, r[1:] + r[:1]))
+            if d < best[0]:
+                best = (d, code)
+        return best[1]
+
+
+def locate(items: list[dict], world: dict, regencies: Regencies) -> int:
+    """Set each item's `cbsa` (kab/kota holding the plant's own position, else the hex centre's kab/kota when no
+    outline is near) and `state` (the abbr of that kab/kota's province, which is the province the plant is in even
+    when a coarse hex belongs to its neighbour; the hex owner's abbr if the province has no hex). Returns how many
+    items needed the hex fallback."""
+    abbr_of = {f: PROVINCE_ABBR[f] for f in world["states"]}
+    abbrs = list(abbr_of.values())
     owner, county, codes = world["owner"], world["county"], world["counties"]
+    fallback = 0
     for it in items:
         c = it["cell"]
-        it["state"] = abbrs[owner[c]] if owner[c] >= 0 else None
-        it["cbsa"] = codes[county[c]] if county[c] >= 0 else None
+        code = regencies(*it.pop("_ll"))
+        if code is None:
+            fallback += 1
+            code = codes[county[c]] if county[c] >= 0 else None
+        it["cbsa"] = code
+        it["state"] = abbr_of.get(code[:2]) if code else None
+        if it["state"] is None:
+            it["state"] = abbrs[owner[c]] if owner[c] >= 0 else None
+    return fallback
 
 
 def summarize(items: list[dict], types: list[dict]) -> dict:
@@ -175,7 +224,7 @@ def build() -> None:
     items, stats = power_plants(world, load_interim("wri_gppd")["plants"])
     items.sort(key=lambda it: (RANK[it["type"]], -it["value"]))
     moved = _settle(items, Placer(world).grid)
-    locate(items, world)
+    fallback = locate(items, world, Regencies(load_interim("geoboundaries")["regencies"]))
     present = {it["type"] for it in items}
     types = [t for t in TYPES if t["id"] in present]
     write_web("resources.json", {"types": types, "items": items, "summary": summarize(items, types)})
@@ -184,4 +233,5 @@ def build() -> None:
         counts[it["type"]] += 1
     print("    " + ", ".join(f"{t['id']} {counts[t['id']]}" for t in TYPES))
     print(f"    {len(items)} items; {stats['snapped']} plants snapped to a nearby land hex, {stats['dropped']} dropped "
-          f"(no Indonesian land hex within {SNAP_RINGS} hexes); {moved} items moved to their hex centre")
+          f"(no Indonesian land hex within {SNAP_RINGS} hexes); {moved} items moved to their hex centre; "
+          f"{fallback} items outside every outline took their hex's kab/kota")

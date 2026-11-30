@@ -229,7 +229,7 @@ rows with `country == "IDN"`. UI text is Bahasa Indonesia.
              "unit": "MW", "description": "...", "source": "wri_gppd"}],
   "items": [{"type": "coal_plant", "name": "PLTU Suralaya", "x": 1234.5, "y": 2345.6, "cell": 4321,
              "value": 3400, "detail": "PLN -.PT Indonesia Power",
-             "state": "BANTEN", "cbsa": "3604"}]
+             "state": "BANTEN", "cbsa": "3672"}]
 }
 ```
 
@@ -239,11 +239,16 @@ Indonesian solar or wind plants, so those two are absent today): `hydro` (PLTA, 
 files the units of one complex as separate plants) and the threshold applies to that sum; an item with several plants is
 named `"<largest> (+n)"`. `value` = the summed MW, rounded.
 
-Each item also has `"state"`: the **province abbr** (`PROVINCE_ABBR`) of the hex's owner (`world.owner[cell]`), and
-`"cbsa"`: the key keeps its usaciv name but holds the **kab/kota code** (`world.counties[world.county[cell]]`, which is
-also a cities.json `id`), or `null`. A plant in a sea or foreign hex snaps to the nearest Indonesian land hex up to 2 hexes
-away, else it is dropped (the build log counts both). `x`/`y` are the capacity-weighted mean position, or the hex centre
-when that falls outside the item's `cell`.
+Each item also has `"cbsa"`: the key keeps its usaciv name but holds the **kab/kota code** (also a cities.json `id`)
+of the item's **largest plant's own position** (its original lon/lat, before any hex snapping), by point-in-polygon on
+the geoBoundaries ADM2 outlines (`geoboundaries` interim); a position in no outline (coastal/offshore) takes the kab/kota
+whose outline is nearest within 30 km, else the kab/kota at the hex's centre (`world.counties[world.county[cell]]`), or
+`null`. It is deliberately not the hex centre's kab/kota: a 15 km hex often straddles several (Paiton is in
+Probolinggo 3513, its hex centre in Situbondo). `"state"` is the **province abbr** (`PROVINCE_ABBR`) of that kab/kota
+(code prefix), so the two always agree; it can differ from the hex's owner (`world.owner[cell]`), which is used only when
+`cbsa` is `null` or its province has no hex. A plant in a sea or foreign hex snaps to the nearest Indonesian land hex up
+to 2 hexes away, else it is dropped (the build log counts both). `x`/`y` are the capacity-weighted mean position, or the
+hex centre when that falls outside the item's `cell`.
 
 Items are the meaningful sites only (thresholds are in each type's `description`). The frontend draws at most
 one icon per cell at low zoom (the highest-ranked type wins) and may show more when zoomed in.
