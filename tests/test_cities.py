@@ -9,7 +9,7 @@ from pathlib import Path
 from unittest import mock
 
 from pipeline.build import cities, states, world
-from pipeline.build.yields import pdrb_yields
+from pipeline.build.yields import economy, pdrb_yields
 from tests.test_world import interims as world_interims, square
 
 FAR = "3526"  # an islet ~400 km north of Java: more than 6 rings from any land
@@ -60,7 +60,7 @@ def build_all():
         "tpt": ind({**{c: 5.0 for c in codes}, "35": 4.0, "61": 3.0, "00": 4.85}),
         "workers_by_field": ind({**workers, "35": {"Pertanian": 10, "Industri Pengolahan": 20, "Jasa": 30}, "00": None}),
     }}
-    bps["indicators"]["ipm"] = {"years": {"2024": {"3578": 80.0}, "2025": {"3578": 82.5, "6101": None}}}
+    bps["indicators"]["ipm"] = {"years": {"2024": {"3578": 80.0, "00": 75.0}, "2025": {"3578": 82.5, "6101": None}}}
     education = {"indicators": {
         "aps_16_18": {"year": 2025, "values": {"3578": 0.8}, "other_years": {"3578": 2023}},
         "melek_huruf": {"year": 2025, "values": {}, "other_years": {}},
@@ -178,6 +178,21 @@ class CitiesTest(unittest.TestCase):
         self.assertNotIn("energy", jatim)
         self.assertEqual(self.nation["yields"][0]["unit"], "idr")
         self.assertEqual(self.nation["year"], 2025)
+        # National panel rows by year, so a kab/kota is compared in its own year; absent years stay absent.
+        self.assertEqual(self.nation["nation"]["social"]["ipm"], {"2024": 75.0})
+        self.assertEqual(self.nation["nation"]["social"]["poverty"], {})
+
+    def test_per_capita_uses_population_of_the_gdp_year(self):
+        pdrb = {"years": [2024, 2025], "adhb": {"2025": {"3578": row(2000.0), "3571": row(2000.0)}}, "adhk": {}}
+        ind = {"population": {"years": {"2025": {"3578": 1000, "3571": None}, "2026": {"3578": 4000, "3571": 10}}},
+               "tpt": {"years": {}}, "workers_by_field": {"years": {}}}
+        years = {"gdp": 2025, "population": 2026, "unemployment": 2025, "jobs": 2025}
+        rows = [{"id": c, **economy(c, pdrb, ind, years)} for c in ("3578", "3571")]
+        self.assertEqual((rows[0]["population"], rows[0]["gdp_population"]), (4000, 1000))
+        self.assertIsNone(rows[1]["gdp_population"])  # no population in the PDRB year: no per-capita, not 2026's
+        cities.add_ranks(rows)
+        self.assertEqual(rows[0]["ranks"]["gdp_per_capita"], 1)
+        self.assertIsNone(rows[1]["ranks"]["gdp_per_capita"])
 
 
 if __name__ == "__main__":

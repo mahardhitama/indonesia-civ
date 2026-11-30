@@ -45,6 +45,8 @@ export function statRow(ic, fallback, label, v, nv, fmt, higherIsGood, note = ""
 const yrs = (v) => (v.toLocaleString("id-ID", { minimumFractionDigits: 1, maximumFractionDigits: 2 }) + " th");
 const idx = (v) => v.toLocaleString("id-ID", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const yr = (e) => (e?.year ? `${e.year}` : "");
+// The national value of a panel indicator in the same year as the area's own ({value, year}), else null.
+const natOf = (n, key, e) => (e?.year != null ? n?.social?.[key]?.[e.year] ?? null : null);
 
 // Work and welfare: open unemployment (vs the national rate) and, for a kab/kota, its BPS welfare figures.
 export function welfare(o, n) {
@@ -54,19 +56,19 @@ export function welfare(o, n) {
   return `
     ${statRow("unemployment", "😐", "Pengangguran terbuka (TPT)", o.unemployment, n.unemployment, (x) => pct(x), false)}
     ${o.social ? `
-    ${statRow("g-life", "🧭", "IPM", s.ipm?.value, null, idx, true, yr(s.ipm))}
-    ${statRow("l-poverty", "🥣", "Penduduk miskin", s.poverty?.value, null, (x) => pct(x), false, yr(s.poverty))}
+    ${statRow("g-life", "🧭", "IPM", s.ipm?.value, natOf(n, "ipm", s.ipm), idx, true, yr(s.ipm))}
+    ${statRow("l-poverty", "🥣", "Penduduk miskin", s.poverty?.value, natOf(n, "poverty", s.poverty), (x) => pct(x), false, yr(s.poverty))}
     ${statRow("l-income", "💵", "Upah minimum / bulan", w?.value, null, dollars, true, wageNote)}` : ""}`;
 }
 
 // Education (BPS): years of schooling, school participation 16–18, literacy and internet use. APS and literacy have
 // no lens (too few kab/kota have them), so they appear only here; a kab/kota without a value says so.
-export function education(o) {
+export function education(o, n = null) {
   const s = o.social;
   if (!s) return "";
   return `
-    ${statRow("l-degrees", "🏫", "Rata-rata lama sekolah", s.rls?.value, null, yrs, true, yr(s.rls))}
-    ${statRow("pedia", "🎓", "Harapan lama sekolah", s.hls?.value, null, yrs, true, yr(s.hls))}
+    ${statRow("l-degrees", "🏫", "Rata-rata lama sekolah", s.rls?.value, natOf(n, "rls", s.rls), yrs, true, yr(s.rls))}
+    ${statRow("pedia", "🎓", "Harapan lama sekolah", s.hls?.value, natOf(n, "hls", s.hls), yrs, true, yr(s.hls))}
     ${statRow("pedia", "🧒", "Partisipasi sekolah 16–18 (APS)", s.aps_16_18?.value, null, (x) => pct(x), true, yr(s.aps_16_18))}
     ${statRow("pedia", "📖", "Melek huruf (15+)", s.literacy?.value, null, (x) => pct(x), true, yr(s.literacy))}
     ${statRow("l-broadband", "📶", "Akses internet (5+)", s.internet?.value, null, (x) => pct(x), true, yr(s.internet))}`;
@@ -101,7 +103,7 @@ const num1 = (x) => x.toLocaleString("id-ID", { minimumFractionDigits: 1, maximu
 
 export const gdpRow = (o) =>
   `<div class="stat-row"><span class="sl">${icon("y-gold", "💰", { size: 14 })}PDRB${o.gdp_year ? ` (${o.gdp_year})` : ""}</span><span>${
-    o.gdp == null ? NO_DATA : `<b>${money(o.gdp)}</b>${o.population ? `<span class="cmp">${money(o.gdp / o.population)} per orang</span>` : ""}`}</span></div>`;
+    o.gdp == null ? NO_DATA : `<b>${money(o.gdp)}</b>${o.gdp_population ? `<span class="cmp">${money(o.gdp / o.gdp_population)} per orang</span>` : ""}`}</span></div>`;
 
 // " · ▲ 5,9% 2024–2025" from growth / growth_years: real PDRB growth (ADHK), not population.
 // Empty when growth is missing (null means "not measured", never zero).

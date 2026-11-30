@@ -52,12 +52,13 @@ LENS_SCALES = {"log", "linear"}
 HIGHER_IS = {"good", "bad", "neutral"}
 RESOURCE_CATEGORIES = {"energy", "mineral", "agri"}
 COLOR = re.compile(r"^#[0-9a-fA-F]{3}([0-9a-fA-F]{3})?([0-9a-fA-F]{2})?$")
-ECON_NUMBERS = ["population", "employed", "unemployment", "gdp"]
+ECON_NUMBERS = ["population", "gdp_population", "employed", "unemployment", "gdp"]
 # The economic shape shared by a kab/kota, a province and nation.json "nation" (null where BPS publishes none).
-ECON_KEYS = ["population", "employed", "yields", "jobs", "unemployment", "gdp", "gdp_year", "gdp_by_industry",
+ECON_KEYS = ["population", "gdp_population", "employed", "yields", "jobs", "unemployment", "gdp", "gdp_year", "gdp_by_industry",
              "growth", "growth_years"]
 GROWTH_FAIL = 1.0  # growth is a signed fraction: past ±100% is a percent or a unit slip
 GROWTH_WARN = 0.25  # real PDRB growth beyond this deserves a look (mining booms and busts exist)
+PDRB_SUM_TOL = 0.005  # gdp_by_industry vs gdp (the books round each cell)
 CITY_RANK_BASE = ["population", "gdp", "gdp_per_capita", "growth"]
 PEERS = 5
 KABKOTA_ID = re.compile(r"\d{4}")
@@ -288,8 +289,8 @@ def _check_econ(r: Report, what: str, obj: dict, yield_keys) -> None:
 
 def check_growth(r: Report, docs: dict) -> None:
     """Growth invariants across files: one growth window everywhere, ending at nation.json's year,
-    and every province has a rate whenever the window is set (their borders are fixed). The nation may
-    have none: BPS publishes no national PDRB row in this source (null, never a sum of provinces)."""
+    and every province has a rate whenever the window is set (their borders are fixed). The nation's rate is BPS's
+    national PDB (var 65), null if that is missing (never a sum of provinces)."""
     nat = docs.get("nation.json") if isinstance(docs.get("nation.json"), dict) else None
     nation = nat.get("nation") if nat and isinstance(nat.get("nation"), dict) else None
     states = [s for s in docs.get("states.json") or [] if isinstance(s, dict)]
@@ -406,7 +407,7 @@ def _check_city_ranks(r: Report, cities: list, keys: list, field: str, group) ->
     of 1..N, null exactly where the value is."""
     def value(c, k):
         if k == "gdp_per_capita":
-            return c["gdp"] / c["population"] if is_num(c.get("gdp")) and is_num(c.get("population")) and c["population"] else None
+            return c["gdp"] / c["gdp_population"] if is_num(c.get("gdp")) and is_num(c.get("gdp_population")) and c["gdp_population"] else None
         return c.get(k) if k in CITY_RANK_BASE else (c.get("yields") or {}).get(k)
 
     rows = [c for c in cities if isinstance(c, dict)]
@@ -759,6 +760,30 @@ def quality_growth(r: Report, name: str, rows: list) -> None:
         r.warn(f"{name} growth beyond ±{GROWTH_WARN:.0%}: {len(wild)} ({_sample(wild)})")
 
 
+def quality_pdrb_sectors(r: Report, name: str, rows: list) -> None:
+    """PDRB fields vs the published total. Above it is a WARN (an extraction slip); below it is a NOTE: the books print
+    some cells as "N/A" or "-" (null here), which only bound the sum from above. Not for the nation: the national PDB
+    includes product taxes less subsidies, so its 17 fields sum to about 96 % of it."""
+    over, under, n = [], [], 0
+    for row in rows:
+        gdp, by = row.get("gdp"), row.get("gdp_by_industry")
+        if not (is_num(gdp) and gdp > 0 and isinstance(by, dict)):
+            continue
+        n += 1
+        gap = sum(v for v in by.values() if is_num(v)) / gdp - 1
+        if gap > PDRB_SUM_TOL:
+            over.append(f"{row.get('id') or row.get('abbr')} {gap:+.2%}")
+        elif gap < -PDRB_SUM_TOL:
+            under.append(f"{row.get('id') or row.get('abbr')} {gap:+.2%}")
+    if over:
+        r.warn(f"{name} PDRB fields sum above the total by more than {PDRB_SUM_TOL:.1%}: {len(over)} ({_sample(over)})")
+    if under:
+        r.note(f"{name} PDRB fields sum below the total by more than {PDRB_SUM_TOL:.1%} (N/A or '-' cells): "
+               f"{len(under)} ({_sample(under)})")
+    if n and not over and not under:
+        r.ok(f"{name} PDRB fields sum to the total within {PDRB_SUM_TOL:.1%} ({n} rows)")
+
+
 def quality_rivers(r: Report, ctx: dict) -> None:
     W, H = ctx["width"], ctx["height"]
     if not (is_num(W) and is_num(H)):
@@ -894,10 +919,12 @@ def run(web_dir: Path = WEB_DATA, quiet: bool = False, builder_checks_=None) -> 
         quality_cities(r, ctx, cities)
         quality_null_yields(r, "cities", cities)
         quality_growth(r, "cities", cities)
+        quality_pdrb_sectors(r, "cities", cities)
     if isinstance(docs["states.json"], list):
         states = [s for s in docs["states.json"] if isinstance(s, dict)]
         quality_null_yields(r, "states", states)
         quality_growth(r, "states", states)
+        quality_pdrb_sectors(r, "states", states)
     quality_rivers(r, ctx)
     run_builder_checks(r, web_dir, builder_checks_)
     return r

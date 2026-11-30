@@ -36,7 +36,7 @@ export function openCityPanel(city, ctx) {
     sections: [
       { title: "Hasil · porsi PDRB", html: `<div class="yield-grid">${yieldGrid(nation, city.yields)}</div>` },
       { title: "Ekonomi &amp; kesejahteraan", html: gdpRow(city) + welfare(city, n) },
-      city.social && { title: "Pendidikan", html: education(city) },
+      city.social && { title: "Pendidikan", html: education(city, n) },
       { title: "Pekerja menurut lapangan usaha", html: industries(city, nation, 0, prov) },
     ],
     foot: `Sumber: BPS (${nat})${nation.gdp_vintage ? `; PDRB: ${esc(nation.gdp_vintage)}` : ""}; upah minimum: keputusan gubernur 2026.

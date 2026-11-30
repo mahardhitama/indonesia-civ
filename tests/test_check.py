@@ -11,10 +11,10 @@ from unittest import mock
 from pipeline import check
 
 YIELDS = {"food": 10, "production": 20, "gold": 3.5e9, "science": 5, "culture": None}
-ECON = {"population": 1000, "employed": 500, "yields": YIELDS, "jobs": {"pertanian": 10, "industri": None, "jasa": 5},
+ECON = {"population": 1000, "gdp_population": 1000, "employed": 500, "yields": YIELDS, "jobs": {"pertanian": 10, "industri": None, "jasa": 5},
         "unemployment": 0.05, "gdp": 3.5e9, "gdp_year": 2025, "gdp_by_industry": {"pertanian": 10, "pertambangan": None},
         "growth": 0.031, "growth_years": [2024, 2025]}
-# BPS publishes no national PDRB / jobs here: the nation is null, never a sum of provinces (growth_years stay set).
+# Null national figures (BPS publishes none) must pass: null, never a sum of provinces (growth_years stay set).
 NATION = {**ECON, "employed": None, "yields": {k: None for k in YIELDS}, "jobs": None, "gdp": None,
           "gdp_by_industry": None, "growth": None}
 
@@ -54,7 +54,7 @@ def dataset():
          "x": 1.0, "y": 1.0, "cell": 0, **ECON, "footprint": [0, 1], "ranks": city_ranks, "ranks_province": alone,
          "peers": ["1201"]},
         {"id": "1201", "name": "Small", "full": "Kabupaten Small", "states": ["SUMUT"], "metro": False, "capital": False,
-         "x": 40.0, "y": 40.0, "cell": 4, **ECON, "population": 10, "footprint": [3, 4],
+         "x": 40.0, "y": 40.0, "cell": 4, **ECON, "population": 10, "gdp_population": 10, "footprint": [3, 4],
          "ranks": {k: (None if v is None else (1 if k == "gdp_per_capita" else 2)) for k, v in city_ranks.items()},
          "ranks_province": alone, "peers": ["1101"]},
     ]
@@ -315,6 +315,15 @@ class CheckTest(unittest.TestCase):
         self.assertFalse(rep.failed)
         for text in ("outside the map", "exactly 0", "growth beyond"):
             self.assertIn(text, warns)
+
+    def test_pdrb_fields_vs_total(self):
+        web = dataset()
+        web["cities.json"][0]["gdp_by_industry"] = {"pertanian": 3.6e9}  # above the total: an extraction slip
+        web["states.json"][0]["gdp_by_industry"] = {"pertanian": 3.5e9, "pertambangan": None}  # exact
+        rep = self.run_check(web)
+        self.assertFalse(rep.failed)
+        self.assertIn("cities PDRB fields sum above the total", " | ".join(self.levels(rep, "WARN")))
+        self.assertIn("cities PDRB fields sum below the total", " | ".join(self.levels(rep, "NOTE")))  # the other city
 
     def test_city_on_water_and_null_lens_share(self):
         web = dataset()

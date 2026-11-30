@@ -57,7 +57,7 @@ function header(m) {
   const chips = m.states.map((s) => (s.index >= 0
     ? `<button class="chip" data-state="${s.index}" title="Buka ${esc(s.name)}">${esc(s.abbr)}</button>`
     : `<span class="chip">${esc(s.abbr)}</span>`)).join("");
-  const perCap = c.gdp != null && c.population ? c.gdp / c.population : null;
+  const perCap = c.gdp != null && c.gdp_population ? c.gdp / c.gdp_population : null;
   const r = c.ranks || {};
   const N = (k) => countOf(cities, k);
   const rp = c.ranks_province || {}, sameProv = cities.filter((x) => x.id.slice(0, 2) === c.id.slice(0, 2));
@@ -112,7 +112,7 @@ function people(m) {
     <p class="cv-lead">${int(c.population)} jiwa${c.employed != null ? `, ${int(c.employed)} bekerja (${pct(empShare)} penduduk)` : ""}.</p>
     <div class="cv-card">${welfare(c, n)}</div>
     <h4 class="cv-h4">Pendidikan</h4>
-    <div class="cv-card">${education(c) || `<p class="muted cv-note">Tidak ada data pendidikan.</p>`}</div>
+    <div class="cv-card">${education(c, n) || `<p class="muted cv-note">Tidak ada data pendidikan.</p>`}</div>
     <p class="cv-note">APS 16–18 dan melek huruf hanya tampil di sini, tidak sebagai lensa: kurang dari 90% kab/kota punya datanya.</p>
     <div class="cv-legend-tiles">${tileLegend(m)}<p>${tilesNote}</p></div>
   </section>`;
@@ -130,8 +130,8 @@ function economy(m) {
   const c = m.city, nat = m.nation, p = m.prov;
   const r = c.ranks || {};
   const cities = m.cityList;
-  const perCap = c.gdp != null && c.population ? c.gdp / c.population : null;
-  const pPerCap = p?.gdp && p.population ? p.gdp / p.population : null;
+  const perCap = c.gdp != null && c.gdp_population ? c.gdp / c.gdp_population : null;
+  const pPerCap = p?.gdp && p.gdp_population ? p.gdp / p.gdp_population : null;
   const yields = nat.yields.map((y) => {
     const v = c.yields?.[y.key];
     const rk = r[y.key];
@@ -219,7 +219,7 @@ function resources(m) {
 const COMPARE = {
   size: [
     ["Penduduk", (c) => c.population, (v) => popShort(v)],
-    ["PDRB / orang", (c) => (c.gdp != null && c.population ? c.gdp / c.population : null), money],
+    ["PDRB / orang", (c) => (c.gdp != null && c.gdp_population ? c.gdp / c.gdp_population : null), money],
     ["Pertumbuhan", (c) => (Number.isFinite(c.growth) ? c.growth : null), (v) => signed(v)],
     ["TPT", (c) => c.unemployment, (v) => pct(v)],
   ],

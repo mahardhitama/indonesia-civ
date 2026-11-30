@@ -50,7 +50,7 @@ LENSES = [
     {"id": "pdrb_per_capita", "group": "ekonomi", "name": "PDRB per kapita", "icon": "l-income", "emoji": "💵",
      "unit": "rupiah per orang per tahun", "format": "idr", "scale": "log", "higher_is": "good", "ramp": INCOME,
      "source": "pdrb", "digits": 0,
-     "description": "PDRB atas dasar harga berlaku dibagi jumlah penduduk kab/kota (BPS). Kab/kota kaya tambang atau "
+     "description": "PDRB atas dasar harga berlaku dibagi jumlah penduduk kab/kota pada tahun yang sama (BPS). Kab/kota kaya tambang atau "
                     "industri tampak sangat tinggi karena nilai tambahnya tidak seluruhnya dinikmati penduduk setempat."},
     {"id": "growth", "group": "ekonomi", "name": "Pertumbuhan ekonomi", "icon": "l-growth", "emoji": "📈",
      "unit": "pertumbuhan PDRB riil per tahun", "format": "pct", "scale": "linear", "higher_is": "good", "ramp": BLUE,
@@ -161,8 +161,8 @@ def build() -> None:
     series = {  # lens id → {code: (year, value)}
         "density": {c: (years["population"], eco[c]["population"] / area[c]) for c in codes
                     if eco[c]["population"] is not None and area.get(c)},
-        "pdrb_per_capita": {c: (years["gdp"], eco[c]["gdp"] / eco[c]["population"]) for c in codes
-                            if eco[c]["gdp"] is not None and eco[c]["population"]},
+        "pdrb_per_capita": {c: (years["gdp"], eco[c]["gdp"] / eco[c]["gdp_population"]) for c in codes
+                            if eco[c]["gdp"] is not None and eco[c]["gdp_population"]},
         "growth": {c: (pdrb["years"][-1], eco[c]["growth"]) for c in codes if eco[c]["growth"] is not None},
     }
     for lid, key, scale in [("poverty", "poverty_pct", 0.01), ("tpt", "tpt", 0.01), ("ipm", "ipm", 1),

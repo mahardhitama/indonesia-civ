@@ -47,6 +47,13 @@ def social(code: str, ind: dict, education: dict, wages: dict) -> dict:
     return out
 
 
+def national_social(ind: dict) -> dict:
+    """BPS's national rows ("00") of the panel indicators, {key: {year: value}}, so a kab/kota is compared with the
+    nation in its own year."""
+    return {key: {y: round(v["00"] * scale, 6) for y, v in ind.get(src, {}).get("years", {}).items() if v.get("00") is not None}
+            for key, (src, scale) in BPS_SOCIAL.items()}
+
+
 def short_names(regencies: list[dict]) -> dict[str, str]:
     """code → map name: the BPS name ("Kota " kept, never "Kab. "), plus " (ABBR)" only where two rows share it."""
     base = {r["code"]: NAME_OVERRIDE.get(r["code"], r["name"]) for r in regencies}
@@ -132,7 +139,7 @@ def add_ranks(cities: list[dict]) -> None:
     are sorted by population, so ties keep population order. peers: the PEERS cities closest in population (ratio)."""
     def value(c, key):
         if key == "gdp_per_capita":
-            return c["gdp"] / c["population"] if c["gdp"] is not None and c["population"] else None
+            return c["gdp"] / c["gdp_population"] if c["gdp"] is not None and c["gdp_population"] else None
         return c[key] if key in ("population", "gdp", "growth") else c["yields"][key]
 
     for field, group in (("ranks", lambda c: ""), ("ranks_province", lambda c: c["id"][:2])):
@@ -209,7 +216,7 @@ def build() -> None:
         "year": years["gdp"],
         "years": years,
         "gdp_vintage": pdrb_payload["vintage"],
-        "nation": economy("00", pdrb, ind, years),
+        "nation": {**economy("00", pdrb, ind, years), "social": national_social(ind)},
         "yields": YIELDS,
         "industries": JOB_FIELDS,
         "gdp_industries": GDP_INDUSTRIES,

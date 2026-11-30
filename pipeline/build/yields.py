@@ -84,6 +84,8 @@ def economy(code: str, pdrb: dict, ind: dict, years: dict) -> dict:
     tpt = val("tpt", years["unemployment"])
     return {
         "population": val("population", years["population"]),
+        # Population in the PDRB year, the only denominator for per-capita PDRB (never another year's population).
+        "gdp_population": val("population", years["gdp"]),
         "employed": sum(jobs.values()) if jobs and None not in jobs.values() else None,
         "yields": pdrb_yields(row),
         "jobs": jobs,
