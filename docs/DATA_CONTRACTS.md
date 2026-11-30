@@ -44,6 +44,7 @@ Per-cell arrays have length `grid.cols * grid.rows`, with index `row * cols + co
   "version": 2,
   "grid": {"radius": 25, "cols": 117, "rows": 90},
   "width": 5002.0, "height": 3301.7, "margin": 200,
+  "projection": {"kind": "cea", "lon0": 118.0, "min_x": -2556.2, "max_y": 674.5, "margin": 200},  // MapProjection.to_dict()
   "owner":  [int],   // -1 water, -2 foreign land (Canada, Mexico, the Caribbean), >=0 index into states
   "county": [int],   // index into counties, -1 if none
   "elev":   [int],   // metres. Land: mean of land samples only. Water: mean of the hex's ETOPO samples below sea
@@ -60,7 +61,7 @@ Per-cell arrays have length `grid.cols * grid.rows`, with index `row * cols + co
   "tables": {
     "water":  [{"id": 0, "name": "Land"}, {"id": 1, "name": "Ocean", "color": "#1b4266", "rule": "..."}, ...],
     "relief": [{"id": 0, "name": "Flat", "rule": "..."}, ...],
-    "cover":  [{"id": 1, "key": "forest_deciduous", "name": "Deciduous forest", "color": "#4f7a35", "nlcd": [41], "rule": "..."}, ...]
+    "cover":  [{"id": 1, "key": "forest_deciduous", "name": "Deciduous forest", "color": "#4f7a35", "igbp": [3, 4], "rule": "..."}, ...]
   },
   "states":   [{"fips": "01", "abbr": "AL", "name": "Alabama"}],
   "counties": [{"geoid": "01001", "name": "Autauga County"}],
