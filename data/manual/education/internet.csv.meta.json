@@ -1,0 +1,93 @@
+{
+  "title": "Persentase penduduk 5 tahun ke atas yang mengakses internet dalam 3 bulan terakhir per kabupaten/kota",
+  "publisher": "Badan Pusat Statistik (BPS) provincial offices, WebAPI domain <prov>00",
+  "url": "https://webapi.bps.go.id/v1/api/list/model/var/lang/ind/domain/<prov>00/keyword/<kw>/key/<KEY>/",
+  "table": "Percent of the population aged 5+ who accessed the internet in the last three months (Susenas Maret). Sex total column where split. Built by tools/extract/bps_province_tables.py. Provinces with no kab/kota table in the BPS WebAPI are left empty (null). Years differ by province (see sources); no common year exists.",
+  "year": 2025,
+  "retrieved": "2026-11-30",
+  "license": "BPS open data (attribution)",
+  "sources": [
+    {
+      "domain": "1300",
+      "var": 320,
+      "year": 2025,
+      "turvar": "Pernah Mengakses Internet",
+      "transform": null,
+      "title": "Persentase Penduduk Usia 5 Tahun Ke Atas yang Mengakses Internet dalam 3 Bulan Terakhir Menurut Kabupaten/Kota di Provinsi Sumatera Barat",
+      "url": "https://webapi.bps.go.id/v1/api/list/model/data/lang/ind/domain/1300/var/320/th/125/key/<KEY>/"
+    },
+    {
+      "domain": "1600",
+      "var": 924,
+      "year": 2024,
+      "turvar": "Laki-Laki + Perempuan",
+      "transform": null,
+      "title": "Persentase Penduduk Usia 5 tahun ke atas yang Pernah Mengakses Internet dalam 3 Bulan Terakhir Menurut Kabupaten/Kota dan Jenis Kelamin provinsi Sumatera Selatan",
+      "url": "https://webapi.bps.go.id/v1/api/list/model/data/lang/ind/domain/1600/var/924/th/124/key/<KEY>/"
+    },
+    {
+      "domain": "3100",
+      "var": 1124,
+      "year": 2023,
+      "turvar": "Laki-laki + Perempuan",
+      "transform": null,
+      "title": "Persentase Penduduk Berumur 5 Tahun ke Atas yang Mengakses Internet (Termasuk Facebook, Twitter, Youtube, Instagram, Whatsapp) dalam 3 Bulan Terakhir menurut Kabupaten/Kota dan Jenis Kelamin di Provinsi DKI Jakarta",
+      "url": "https://webapi.bps.go.id/v1/api/list/model/data/lang/ind/domain/3100/var/1124/th/123/key/<KEY>/"
+    },
+    {
+      "domain": "3300",
+      "var": 3630,
+      "year": 2025,
+      "turvar": "Jumlah",
+      "transform": null,
+      "title": "Persentase Penduduk Usia 5 Tahun ke Atas yang Menggunakan Internet selama Tiga Bulan Terakhir Menurut Kabupaten/Kota dan Jenis Kelamin di Jawa Tengah",
+      "url": "https://webapi.bps.go.id/v1/api/list/model/data/lang/ind/domain/3300/var/3630/th/125/key/<KEY>/"
+    },
+    {
+      "domain": "3400",
+      "var": 565,
+      "year": 2025,
+      "turvar": "Laki-laki + Perempuan",
+      "transform": null,
+      "title": "Persentase Penduduk Berumur 5 Tahun ke Atas yang Mengakses Internet (Termasuk Facebook, Twitter, BBM, Whatsapp) dalam 3 Bulan Terakhir Menurut Kabupaten/Kota dan Jenis Kelamin",
+      "url": "https://webapi.bps.go.id/v1/api/list/model/data/lang/ind/domain/3400/var/565/th/125/key/<KEY>/"
+    },
+    {
+      "domain": "3600",
+      "var": 467,
+      "year": 2023,
+      "turvar": null,
+      "transform": null,
+      "title": "Persentase Penduduk Berumur 5 Tahun ke Atas yang Mengakses Internet dalam 3 Bulan Terakhir Menurut Kabupaten/Kota di Provinsi Banten",
+      "url": "https://webapi.bps.go.id/v1/api/list/model/data/lang/ind/domain/3600/var/467/th/123/key/<KEY>/"
+    },
+    {
+      "domain": "7100",
+      "var": 1507,
+      "year": 2024,
+      "turvar": null,
+      "transform": null,
+      "title": "Persentase Penduduk Berumur 5 Tahun ke Atas yang Mengakses Internet (Facebook/Twitter/Whatsapp) dalam 3 Bulan Terakhir Menurut Kabupaten/Kota di Provinsi Sulawesi Utara",
+      "url": "https://webapi.bps.go.id/v1/api/list/model/data/lang/ind/domain/7100/var/1507/th/124/key/<KEY>/"
+    },
+    {
+      "domain": "7400",
+      "var": 750,
+      "year": 2024,
+      "turvar": null,
+      "transform": null,
+      "title": "Persentase Penduduk Berumur 5 Tahun ke Atas yang Pernah Mengakses Internet dalam 3 Bulan Terakhir Menurut Kabupaten/Kota",
+      "url": "https://webapi.bps.go.id/v1/api/list/model/data/lang/ind/domain/7400/var/750/th/124/key/<KEY>/"
+    },
+    {
+      "domain": "7600",
+      "var": 588,
+      "year": 2023,
+      "turvar": null,
+      "transform": null,
+      "title": "Persentase Penduduk Berumur 5 Tahun ke Atas yang Mengakses Internet dalam 3 Bulan Terakhir Menurut Kabupaten",
+      "url": "https://webapi.bps.go.id/v1/api/list/model/data/lang/ind/domain/7600/var/588/th/123/key/<KEY>/"
+    }
+  ],
+  "corrections": []
+}

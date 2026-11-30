@@ -1,0 +1,147 @@
+{
+  "title": "Angka Partisipasi Sekolah (APS) usia 16-18 tahun per kabupaten/kota",
+  "publisher": "Badan Pusat Statistik (BPS) provincial offices, WebAPI domain <prov>00",
+  "url": "https://webapi.bps.go.id/v1/api/list/model/var/lang/ind/domain/<prov>00/keyword/<kw>/key/<KEY>/",
+  "table": "Percent of the population aged 16-18 attending school (Susenas Maret). Sex total / 16-18 column of each province's table. Built by tools/extract/bps_province_tables.py. Provinces with no kab/kota table in the BPS WebAPI are left empty (null). Years differ by province (see sources); no common year exists.",
+  "year": 2025,
+  "retrieved": "2026-11-30",
+  "license": "BPS open data (attribution)",
+  "sources": [
+    {
+      "domain": "1300",
+      "var": 117,
+      "year": 2025,
+      "turvar": "16-18",
+      "transform": null,
+      "title": "Angka Partisipasi Sekolah (APS) Menurut Kabupaten/Kota dan Kelompok Umur di Provinsi Sumatera Barat",
+      "url": "https://webapi.bps.go.id/v1/api/list/model/data/lang/ind/domain/1300/var/117/th/125/key/<KEY>/"
+    },
+    {
+      "domain": "1400",
+      "var": 406,
+      "year": 2025,
+      "turvar": "16-18",
+      "transform": null,
+      "title": "Angka Partisipasi Sekolah (APS) Penduduk Usia 7-18 Tahun Menurut Kabupaten/Kota",
+      "url": "https://webapi.bps.go.id/v1/api/list/model/data/lang/ind/domain/1400/var/406/th/125/key/<KEY>/"
+    },
+    {
+      "domain": "1500",
+      "var": 504,
+      "year": 2025,
+      "turvar": "16-18",
+      "transform": null,
+      "title": "Angka Partisipasi Sekolah (APS) Menurut Kabupaten/Kota di Provinsi Jambi",
+      "url": "https://webapi.bps.go.id/v1/api/list/model/data/lang/ind/domain/1500/var/504/th/125/key/<KEY>/"
+    },
+    {
+      "domain": "1900",
+      "var": 580,
+      "year": 2025,
+      "turvar": null,
+      "transform": null,
+      "title": "Angka Partisipasi Sekolah 16-18 Tahun Menurut Kabupaten/Kota",
+      "url": "https://webapi.bps.go.id/v1/api/list/model/data/lang/ind/domain/1900/var/580/th/125/key/<KEY>/"
+    },
+    {
+      "domain": "2100",
+      "var": 495,
+      "year": 2023,
+      "turvar": "16-18",
+      "transform": null,
+      "title": "Angka Partisipasi Sekolah (APS) menurut Kelompok Umur dan Kabupaten/Kota",
+      "url": "https://webapi.bps.go.id/v1/api/list/model/data/lang/ind/domain/2100/var/495/th/123/key/<KEY>/"
+    },
+    {
+      "domain": "3100",
+      "var": 1272,
+      "year": 2024,
+      "turvar": "16-18 tahun",
+      "transform": null,
+      "title": "Angka Partisipasi Sekolah (APS) Menurut Kabupaten/Kota",
+      "url": "https://webapi.bps.go.id/v1/api/list/model/data/lang/ind/domain/3100/var/1272/th/124/key/<KEY>/"
+    },
+    {
+      "domain": "3300",
+      "var": 3612,
+      "year": 2025,
+      "turvar": "16-18",
+      "transform": null,
+      "title": "Angka Partisipasi Sekolah (APS) Menurut Kabupaten/Kota dan Kelompok Umur,",
+      "url": "https://webapi.bps.go.id/v1/api/list/model/data/lang/ind/domain/3300/var/3612/th/125/key/<KEY>/"
+    },
+    {
+      "domain": "3400",
+      "var": 763,
+      "year": 2025,
+      "turvar": null,
+      "transform": null,
+      "title": "Angka Partisipasi Sekolah (APS) 16–18 Tahun Menurut Kabupaten/Kota Provinsi Daerah Istimewa Yogyakarta",
+      "url": "https://webapi.bps.go.id/v1/api/list/model/data/lang/ind/domain/3400/var/763/th/125/key/<KEY>/"
+    },
+    {
+      "domain": "3600",
+      "var": 80,
+      "year": 2023,
+      "turvar": "16-18",
+      "transform": null,
+      "title": "Angka Partisipasi Sekolah (APS) Menurut Kabupaten/Kota dan Kelompok Umur di Provinsi Banten",
+      "url": "https://webapi.bps.go.id/v1/api/list/model/data/lang/ind/domain/3600/var/80/th/123/key/<KEY>/"
+    },
+    {
+      "domain": "5100",
+      "var": 438,
+      "year": 2025,
+      "turvar": "16-18 Tahun",
+      "transform": null,
+      "title": "Angka Partisipasi Sekolah (APS) (Series 2) Provinsi Bali Menurut Jenjang Pendidikan dan Kabupaten/Kota",
+      "url": "https://webapi.bps.go.id/v1/api/list/model/data/lang/ind/domain/5100/var/438/th/125/key/<KEY>/"
+    },
+    {
+      "domain": "6300",
+      "var": 90,
+      "year": 2025,
+      "turvar": "Laki-laki+Perempuan",
+      "transform": null,
+      "title": "Angka Partisipasi Sekolah (APS) Kelompok Umur SMA (16–18 Tahun) menurut Jenis Kelamin dan Kabupaten/Kota di Provinsi Kalimantan Selatan",
+      "url": "https://webapi.bps.go.id/v1/api/list/model/data/lang/ind/domain/6300/var/90/th/125/key/<KEY>/"
+    },
+    {
+      "domain": "6400",
+      "var": 920,
+      "year": 2025,
+      "turvar": "Jumlah",
+      "transform": null,
+      "title": "Angka Partisipasi Sekolah 16-18 tahun Menurut Jenis Kelamin dan Kabupaten/Kota",
+      "url": "https://webapi.bps.go.id/v1/api/list/model/data/lang/ind/domain/6400/var/920/th/125/key/<KEY>/"
+    },
+    {
+      "domain": "7100",
+      "var": 1874,
+      "year": 2024,
+      "turvar": "16-18",
+      "transform": null,
+      "title": "Angka Partisipasi Sekolah (APS) Total Menurut Kabupaten/Kota dan Kelompok Umur di Provinsi Sulawesi Utara",
+      "url": "https://webapi.bps.go.id/v1/api/list/model/data/lang/ind/domain/7100/var/1874/th/124/key/<KEY>/"
+    },
+    {
+      "domain": "7300",
+      "var": 1886,
+      "year": 2022,
+      "turvar": "16-18",
+      "transform": null,
+      "title": "Angka Partisipasi Sekolah (APS) Penduduk Usia 17-24 Tahun Menurut Kabupaten/Kota",
+      "url": "https://webapi.bps.go.id/v1/api/list/model/data/lang/ind/domain/7300/var/1886/th/122/key/<KEY>/"
+    },
+    {
+      "domain": "7400",
+      "var": 1104,
+      "year": 2024,
+      "turvar": "SMA (16–18)",
+      "transform": null,
+      "title": "Angka Partisipasi Sekolah (APS) Menurut Kabupaten/Kota dan Kelompok Umur di Propinsi Sulawesi Tenggara (Persen)",
+      "url": "https://webapi.bps.go.id/v1/api/list/model/data/lang/ind/domain/7400/var/1104/th/124/key/<KEY>/"
+    }
+  ],
+  "corrections": []
+}

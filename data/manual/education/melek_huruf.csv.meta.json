@@ -1,0 +1,147 @@
+{
+  "title": "Angka Melek Huruf (AMH) penduduk 15 tahun ke atas per kabupaten/kota",
+  "publisher": "Badan Pusat Statistik (BPS) provincial offices, WebAPI domain <prov>00",
+  "url": "https://webapi.bps.go.id/v1/api/list/model/var/lang/ind/domain/<prov>00/keyword/<kw>/key/<KEY>/",
+  "table": "Percent of the population aged 15+ able to read and write (any script; Susenas). Rows marked complement are 100 minus the published Angka Buta Huruf 15+ (DKI 3100/1065, Sumsel 1600/799). Tables with other age bands (Sumbar 15-64, NTT 15-59/15-24) or Latin-script-only literacy (Sulut 7100/510) were not used. Built by tools/extract/bps_province_tables.py. Provinces with no kab/kota table in the BPS WebAPI are left empty (null). Years differ by province (see sources); no common year exists.",
+  "year": 2025,
+  "retrieved": "2026-11-30",
+  "license": "BPS open data (attribution)",
+  "sources": [
+    {
+      "domain": "1100",
+      "var": 71,
+      "year": 2024,
+      "turvar": null,
+      "transform": null,
+      "title": "[SK.IPM.011] Angka Melek Huruf menurut Kabupaten/Kota",
+      "url": "https://webapi.bps.go.id/v1/api/list/model/data/lang/ind/domain/1100/var/71/th/124/key/<KEY>/"
+    },
+    {
+      "domain": "1300",
+      "var": 768,
+      "year": 2023,
+      "turvar": null,
+      "transform": null,
+      "title": "Proporsi Penduduk Berumur 15 Tahun ke Atas yang Dapat Membaca dan Menulis Huruf Latin/Arab/Lainnya Menurut Kabupaten/Kota di Provinsi Sumatera Barat",
+      "url": "https://webapi.bps.go.id/v1/api/list/model/data/lang/ind/domain/1300/var/768/th/123/key/<KEY>/"
+    },
+    {
+      "domain": "1500",
+      "var": 555,
+      "year": 2025,
+      "turvar": null,
+      "transform": null,
+      "title": "[Metode 2010] Angka Melek Huruf (AMH) Menurut Kabupaten Kota di Provinsi Jambi",
+      "url": "https://webapi.bps.go.id/v1/api/list/model/data/lang/ind/domain/1500/var/555/th/125/key/<KEY>/"
+    },
+    {
+      "domain": "1600",
+      "var": 799,
+      "year": 2025,
+      "turvar": "Laki-Laki + Perempuan",
+      "transform": "complement",
+      "title": "Angka Buta Huruf Kabupaten/Kota",
+      "url": "https://webapi.bps.go.id/v1/api/list/model/data/lang/ind/domain/1600/var/799/th/125/key/<KEY>/"
+    },
+    {
+      "domain": "1800",
+      "var": 686,
+      "year": 2024,
+      "turvar": null,
+      "transform": null,
+      "title": "Angka Melek Huruf Penduduk Berumur 15 Tahun ke Atas Menurut Kabupaten/Kota",
+      "url": "https://webapi.bps.go.id/v1/api/list/model/data/lang/ind/domain/1800/var/686/th/124/key/<KEY>/"
+    },
+    {
+      "domain": "1900",
+      "var": 577,
+      "year": 2025,
+      "turvar": null,
+      "transform": null,
+      "title": "Persentase Angka Melek Huruf Penduduk Usia 15 Tahun ke Atas Menurut Kabupaten/Kota",
+      "url": "https://webapi.bps.go.id/v1/api/list/model/data/lang/ind/domain/1900/var/577/th/125/key/<KEY>/"
+    },
+    {
+      "domain": "3100",
+      "var": 1065,
+      "year": 2022,
+      "turvar": null,
+      "transform": "complement",
+      "title": "Angka Buta Huruf Penduduk Usia 15 Tahun ke Atas menurut Kabupaten/Kota di Provinsi DKI Jakarta",
+      "url": "https://webapi.bps.go.id/v1/api/list/model/data/lang/ind/domain/3100/var/1065/th/122/key/<KEY>/"
+    },
+    {
+      "domain": "3200",
+      "var": 956,
+      "year": 2025,
+      "turvar": null,
+      "transform": null,
+      "title": "Angka Melek Aksara Penduduk Umur 15 Tahun ke Atas Menurut Kabupaten/Kota di Provinsi Jawa Barat",
+      "url": "https://webapi.bps.go.id/v1/api/list/model/data/lang/ind/domain/3200/var/956/th/125/key/<KEY>/"
+    },
+    {
+      "domain": "3300",
+      "var": 3656,
+      "year": 2025,
+      "turvar": "15 Tahun ke Atas Laki-laki + Perempuan",
+      "transform": null,
+      "title": "Persentase Penduduk Usia 15 Tahun ke Atas yang Melek Huruf Menurut Kabupaten/Kota, Kelompok Umur, dan Jenis Kelamin",
+      "url": "https://webapi.bps.go.id/v1/api/list/model/data/lang/ind/domain/3300/var/3656/th/125/key/<KEY>/"
+    },
+    {
+      "domain": "3400",
+      "var": 381,
+      "year": 2025,
+      "turvar": null,
+      "transform": null,
+      "title": "Angka Melek Huruf Penduduk 15 Tahun Keatas Menurut Kabupaten/Kota di Provinsi DI Yogyakarta",
+      "url": "https://webapi.bps.go.id/v1/api/list/model/data/lang/ind/domain/3400/var/381/th/125/key/<KEY>/"
+    },
+    {
+      "domain": "3600",
+      "var": 640,
+      "year": 2023,
+      "turvar": "15+",
+      "transform": null,
+      "title": "Angka Melek Huruf Menurut Kelompok Umur dan Kabupaten/Kota di Provinsi Banten",
+      "url": "https://webapi.bps.go.id/v1/api/list/model/data/lang/ind/domain/3600/var/640/th/123/key/<KEY>/"
+    },
+    {
+      "domain": "5100",
+      "var": 71,
+      "year": 2025,
+      "turvar": "Laki-Laki + Perempuan",
+      "transform": null,
+      "title": "Angka Melek Huruf Provinsi Bali Menurut Kabupaten/Kota dan Jenis Kelamin",
+      "url": "https://webapi.bps.go.id/v1/api/list/model/data/lang/ind/domain/5100/var/71/th/125/key/<KEY>/"
+    },
+    {
+      "domain": "6400",
+      "var": 1039,
+      "year": 2025,
+      "turvar": null,
+      "transform": null,
+      "title": "Angka Melek Huruf (AMH) Menurut Kabupaten/Kota",
+      "url": "https://webapi.bps.go.id/v1/api/list/model/data/lang/ind/domain/6400/var/1039/th/125/key/<KEY>/"
+    },
+    {
+      "domain": "7300",
+      "var": 1858,
+      "year": 2025,
+      "turvar": "Laki-Laki+Perempuan",
+      "transform": null,
+      "title": "Angka Melek Huruf Penduduk Berusia 15 Tahun Ke Atas Menurut Kabupaten/Kota dan Jenis Kelamin",
+      "url": "https://webapi.bps.go.id/v1/api/list/model/data/lang/ind/domain/7300/var/1858/th/125/key/<KEY>/"
+    },
+    {
+      "domain": "7400",
+      "var": 416,
+      "year": 2023,
+      "turvar": null,
+      "transform": null,
+      "title": "Angka Melek Huruf Penduduk Berumur 15 Tahun Ke Atas Menurut Kabupaten/Kota",
+      "url": "https://webapi.bps.go.id/v1/api/list/model/data/lang/ind/domain/7400/var/416/th/123/key/<KEY>/"
+    }
+  ],
+  "corrections": []
+}

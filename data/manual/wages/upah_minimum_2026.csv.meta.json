@@ -1,0 +1,61 @@
+{
+  "title": "Upah minimum per kabupaten/kota 2026: UMK where the governor set one, else the provincial UMP",
+  "publisher": "Governors' decrees (Keputusan Gubernur) per province; Kementerian Ketenagakerjaan (Permenaker 16/2026 Lampiran); BPS provincial tables",
+  "url": "https://webapi.bps.go.id/v1/api/list/model/data/lang/ind/domain/3300/var/2824/key/<KEY>/",
+  "table": "Columns: code (BPS kab/kota), umk (rupiah/month, empty when the kab/kota has no UMK), ump (provincial UMP, always set), decree (the Keputusan Gubernur behind the value used: UMK decree when umk is set, else UMP decree; 'nomor belum terverifikasi' when the number could not be confirmed), effective (date the wage applies). UMP for all 38 provinces: BPS domain 3300 var 2824 (from Kemnaker satudata), with cents from the decrees for Riau, Jateng, Jatim, Banten, Sulsel, Sultra.",
+  "year": 2026,
+  "retrieved": "2026-11-30",
+  "license": "Government decrees are public documents; BPS open data (attribution)",
+  "sources": {
+    "tier_A_official": {
+      "32 Jawa Barat": "Kepgub 561.7/Kep.862-Kesra/2025 (PDF, 27 UMK)",
+      "33 Jawa Tengah": "Kepgub 100.3.3.1/505 Tahun 2025 (PDF, 35 UMK); UMP Kepgub 100.3.3.1/504; cross-checked BPS 3300 var 708",
+      "35 Jawa Timur": "Kepgub 100.3.3.1/937/013/2025 (PDF, 38 UMK); UMP Kepgub 100.3.3.1/934/013/2025",
+      "36 Banten": "Kepgub 703 Tahun 2025 (PDF, 8 UMK)",
+      "Permenaker 16/2026 Lampiran": "Every kab/kota with minimum wage above Rp3.5M, including 'menggunakan UMP' rows; complete for provinces whose UMP is above Rp3.5M: 11, 14, 16, 19, 21, 31, 62, 63, 64, 65, 71, 73, 82, 91, 92, 94, 95, 96, 97; partial elsewhere",
+      "17 Bengkulu": "BPS 1700 var 571 (2026)",
+      "18 Lampung": "BPS 1800 var 687 (2026)",
+      "51 Bali": "BPS 5100 var 61 (2026); Badung cents from Permenaker",
+      "53 NTT": "BPS 5300 var 1419 (2026)"
+    },
+    "tier_B_secondary_crosschecked": {
+      "12 Sumatera Utara": "detik list, matches Permenaker on all 12 overlapping rows",
+      "15 Jambi": "Permenaker (4) + Tanjung Jabung Timur from detik and sumbarbisnis",
+      "34 DIY": "detik and goodstats agree",
+      "52 NTB": "detik and goodstats agree",
+      "61 Kalimantan Barat": "goodstats and sumbarbisnis agree; Ketapang also in Permenaker",
+      "72 Sulawesi Tengah": "Permenaker (3) + Poso, Buol from goodstats and sumbarbisnis",
+      "76 Sulawesi Barat": "Permenaker (Pasangkayu) + Mamuju, Polewali Mandar from goodstats and wageindicator",
+      "81 Maluku": "Kota Ambon from goodstats and dealls (sumbarbisnis has 3,381,255, treated as typo)"
+    }
+  },
+  "ump_fallback_flagged": {
+    "note": "UMP used because no UMK could be confirmed from an official source; secondary sources say these have no UMK, but not independently verified",
+    "codes": [
+      "6308 Hulu Sungai Utara (absent from Permenaker list)",
+      "13xx Sumatera Barat all 19 (goodstats only)",
+      "75xx Gorontalo all 6 (goodstats; wageindicator for Bone Bolango)",
+      "7601 Majene, 7603 Mamasa, 7606 Mamuju Tengah (goodstats)",
+      "74xx Sulawesi Tenggara 14 non-UMK (goodstats)",
+      "72xx Sulawesi Tengah 8 non-UMK (goodstats)",
+      "1501, 1502, 1504, 1508, 1509, 1572 Jambi non-UMK",
+      "6109 Sekadau"
+    ]
+  },
+  "corrections": [
+    {
+      "row": "12",
+      "column": "ump",
+      "from": "3228971 (detik)",
+      "to": "3228949",
+      "reason": "BPS 3300 var 2824 / Kemnaker figure preferred"
+    },
+    {
+      "row": "8171",
+      "column": "umk",
+      "from": "3381255 (sumbarbisnis)",
+      "to": "3381225",
+      "reason": "goodstats and dealls agree"
+    }
+  ]
+}
