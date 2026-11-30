@@ -1,0 +1,55 @@
+{
+  "title": "PDRB kabupaten/kota menurut lapangan usaha, Atas Dasar Harga Berlaku (current prices), 2024 (angka sementara)",
+  "publisher": "Badan Pusat Statistik (BPS)",
+  "url": "https://webapi.bps.go.id/v1/api/view/model/publication/lang/ind/domain/0000/id/22d7827c3b642fd4f4e38f56/key/<KEY>/",
+  "sources": [
+    {
+      "title": "Tinjauan Regional Berdasarkan PDRB Kabupaten/Kota 2021-2025, Buku 1 Pulau Sumatera",
+      "pub_id": "22d7827c3b642fd4f4e38f56",
+      "publication_number": "07100.26004",
+      "catalogue": "9199018",
+      "released": "2026-09-15",
+      "url": "https://webapi.bps.go.id/v1/api/view/model/publication/lang/ind/domain/0000/id/22d7827c3b642fd4f4e38f56/key/<KEY>/"
+    },
+    {
+      "title": "Tinjauan Regional Berdasarkan PDRB Kabupaten/Kota 2021-2025, Buku 2 Pulau Jawa-Bali",
+      "pub_id": "cebd59fb7b6f175907235bbb",
+      "publication_number": "07100.26005",
+      "catalogue": "9199018",
+      "released": "2026-09-15",
+      "url": "https://webapi.bps.go.id/v1/api/view/model/publication/lang/ind/domain/0000/id/cebd59fb7b6f175907235bbb/key/<KEY>/"
+    },
+    {
+      "title": "Tinjauan Regional Berdasarkan PDRB Kabupaten/Kota 2021-2025, Buku 3 Pulau Kalimantan",
+      "pub_id": "1a754b92d26ea14d3dcac90c",
+      "publication_number": "07100.26006",
+      "catalogue": "9199018",
+      "released": "2026-09-15",
+      "url": "https://webapi.bps.go.id/v1/api/view/model/publication/lang/ind/domain/0000/id/1a754b92d26ea14d3dcac90c/key/<KEY>/"
+    },
+    {
+      "title": "Tinjauan Regional Berdasarkan PDRB Kabupaten/Kota 2021-2025, Buku 4 Pulau Sulawesi",
+      "pub_id": "c493ffdce44edd0bda293e10",
+      "publication_number": "07100.26007",
+      "catalogue": "9199018",
+      "released": "2026-09-15",
+      "url": "https://webapi.bps.go.id/v1/api/view/model/publication/lang/ind/domain/0000/id/c493ffdce44edd0bda293e10/key/<KEY>/"
+    },
+    {
+      "title": "Tinjauan Regional Berdasarkan PDRB Kabupaten/Kota 2021-2025, Buku 5 Pulau Nusa Tenggara, Maluku, dan Papua",
+      "pub_id": "7691a87144074d9e419b5906",
+      "publication_number": "07100.26008",
+      "catalogue": "9199018",
+      "released": "2026-09-15",
+      "url": "https://webapi.bps.go.id/v1/api/view/model/publication/lang/ind/domain/0000/id/7691a87144074d9e419b5906/key/<KEY>/"
+    }
+  ],
+  "table": "Per kab/kota tables 'Produk Domestik Regional Bruto Kab./Kota X Atas Dasar Harga Berlaku Menurut Lapangan Usaha (miliar rupiah), 2021-2025' (odd table numbers ADHB, even ADHK), column 2024*. Extracted with tools/extract/pdrb_kabkota.py; names matched to bps_regions codes (8 spelling aliases in the tool).",
+  "unit": "rupiah millions (book publishes miliar rupiah with 2 decimals; multiplied by 1000, exact)",
+  "null_policy": "Empty cell = no data. The books print '–' both for a category with nothing recorded (e.g. B mining in most kota) and for years a kab/kota is tabled under another province (Papua splits: the old province's table has 2021-2022, the new one 2023-2025; the two are merged). The books carry no symbol legend, so '–' is kept as null, never 0; the sum check leaves nulls out. '~0' (below 0,005 billion) is written as 0. 'N/A' is kept as null.",
+  "not_available": [],
+  "year": 2024,
+  "retrieved": "2026-11-30",
+  "license": "BPS open data (attribution)",
+  "corrections": []
+}
