@@ -21,3 +21,6 @@ data/interim/*
 
 # Local Netlify folder
 .netlify
+
+# Untracked upstream copy (usaciv)
+reference/
