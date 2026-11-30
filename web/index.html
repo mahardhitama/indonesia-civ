@@ -27,7 +27,7 @@
 </head>
 <body>
   <header id="topbar">
-    <div class="brand" title="Indonesia"><span class="brand-emblem" aria-hidden="true">★</span><span class="brand-text">Indonesia</span></div>
+    <div class="brand" title="Indonesia"><svg class="brand-flag" viewBox="0 0 3 2" width="24" height="16" aria-hidden="true"><rect width="3" height="1" fill="#ce1126"/><rect y="1" width="3" height="1" fill="#fff"/></svg><span class="brand-text">Indonesia</span></div>
     <div id="yields" class="yields" aria-label="Hasil nasional"></div>
     <div class="spacer"></div>
     <div class="search" role="search">
@@ -60,6 +60,11 @@
   </div>
 
   <div id="minimap-wrap" class="panel"><canvas id="minimap" aria-label="Peta mini: klik untuk melompat" role="img"></canvas></div>
+  <div id="zoom-ctl" class="panel zoom-ctl" role="group" aria-label="Kendali zum">
+    <button id="btn-zoom-in" class="zoom-btn" aria-label="Perbesar" title="Perbesar (+)"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg></button>
+    <button id="btn-zoom-out" class="zoom-btn" aria-label="Perkecil" title="Perkecil (−)"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 8h10"/></svg></button>
+    <button id="btn-zoom-fit" class="zoom-btn" aria-label="Tampilkan seluruh Indonesia" title="Tampilkan seluruh Indonesia"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg></button>
+  </div>
   <button id="btn-minimap" class="panel minimap-toggle" aria-pressed="false" aria-controls="minimap-wrap" aria-label="Tampilkan peta mini"></button>
 
   <div id="search-results" class="panel search-results" role="listbox" aria-label="Hasil pencarian" hidden></div>

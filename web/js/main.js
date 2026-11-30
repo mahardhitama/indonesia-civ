@@ -829,6 +829,17 @@ async function main() {
     };
     sync();
   }
+  // Zoom controls: the same steps as the + / - keys, and a fly back to the home view of the whole country.
+  const zoomStep = (f) => { cam.zoomBy(cam.w / 2, cam.h / 2, f); moved(); requestDraw(); };
+  document.getElementById("btn-zoom-in").onclick = () => zoomStep(1.5);
+  document.getElementById("btn-zoom-out").onclick = () => zoomStep(1 / 1.5);
+  document.getElementById("btn-zoom-fit").onclick = () => {
+    const h = homeView();
+    cam.flyTo(h.x, h.y, h.s, 650);
+    userMoved = false;
+    dockFramed = false;
+    requestDraw();
+  };
   const mmBtn = document.getElementById("btn-minimap");
   if (mmBtn) {
     mmBtn.innerHTML = icon("terrain", "🗺️", { size: 18 });
@@ -1114,8 +1125,8 @@ async function main() {
       e.preventDefault();
       held.add(k);
       updatePan();
-    } else if (k === "+" || k === "=") { cam.zoomBy(cam.w / 2, cam.h / 2, 1.5); moved(); requestDraw(); }
-    else if (k === "-" || k === "_") { cam.zoomBy(cam.w / 2, cam.h / 2, 1 / 1.5); moved(); requestDraw(); }
+    } else if (k === "+" || k === "=") zoomStep(1.5);
+    else if (k === "-" || k === "_") zoomStep(1 / 1.5);
     else if (k === "l") {
       const all = [null, ...lensFile.lenses];
       const step = e.shiftKey ? -1 : 1;

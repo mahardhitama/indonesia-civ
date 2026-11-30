@@ -49,7 +49,7 @@ svg.icon { display: inline-block; flex: none; }
   font-variant-numeric: tabular-nums;
 }
 .brand { font-family: var(--serif); font-weight: bold; letter-spacing: .14em; text-transform: uppercase; color: var(--gold-bright); white-space: nowrap; display: flex; align-items: center; flex: none; }
-.brand-emblem { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #2a4d8f; border: 1px solid var(--gold); color: #fff; font-size: 13px; margin-right: 6px; box-shadow: 0 0 0 2px rgba(0,0,0,.4); }
+.brand-flag { flex: none; margin-right: 8px; border-radius: 2px; box-shadow: 0 0 0 1px var(--gold), 0 1px 3px rgba(0,0,0,.5); }
 .yields { display: flex; gap: 14px; flex: none; }
 .yield {
   position: relative; display: flex; align-items: center; gap: 5px; font-weight: 600; font-size: 14px; white-space: nowrap; cursor: pointer; border-radius: 4px;
@@ -392,6 +392,19 @@ body.panel-open #lens-area { right: calc(394px + var(--dock-right, 0px)); }
 #minimap { display: block; cursor: pointer; border-radius: 3px; touch-action: none; }
 .minimap-toggle { display: none; }
 
+/* ---------- zoom controls ---------- */
+.zoom-ctl { position: fixed; top: calc(var(--topbar-h) + 12px); right: calc(12px + var(--dock-right, 0px)); z-index: 11; display: flex; flex-direction: column; padding: 3px; }
+body.panel-open .zoom-ctl { right: calc(394px + var(--dock-right, 0px)); }
+.zoom-btn {
+  display: grid; place-items: center; width: 32px; height: 32px; padding: 0; cursor: pointer;
+  background: none; border: 1px solid transparent; border-radius: 4px; color: var(--ink-dim);
+}
+.zoom-btn + .zoom-btn { margin-top: 2px; }
+.zoom-btn:nth-child(3) { margin-top: 6px; }
+.zoom-btn:hover { color: var(--gold-bright); border-color: rgba(201,164,92,.45); background: rgba(201,164,92,.1); }
+.zoom-btn:active { background: rgba(201,164,92,.2); }
+.zoom-btn svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+
 /* ---------- modals: civilopedia + help ---------- */
 .modal { position: fixed; inset: 0; z-index: 30; background: rgba(0,0,0,.55); display: grid; place-items: center; }
 .modal-card { width: min(980px, 94vw); height: min(680px, 88vh); display: grid; grid-template-columns: 210px 1fr; position: relative; overflow: hidden; }
@@ -510,6 +523,9 @@ body.panel-open #lens-area { right: calc(394px + var(--dock-right, 0px)); }
   }
   body.minimap-on .minimap-toggle { bottom: auto; top: 50px; }
   body.panel-open .minimap-toggle, body.panel-open #minimap-wrap { display: none; }
+  .zoom-ctl { top: 50px; right: 8px; }
+  .zoom-btn { width: 38px; height: 38px; }
+  body.panel-open .zoom-ctl { display: none; }
 
   #city-panel {
     top: auto; left: 0; right: 0; bottom: 0; width: auto; height: 55vh; height: 55dvh; z-index: 25;
