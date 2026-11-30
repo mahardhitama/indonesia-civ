@@ -333,7 +333,8 @@ export function createUi(app, { toast, onLayout }) {
     const el = docks[side];
     if (!el || el.hidden) return;
     el.hidden = true;
-    el.innerHTML = "";
+    // Clear after the exit fade (css/style.css, motion) so the dock does not empty itself while it leaves.
+    setTimeout(() => { if (el.hidden) el.innerHTML = ""; }, 200);
     layout();
   }
 

@@ -379,7 +379,8 @@ export function initYieldReports(opts) {
     btn.classList.remove("open");
     current = null;
     pop.hidden = true;
-    pop.innerHTML = "";
+    // Clear after the exit fade (css/style.css, motion) so the report does not empty itself while it leaves.
+    setTimeout(() => { if (pop.hidden) pop.innerHTML = ""; }, 200);
     if (restoreFocus && document.contains(btn)) btn.focus();
   }
 

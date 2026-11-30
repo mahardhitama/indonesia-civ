@@ -395,7 +395,7 @@ button.cv-cmp-n:hover { color: #fff3cf; text-decoration-color: var(--gold); }
 
 /* ---------- phones: a bottom sheet ---------- */
 @media (max-width: 700px) {
-  .app-dock.cv-dock { border-left: none; border-top: 2px solid #8a6d34; box-shadow: 0 -2px 0 #120d06, 0 -10px 30px rgba(0,0,0,.55); transition: transform .18s ease-out; }
+  .app-dock.cv-dock { border-left: none; border-top: 2px solid #8a6d34; box-shadow: 0 -2px 0 #120d06, 0 -10px 30px rgba(0,0,0,.55); }
   .app-dock.cv-dock.cv-dragging { transition: none; }
   .cv-dock .cv-grip { display: block; position: sticky; top: 0; z-index: 4; height: 16px; margin-bottom: -16px; touch-action: none; }
   .cv-dock .cv-grip::before { content: ""; position: absolute; left: 50%; top: 5px; width: 44px; height: 4px; margin-left: -22px; border-radius: 2px; background: rgba(201,164,92,.65); }
@@ -424,8 +424,10 @@ button.cv-cmp-n:hover { color: #fff3cf; text-decoration-color: var(--gold); }
   body.cv-on .minimap-toggle { display: none; }
 }
 
-/* Narrow phones: icon tabs, with the active one still spelled out, so the strip always fits. */
-@media (max-width: 480px) {
+/* A dock too narrow for five spelled-out tabs (about 600px of labels): icon tabs, with the active one still spelled out,
+   so the strip always fits instead of scrolling a tab out of sight. Keyed to the dock, not the viewport. */
+.app-dock.cv-dock { container-type: inline-size; }
+@container (max-width: 620px) {
   .cv-tabs button { flex: 1 1 auto; padding: 5px 4px; }
   .cv-tabs button:not(.on) span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 }

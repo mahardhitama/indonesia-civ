@@ -257,6 +257,7 @@ async function main() {
     const camSig = `${cam.x},${cam.y},${cam.scale}`;
     if (camSig !== lastCamSig) {
       lastCamSig = camSig;
+      fadeAnim?.cancel();
       emitCamera();
     }
     // The link follows a flight's destination (written right away), and otherwise the camera itself, debounced so
@@ -501,8 +502,32 @@ async function main() {
     requestAnimationFrame(() => { minimapQueued = false; minimap.rebuild(); });
   };
 
+  // Switching lens cross-fades the map: the frame on screen is copied onto #lens-fade, which fades away over the
+  // recoloured one. It is dropped as soon as the camera moves (the copy would slide against the new frame).
+  const fadeCv = document.createElement("canvas");
+  fadeCv.id = "lens-fade";
+  fadeCv.hidden = true;
+  fadeCv.setAttribute("aria-hidden", "true");
+  canvas.after(fadeCv);
+  let fadeAnim = null;
+  function fadeFromPrevious() {
+    fadeAnim?.cancel();
+    if (!cache.vp || cam.moving || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    fadeCv.width = canvas.width;
+    fadeCv.height = canvas.height;
+    fadeCv.getContext("2d").drawImage(canvas, 0, 0);
+    fadeCv.hidden = false;
+    const a = fadeAnim = fadeCv.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 340, easing: "cubic-bezier(.4, 0, .2, 1)" });
+    a.onfinish = a.oncancel = () => {
+      if (fadeAnim !== a) return;
+      fadeCv.hidden = true;
+      fadeAnim = null;
+    };
+  }
+
   function setLens(lens) {
     const changed = lens !== state.lens;
+    if (changed) fadeFromPrevious();
     state.lens = lens;
     state.band = null;
     applyLens(w, lens, null);

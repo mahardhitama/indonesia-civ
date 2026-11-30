@@ -59,6 +59,8 @@ const DEFAULT_RECENT = ["density", "pdrb_per_capita", "ipm"];
 const BINS = 40;
 const HOVER_HALF = 0.08; // half-width of the hover band, in ramp units
 const QUANT = 80; // band edges snap to 1/80 of the ramp so tiny mouse moves don't re-render the map
+const HIST_MS = 480; // the histogram grows up from its baseline over this long when the lens changes
+const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const loadRecent = () => {
   try {
@@ -104,7 +106,19 @@ export function initLensDock(opts) {
 
   function renderQuick() {
     const row = [TERRAIN, ...recent.map((id) => byId.get(id)).filter(Boolean)];
-    quick.innerHTML = row.map(quickBtn).join("");
+    const ids = row.map((l) => l.id ?? "").join("|");
+    if (quick.dataset.ids === ids) {
+      // Same buttons: move the active state instead of rebuilding, so the highlight can cross-fade (css, motion).
+      quick.querySelectorAll("button[data-id]").forEach((b) => {
+        const on = b.dataset.id === (active?.id ?? "");
+        b.classList.toggle("active", on);
+        b.setAttribute("aria-pressed", String(on));
+      });
+    } else {
+      quick.innerHTML = row.map(quickBtn).join("");
+      quick.dataset.ids = ids;
+    }
+    if (!calm()) quick.querySelector(".active")?.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" });
     const inRow = !active || recent.includes(active.id);
     moreBtn.classList.toggle("active", !inRow);
     moreBtn.innerHTML = `${icon("layers", "▤", { size: 15 })}<span>${inRow ? "Lensa" : esc(active.name)}</span><span class="caret" aria-hidden="true">▾</span>`;
@@ -284,7 +298,8 @@ export function initLensDock(opts) {
   function renderLegend() {
     if (!active) {
       legend.hidden = true;
-      legend.innerHTML = "";
+      // Clear after the exit fade (css/style.css, motion).
+      setTimeout(() => { if (legend.hidden) legend.innerHTML = ""; }, 200);
       return;
     }
     const l = active;
@@ -321,6 +336,22 @@ export function initLensDock(opts) {
     drawHist();
   }
 
+  // 0 → 1 while the bars grow in; each bar starts a little after the one to its left, so the shape sweeps in.
+  let histK = 1, histRaf = 0, swapTimer = 0;
+  function animateHist() {
+    cancelAnimationFrame(histRaf);
+    histK = 1;
+    if (calm() || !active?.ramp || isCategorical(active)) return;
+    const t0 = performance.now();
+    histK = 0;
+    const step = (now) => {
+      histK = Math.min(1, (now - t0) / HIST_MS);
+      drawHist();
+      if (histK < 1) histRaf = requestAnimationFrame(step);
+    };
+    histRaf = requestAnimationFrame(step);
+  }
+
   function drawHist() {
     const cv = legend.querySelector(".lg-hist");
     if (!cv || !active) return;
@@ -339,7 +370,8 @@ export function initLensDock(opts) {
       const c = h.counts[b];
       if (!c) continue;
       const tc = (b + 0.5) / BINS;
-      const hh = Math.max(1.5, Math.sqrt(c / h.max) * (cssH - 2));
+      const p = Math.min(1, Math.max(0, histK * 1.6 - (b / BINS) * 0.6));
+      const hh = Math.max(1.5, Math.sqrt(c / h.max) * (cssH - 2)) * (1 - (1 - p) ** 3);
       const inBand = !band || (tc >= band[0] && tc <= band[1]);
       const [r, g, bl] = rampColor(stops, tc);
       ctx.fillStyle = `rgba(${r | 0},${g | 0},${bl | 0},${inBand ? 1 : 0.22})`;
@@ -449,12 +481,20 @@ export function initLensDock(opts) {
   return {
     // Called by main whenever the lens changes (band is reset by main at the same time).
     render(lens, b = null) {
+      // A legend that is already on screen swaps its parts in; one that is arriving or leaving is animated as a whole.
+      const swap = lens && !legend.hidden && active !== lens && !calm();
       active = lens;
       band = b;
       renderQuick();
       if (!picker.hidden) renderPicker();
+      if (swap) {
+        legend.classList.add("swap");
+        clearTimeout(swapTimer);
+        swapTimer = setTimeout(() => legend.classList.remove("swap"), 450);
+      }
       renderLegend();
       showBand();
+      animateHist();
     },
     remember(id) {
       if (!byId.has(id) || recent.includes(id)) return;

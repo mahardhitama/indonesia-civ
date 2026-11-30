@@ -21,7 +21,7 @@ export function yieldGrid(nation, yields, ranks = null, rankOf = 0) {
       const label = y.key === "gold" ? "PDRB" : y.label;
       return `<div class="yield-tile" title="${esc(y.label)}${y.key === "gold" ? " (PDRB)" : ""}: ${esc(y.description || "")}">
         <div class="ico" style="color:${esc(y.color)}">${glyph(y, 20)}</div>
-        <div class="val" style="color:${esc(y.color)}">${v == null ? "—" : yieldValue(y, v)}</div>
+        <div class="val" style="color:${esc(y.color)}">${v == null ? "—" : yieldValue(y, v).replace(/^(-?)Rp /, "$1<small>Rp</small>")}</div>
         <div class="lbl">${esc(label)}</div>
         ${r ? `<div class="rank" title="Peringkat di antara ${rankOf} provinsi (1 = terbesar)">#${r} dari ${rankOf}</div>` : ""}</div>`;
     })
@@ -157,7 +157,8 @@ export function showPanel(spec) {
 export function hidePanel() {
   const panel = panelEl();
   panel.hidden = true;
-  panel.innerHTML = "";
+  // Clear after the exit fade (css/style.css, motion) so the panel does not empty itself while it leaves.
+  setTimeout(() => { if (panel.hidden) panel.innerHTML = ""; }, 200);
   delete panel.dataset.kind;
   document.body.classList.remove("panel-open");
 }

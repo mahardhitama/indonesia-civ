@@ -49,7 +49,9 @@ svg.icon { display: inline-block; flex: none; }
   font-variant-numeric: tabular-nums;
 }
 .brand { font-family: var(--serif); font-weight: bold; letter-spacing: .14em; text-transform: uppercase; color: var(--gold-bright); white-space: nowrap; display: flex; align-items: center; flex: none; }
-.brand-flag { flex: none; margin-right: 8px; border-radius: 2px; box-shadow: 0 0 0 1px var(--gold), 0 1px 3px rgba(0,0,0,.5); }
+/* translateY(-1px): the line box reserves descender room below the caps, so the caps' centre sits about 1px above the box
+   centre; the nudge lines the flag up with the letters, not the box. */
+.brand-flag { flex: none; margin-right: 8px; transform: translateY(-1px); border-radius: 2px; box-shadow: 0 0 0 1px var(--gold), 0 1px 3px rgba(0,0,0,.5); }
 .yields { display: flex; gap: 14px; flex: none; }
 .yield {
   position: relative; display: flex; align-items: center; gap: 5px; font-weight: 600; font-size: 14px; white-space: nowrap; cursor: pointer; border-radius: 4px;
@@ -77,7 +79,7 @@ svg.icon { display: inline-block; flex: none; }
 .btn-icon { padding: 4px 7px; }
 
 /* search */
-.search { position: relative; display: flex; align-items: center; flex: 0 1 230px; min-width: 150px; }
+.search { position: relative; display: flex; align-items: center; flex: 0 1 200px; min-width: 150px; }
 .search-ic { position: absolute; left: 8px; top: 50%; transform: translateY(-50%); color: var(--ink-dim); display: inline-flex; pointer-events: none; }
 #search-input {
   width: 100%; height: 28px; padding: 0 34px 0 28px; border-radius: 14px; text-overflow: ellipsis; font: 13px var(--sans); color: var(--ink);
@@ -249,7 +251,9 @@ button.chip:hover { background: rgba(201,164,92,.2); }
 .yield-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
 .yield-tile { background: rgba(0,0,0,.25); border: 1px solid rgba(201,164,92,.25); border-radius: 5px; padding: 6px 2px; text-align: center; cursor: help; }
 .yield-tile .ico { display: flex; justify-content: center; filter: drop-shadow(0 1px 1px rgba(0,0,0,.6)); }
-.yield-tile .val { font-weight: 700; font-size: 14px; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.yield-tile .val { font-weight: 700; font-size: 13px; margin-top: 2px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* The "Rp" sits on its own line so every tile breaks the same way; the number never wraps mid-value. */
+.yield-tile .val small { display: block; font-size: 10px; font-weight: 600; line-height: 1.1; opacity: .8; }
 .yield-tile .lbl { font-size: 10px; color: var(--ink-dim); text-transform: uppercase; letter-spacing: .06em; }
 .yield-tile .rank { font-size: 10px; color: var(--gold-bright); margin-top: 2px; font-variant-numeric: tabular-nums; }
 .ind { display: grid; grid-template-columns: 22px 1fr auto; gap: 2px 6px; align-items: center; margin-bottom: 5px; font-size: 12px; }
@@ -296,12 +300,16 @@ body.panel-open #lens-area { right: calc(394px + var(--dock-right, 0px)); }
 .lens-quick { display: flex; gap: 4px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
 .lens-quick::-webkit-scrollbar { display: none; }
 .lens-btn {
-  display: inline-flex; align-items: center; gap: 6px; flex: none;
+  position: relative; isolation: isolate; display: inline-flex; align-items: center; gap: 6px; flex: none;
   background: rgba(0,0,0,.25); border: 1px solid rgba(201,164,92,.3); border-radius: 4px; padding: 5px 9px;
   cursor: pointer; font-size: 12px; white-space: nowrap; color: var(--ink);
 }
 .lens-btn:hover { border-color: var(--gold); }
-.lens-btn.active { background: linear-gradient(180deg, #5a4a24, #3a2f15); border-color: var(--gold-bright); color: var(--gold-bright); }
+/* The active fill is a layer that fades in (a gradient cannot transition), so switching lens cross-fades the two buttons. */
+.lens-btn::before, .lp-tile::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; opacity: 0; }
+.lens-btn::before { background: linear-gradient(180deg, #5a4a24, #3a2f15); }
+.lens-btn.active::before, .lp-tile.active::before { opacity: 1; }
+.lens-btn.active { border-color: var(--gold-bright); color: var(--gold-bright); }
 .lens-more { font-family: var(--serif); color: var(--gold-bright); border-color: rgba(201,164,92,.6); background: linear-gradient(180deg, #33465c, #1d2b3a); }
 .lens-more .caret { font-size: 10px; opacity: .8; }
 .lens-more[aria-expanded="true"] .caret { display: inline-block; transform: rotate(180deg); }
@@ -315,13 +323,15 @@ body.panel-open #lens-area { right: calc(394px + var(--dock-right, 0px)); }
 .lp-group h4 { margin: 8px 0 5px; display: flex; align-items: center; gap: 6px; font: normal 11px var(--serif); letter-spacing: .18em; text-transform: uppercase; color: var(--gold); }
 .lp-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
 .lp-tile {
-  position: relative; display: grid; grid-template-columns: 26px 1fr; align-items: center; gap: 2px 7px; text-align: left; cursor: pointer;
+  position: relative; isolation: isolate; display: grid; grid-template-columns: 26px 1fr; align-items: center; gap: 2px 7px; text-align: left; cursor: pointer;
   padding: 6px 7px 9px; border-radius: 5px; background: rgba(0,0,0,.25); border: 1px solid rgba(201,164,92,.25); color: var(--ink); font-size: 12px; overflow: hidden;
 }
 .lp-tile:hover, .lp-tile:focus-visible { border-color: var(--gold); background: rgba(201,164,92,.1); }
-.lp-tile.active { border-color: var(--gold-bright); background: linear-gradient(180deg, rgba(90,74,36,.9), rgba(58,47,21,.9)); color: var(--gold-bright); }
+.lp-tile::before { background: linear-gradient(180deg, rgba(90,74,36,.9), rgba(58,47,21,.9)); }
+.lp-tile.active { border-color: var(--gold-bright); color: var(--gold-bright); }
 .lp-ic { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: #1b2838; border: 1px solid rgba(201,164,92,.55); color: var(--gold-bright); }
-.lp-nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Lens names ("PDRB per kapita", "Rata-rata lama sekolah") wrap to two lines instead of being cut off mid-word. */
+.lp-nm { min-width: 0; line-height: 1.2; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .lp-ramp { position: absolute; left: 6px; right: 6px; bottom: 3px; height: 3px; border-radius: 2px; }
 .lp-ramp.terrain { background: linear-gradient(90deg, #2d6d97, #4f7a35, #a8a05a, #8a7a64, #e6e6e6); }
 
@@ -454,8 +464,9 @@ body.panel-open .zoom-ctl { right: calc(394px + var(--dock-right, 0px)); }
 /* ---------- narrower desktops ---------- */
 #topbar { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
 #topbar::-webkit-scrollbar { display: none; }
-/* The "Turn" label is the first thing to go when the bar is short of room (it needs about 1360px). */
-@media (max-width: 1380px) { .turn { display: none; } }
+/* The "Tahun · vintage" label is the first thing to go when the bar is short of room. With the vintage text
+   ("BPS WebAPI, diambil <date>") the bar needs about 1650px; below that the label would push the buttons off-screen. */
+@media (max-width: 1680px) { .turn { display: none; } }
 @media (max-width: 1200px) {
   #topbar { gap: 12px; }
   .yields { gap: 10px; }
@@ -477,8 +488,9 @@ body.panel-open .zoom-ctl { right: calc(394px + var(--dock-right, 0px)); }
 }
 /* The yields row gives way first when the bar is short of room (topbar.js marks it .clipped). Phones scroll the
    whole bar instead. */
-@media (max-width: 1000px) and (min-width: 701px) {
-  .yields { flex: 0 1 auto; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+@media (min-width: 701px) {
+  /* padding-right takes back the last .yield's -5px margin, which would otherwise read as overflow (a false .clipped). */
+  .yields { flex: 0 1 auto; min-width: 0; padding-right: 5px; overflow-x: auto; scrollbar-width: none; }
   .yields::-webkit-scrollbar { display: none; }
   .yields.clipped { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 22px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 22px), transparent); }
 }
@@ -530,7 +542,7 @@ body.panel-open .zoom-ctl { right: calc(394px + var(--dock-right, 0px)); }
   #city-panel {
     top: auto; left: 0; right: 0; bottom: 0; width: auto; height: 55vh; height: 55dvh; z-index: 25;
     border-radius: 14px 14px 0 0; border-left: none; border-right: none; border-bottom: none;
-    padding-bottom: calc(12px + env(safe-area-inset-bottom)); transition: transform .18s ease-out;
+    padding-bottom: calc(12px + env(safe-area-inset-bottom));
     box-shadow: 0 -8px 30px rgba(0,0,0,.55);
   }
   #city-panel.dragging-sheet { transition: none; }
@@ -562,4 +574,98 @@ body.panel-open .zoom-ctl { right: calc(394px + var(--dock-right, 0px)); }
   }
   .yr-total > b { font-size: 30px; }
   .yr-row { padding: 7px 8px; }
+}
+
+/* ---------- motion ---------- */
+/* One language: things arrive on a quick ease-out and leave faster, on an ease-in; nothing waits on an animation.
+   Open/close is pure CSS keyed to the [hidden] attribute the scripts already toggle. `display` is a discrete
+   transition (allow-discrete), so a hidden element stays drawn while it fades out, and @starting-style gives it a
+   state to arrive from. Browsers without those simply cut, as before. translate/scale (not transform) compose with
+   the transforms some of these already carry (the toast's centring, the sheet drag). */
+:root {
+  --ease-out: cubic-bezier(.16, 1, .3, 1);
+  --ease-in: cubic-bezier(.4, 0, 1, 1);
+  --mv-drop: 0 -6px;      /* popovers that hang below the top bar */
+  --mv-rise: 0 8px;       /* popovers that sit above the bottom dock */
+  --mv-side: 18px 0;      /* the right-hand panel and dock */
+  --mv-side-l: -18px 0;   /* a left-hand dock */
+  --mv-modal: 0 10px;
+  --mv-scale: .98;
+  --mv-modal-scale: .97;
+}
+@media (max-width: 700px) {
+  :root { --mv-side: 0 48px; --mv-side-l: 0 48px; --mv-modal: 0 28px; --mv-modal-scale: 1; }
+}
+/* Reduced motion keeps the fades and drops the travel and scaling. */
+@media (prefers-reduced-motion: reduce) {
+  :root { --mv-drop: 0 0; --mv-rise: 0 0; --mv-side: 0 0; --mv-side-l: 0 0; --mv-modal: 0 0; --mv-scale: 1; --mv-modal-scale: 1; }
+}
+
+.share-pop, .search-results, .yield-report, .toast,
+.lens-picker, .legend, .map-layers-pop,
+#city-panel, .app-dock {
+  transition: opacity .22s var(--ease-out), translate .22s var(--ease-out), scale .22s var(--ease-out), transform .18s ease-out, display .22s allow-discrete;
+}
+.share-pop[hidden], .search-results[hidden], .yield-report[hidden], .toast[hidden],
+.lens-picker[hidden], .legend[hidden], .legend.behind, .map-layers-pop[hidden],
+#city-panel[hidden], .app-dock[hidden] {
+  opacity: 0; pointer-events: none; transition-duration: .14s; transition-timing-function: var(--ease-in);
+}
+.share-pop[hidden], .search-results[hidden], .yield-report[hidden], .toast[hidden] { translate: var(--mv-drop); scale: var(--mv-scale); }
+.lens-picker[hidden], .legend[hidden], .legend.behind, .map-layers-pop[hidden] { translate: var(--mv-rise); scale: var(--mv-scale); }
+#city-panel[hidden], .app-dock-right[hidden] { translate: var(--mv-side); }
+.app-dock-left[hidden] { translate: var(--mv-side-l); }
+.share-pop, .search-results { transform-origin: 50% 0; }
+.yield-report { transform-origin: 0 0; }
+.lens-picker, .legend, .map-layers-pop { transform-origin: 100% 100%; }
+@starting-style {
+  .share-pop:not([hidden]), .search-results:not([hidden]), .yield-report:not([hidden]), .toast:not([hidden]) { opacity: 0; translate: var(--mv-drop); scale: var(--mv-scale); }
+  .lens-picker:not([hidden]), .legend:not([hidden]):not(.behind), .map-layers-pop:not([hidden]) { opacity: 0; translate: var(--mv-rise); scale: var(--mv-scale); }
+  #city-panel:not([hidden]), .app-dock-right:not([hidden]) { opacity: 0; translate: var(--mv-side); }
+  .app-dock-left:not([hidden]) { opacity: 0; translate: var(--mv-side-l); }
+}
+
+/* Dialogs: the backdrop fades, the card settles in. */
+.modal { transition: opacity .2s var(--ease-out), display .2s allow-discrete; }
+.modal-card, .help-card { transition: translate .26s var(--ease-out), scale .26s var(--ease-out); }
+.modal[hidden] { opacity: 0; transition-duration: .14s; transition-timing-function: var(--ease-in); }
+.modal[hidden] > .modal-card, .modal[hidden] > .help-card { translate: var(--mv-modal); scale: var(--mv-modal-scale); transition-duration: .14s; transition-timing-function: var(--ease-in); }
+@starting-style {
+  .modal:not([hidden]) { opacity: 0; }
+  .modal:not([hidden]) > .modal-card, .modal:not([hidden]) > .help-card { translate: var(--mv-modal); scale: var(--mv-modal-scale); }
+}
+
+/* Lens switching. The map itself cross-fades (main.js lays the previous frame over it, #lens-fade). The legend's
+   parts arrive in a short stagger and its histogram grows up from the baseline (lenses.js). */
+#lens-fade { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; display: block; }
+.lens-btn, .lp-tile, .lg-cat { transition: border-color .15s, color .15s, opacity .15s, background-color .15s; }
+.lens-btn::before, .lp-tile::before { transition: opacity .2s var(--ease-out); }
+.lens-btn:active, .lp-tile:active { translate: 0 1px; }
+.lens-quick, .lp-body { scroll-behavior: smooth; }
+@keyframes lg-in { from { opacity: 0; translate: 0 4px; } }
+.legend.swap > * { animation: lg-in .26s var(--ease-out) backwards; }
+.legend.swap > :nth-child(2) { animation-delay: 30ms; }
+.legend.swap > :nth-child(3) { animation-delay: 60ms; }
+.legend.swap > :nth-child(4) { animation-delay: 90ms; }
+.legend.swap > :nth-child(n+5) { animation-delay: 120ms; }
+/* The picker's groups arrive one after another, tiles in a group together. */
+@keyframes lp-in { from { opacity: 0; translate: 0 6px; } }
+.lens-picker:not([hidden]) .lp-group { animation: lp-in .24s var(--ease-out) backwards; }
+.lens-picker:not([hidden]) .lp-group:nth-child(2) { animation-delay: 25ms; }
+.lens-picker:not([hidden]) .lp-group:nth-child(3) { animation-delay: 50ms; }
+.lens-picker:not([hidden]) .lp-group:nth-child(4) { animation-delay: 75ms; }
+.lens-picker:not([hidden]) .lp-group:nth-child(n+5) { animation-delay: 100ms; }
+
+/* Browsing lens data: the highlighted band follows the pointer, and rows answer it. */
+.band-mark { transition: left .08s linear, width .08s linear, opacity .12s, display .12s allow-discrete; }
+.band-mark[hidden] { opacity: 0; }
+@starting-style { .band-mark:not([hidden]) { opacity: 0; } }
+.yr-row, .city-row, .sr-item, .sp-item, .ml-row, .yr-tabs button, .yr-modes button { transition: background-color .12s, border-color .12s, color .12s; }
+/* Ranked bars fill in when a report or panel is drawn (and again when a tab redraws it). */
+@keyframes bar-in { from { clip-path: inset(0 100% 0 0); } }
+.yr-track i, .ind .bar i { animation: bar-in .45s var(--ease-out) backwards; }
+@media (prefers-reduced-motion: reduce) {
+  .legend.swap > *, .lens-picker:not([hidden]) .lp-group, .yr-track i, .ind .bar i { animation: none; }
+  .lens-quick, .lp-body { scroll-behavior: auto; }
+  .band-mark { transition: opacity .12s, display .12s allow-discrete; }
 }
