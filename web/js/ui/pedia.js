@@ -210,7 +210,7 @@ export function initPedia(data) {
       <p class="muted">PDRB ditandai angka sementara dan penduduk ditandai proyeksi; indikator lain ditampilkan sesuai terbitan BPS.</p>`,
     Sumber: () => `
       ${h2("pedia", "📖", "Sumber")}
-      <p>Kode program berasal dari <a href="https://karpathy.ai/usaciv/" target="_blank" rel="noopener">usaciv</a> karya Andrej Karpathy (lisensi MIT). Data: BPS, geoBoundaries (CC BY 3.0 IGO),
+      <p>Kode program berasal dari <a href="https://karpathy.ai/usaciv/" target="_blank" rel="noopener">usaciv</a> karya Andrej Karpathy (lisensi MIT). Kode sumber proyek ini ada di <a href="https://github.com/mahardhitama/indonesia-civ" target="_blank" rel="noopener">GitHub</a>. Data: BPS, geoBoundaries (CC BY 3.0 IGO),
       WRI Global Power Plant Database (CC BY 4.0), Natural Earth (domain publik), NOAA ETOPO1 dan tutupan lahan MODIS
       melalui NASA GIBS.</p>
       ${data.sources.map((s) => `
